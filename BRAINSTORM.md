@@ -19,6 +19,17 @@ Pose landmarks from video score posture ("lead with the chest" vs slump), using 
 - Existing tools to compare: Yoodli, SpeakVibe, EPIC AI, MirrorAI, Virtual Sapiens (speaking coaches); Edthena, M-Powering Teachers, Teacher Talk Tool, ClassMind (teaching observation)
 - Notes:
 
+### Before and after (see the house as it was, from my own photos)
+Point the phone at a wall in the remodeled house and see what it looked like before: the old kitchen wallpaper, the old countertops, the fireplace with the giant heater. The app finds the old photo of that same spot in my Apple Photos and lines it up with the current view, with a wipe slider or crossfade.
+- How it could work: a Mac script (reusing the Reels pipeline: osxphotos, Apple Vision, OpenCLIP) pulls interior photos taken at the house before the remodel and embeds them into a vector database (as in Slide Finder). A new photo taken in the app finds the closest old photos, local feature matching (e.g. SuperPoint + LightGlue, or ORB in OpenCV) estimates a homography, and the old photo gets warped onto the new one.
+- The hard part: GPS cannot tell rooms apart indoors, so finding the room is a visual problem, and the surfaces that changed in the remodel (wallpaper, counters) will not match. Matching has to lean on what stayed: windows, door frames, ceiling lines, the fireplace opening. Research calls this room re-identification (see the AirRoom paper).
+- "AR" for 8 hours: an aligned overlay on a new photo, plus a live ghost overlay that guides me to stand where the old photo was taken. True walk-around 3D AR (rebuilding the old room in 3D) is a "with more time" item.
+- Boxes: CV/ML, database (vectors), backend, phone or web app
+- Hand-written core: match filtering and the homography warp, or the ranking that combines CLIP similarity with match counts
+- Existing apps: ghost-overlay rephotography cameras (ReShoot finds the last photo taken at a spot by GPS and compass; Déjà Vu Photos guides you to where an old photo was taken; SameSpot, Baftr, FrameApart, TimeLayer). AR remodel apps (Houzz, Magicplan, Renova AI) show a future design, not the past. None found that searches my own library for the room I'm standing in and aligns the old view automatically.
+- Privacy: filter out photos with people in them before anything leaves the Mac
+- Notes:
+
 ### Teaching sidecar (iPad on the podium, listening live)
 Rolling transcript, then one glanceable card at a time: pacing against the run sheet, callbacks to earlier sessions via Slide Finder, a question parking lot, fact checks against the case, debrief prompts near the end. Replay mode streams an old Zoom .vtt transcript as if it were live, for building and demoing.
 - Boxes: phone app, backend, keyed API, ML (speech)
