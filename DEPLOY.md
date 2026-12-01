@@ -10,7 +10,7 @@ Same setup as Faculty Twin and Slide Finder: Vercel imports the GitHub repo and 
 
 ## 2. Vercel project (5 minutes)
 
-1. Vercel dashboard → **Add New → Project** → import `bcollier/final-project-15114`.
+1. Vercel dashboard → **Add New → Project** → import `bcollier/case-simulations`.
 2. Framework preset: leave what Vercel detects (FastAPI / Other). Root directory: the repo root.
 3. **Environment Variables** (Production), add:
 
