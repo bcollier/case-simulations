@@ -453,6 +453,20 @@ all recs
 - **Hidden Wallets:** recorded the name, the courses (45-851 and 90-803 primary, 45-887 secondary), design-only for now, and the lesson that the merge and the features matter more than the algorithm.
 - **Repo:** added a `.gitignore` for the answer key, and committed and pushed the design docs on a branch, leaving out the private materials.
 
+### 44. Tue 2026-12-01, morning: match my usual stack
+
+```
+review the tech stack https://ben.collier.phd/projects/ and use a similar tech stack if possible
+```
+
+**What came back:** Claude read the projects page (Slide Finder, Faculty Twin and Ignatius at Home all use Python, FastAPI, Supabase and Claude on Vercel) and copied Faculty Twin's patterns: Claude called with plain `httpx` (no SDK, small Vercel bundle) with server-side refusal fallbacks, and Supabase through its REST API. It then scaffolded the single-player app on that stack:
+- FastAPI back end and a plain HTML/JS front end in `public/`.
+- An AI board debrief that never sees the student's name, plus scoring for the pre/post check and in-game measures G1–G5.
+- A completion code and an instructor CSV export.
+- A stub `fogline/engine.py` for me to write by hand, with 33 contract tests that skip until it exists, and a placeholder engine so the screens work meanwhile.
+
+The end-to-end test passes on the placeholder.
+
 ## Code I wrote or substantially modified
 
-None yet. Planned: the posture calibration and scoring code (feature extraction from landmarks, the classifier between my two calibration poses), which I will write by hand.
+None yet. Planned: `fogline/engine.py`, the detector's precision-recall curves and the quarter step function for The Fog Line, which I will write by hand. Everything else is scaffolded by Claude Code.
