@@ -1,0 +1,20 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Lobby
+    Lobby --> ColdOpen: teams joined
+    ColdOpen --> Orientation: baseline poll in
+    Orientation --> DataRoom: calls used
+    DataRoom --> Round: data room locked
+    state Round {
+        [*] --> Briefing
+        Briefing --> Deciding
+        Deciding --> Simulating: all submitted or timer
+        Simulating --> Results
+        Results --> [*]
+    }
+    Round --> Round: next quarter
+    Round --> MidBoard: after Q3
+    MidBoard --> Round: Series C awarded
+    Round --> FinalBoard: after Q6
+    FinalBoard --> Reveal
+    Reveal --> [*]: re-poll

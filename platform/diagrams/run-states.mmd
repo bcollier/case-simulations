@@ -1,0 +1,18 @@
+stateDiagram-v2
+    direction LR
+    [*] --> NotStarted
+    NotStarted --> ColdOpen: open Canvas link
+    ColdOpen --> Calls
+    Calls --> DataRoom: slots used or skipped
+    DataRoom --> Offline: Hidden Wallets only
+    Offline --> DataRoom: back with segments.csv
+    DataRoom --> Rounds: lock data room
+    Rounds --> Rounds: next round
+    Rounds --> Reveal: last round
+    Reveal --> Debrief
+    Debrief --> Complete: 2 written answers
+    Complete --> [*]
+    note right of Offline
+        notebook work, 6–10 h
+        run stays open, autosaved
+    end note

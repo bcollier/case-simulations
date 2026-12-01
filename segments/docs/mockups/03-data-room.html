@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="laptop.css">
+<style>
+.left { width:390px; flex:none; }
+.file { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--fog); }
+.file:last-child { border-bottom:none; padding-bottom:2px; }
+.file .k { width:34px; height:34px; border-radius:9px; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.file b { font-family:ui-monospace,Menlo,monospace; font-size:13.5px; display:block; }
+.file small { font-size:12.5px; color:var(--muted); display:block; margin-top:2px; }
+.file .dl { margin-left:auto; font-size:12.5px; font-weight:700; color:var(--blue); white-space:nowrap; }
+.file .new { font-size:10.5px; margin-left:6px; vertical-align:middle; }
+.check div { display:flex; gap:10px; align-items:center; font-size:14px; padding:5px 0; }
+.check i { width:18px; height:18px; border-radius:5px; border:1.5px solid #b8c2ce; flex:none; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; color:#fff; font-weight:800; }
+.check i.on { background:var(--green); border-color:var(--green); }
+.log { flex:1; display:flex; flex-direction:column; }
+.lh, .lr { display:grid; grid-template-columns:1fr 40px 186px 1.35fr; gap:14px; align-items:center; }
+.lh { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--line); }
+.lr { padding:12px 0; border-bottom:1px solid var(--fog); font-size:14px; }
+.lr .pill { justify-self:start; }
+.keys { font-size:13px; line-height:1.6; margin-top:6px; }
+.keys code { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; background:var(--fog); padding:1px 5px; border-radius:4px; }
+.lr b { font-weight:700; line-height:1.35; }
+.lr .why { font-size:13px; color:var(--ink); background:var(--fog); border-radius:8px; padding:7px 10px; line-height:1.35; }
+.rate { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+.rate span { flex:1; text-align:center; font-size:13px; font-weight:700; padding:7px 0; color:var(--muted); }
+.rate span + span { border-left:1px solid var(--line); }
+.rate .fix { background:var(--green); color:#fff; }
+.rate .keep { background:var(--blue); color:#fff; }
+.rate .drop { background:var(--red); color:#fff; }
+.newrow { margin-top:auto; border:1.5px dashed #b8c2ce; border-radius:12px; padding:12px 14px; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+.off { background:var(--night); color:#fff; border-color:var(--night); }
+.off .label { color:var(--amber); }
+.off p { font-size:13.5px; line-height:1.45; color:#d4dce7; margin-top:6px; }
+.off code { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; background:rgba(255,255,255,.1); padding:1px 5px; border-radius:4px; color:#fff; }
+</style></head>
+<body><div class="lap">
+  <div class="top">
+    <div class="brand"><span class="e">Hidden Wallets</span><b>Kestrel Bank</b></div>
+    <div class="stepper">
+      <span class="st done"><i>✓</i>Orientation</span><span class="sep done"></span>
+      <span class="st now"><i>2</i>Data room</span><span class="sep"></span>
+      <span class="st"><i>3</i>Round 1</span><span class="sep"></span>
+      <span class="st"><i>4</i>Round 2</span><span class="sep"></span>
+      <span class="st"><i>5</i>Round 3</span><span class="sep"></span>
+      <span class="st"><i>6</i>Debrief</span><span class="sep"></span>
+      <span class="st"><i>7</i>Final</span>
+    </div>
+    <div class="who-bar"><b>Sample student</b><br>✓ Auto-saved</div>
+  </div>
+
+  <div class="ph">
+    <div><div class="e">Phase 2 · Data room</div><h1>3 client files, Jan–Dec 2026</h1><div class="sub">Download, merge, and log every data issue you find: fix, keep or drop, with one line of reasoning.</div></div>
+    <div class="acts"><span class="b ghost">⤓ Download all + codebook</span></div>
+  </div>
+
+  <div class="body">
+    <div class="work">
+      <div class="col left">
+        <div class="panel">
+          <h3>Files <small>3 sources</small></h3>
+          <div class="file"><div class="k" style="background:var(--blue)">A</div><div><b>kestrel_accounts_2026.csv</b><small>12,240 rows · one per account</small></div><span class="dl">⤓ CSV</span></div>
+          <div class="file"><div class="k" style="background:var(--s-gig)">B</div><div><b>parallax/ (12 files)<span class="pill amber new">Unlocked</span></b><small>~137K rows · account × month · cents</small></div><span class="dl">⤓ ZIP</span></div>
+          <div class="file"><div class="k" style="background:var(--green)">C</div><div><b>kestrel_c360_snapshots.csv</b><small>person × snapshot · Jan + Dec</small></div><span class="dl">⤓ CSV</span></div>
+          <div class="file"><div class="k" style="background:#8d96a3">?</div><div><b>codebook.pdf</b><small>column meanings · traps not listed</small></div><span class="dl">⤓ PDF</span></div>
+        </div>
+        <div class="panel">
+          <h3>Merge checklist <small>3 of 7</small></h3>
+          <div class="check">
+            <div><i class="on">✓</i>What is one row? Account, person, month?</div>
+            <div><i class="on">✓</i>Do the keys match across files?</div>
+            <div><i class="on">✓</i>Same units in every batch?</div>
+            <div><i></i>Same columns in every batch?</div>
+            <div><i></i>Does a missing row mean zero?</div>
+            <div><i></i>Who is missing, and is that a signal?</div>
+            <div><i></i>Which columns are outcomes?</div>
+          </div>
+        </div>
+        <div class="panel fill">
+          <div class="label">Keys in the codebook</div>
+          <div class="keys"><b>A</b> <code>acct_id</code> <code>cust_id</code><br><b>B</b> <code>acct_ref</code> <code>stmt_month</code><br><b>C</b> <code>person_key</code> <code>snapshot_date</code></div>
+        </div>
+      </div>
+
+      <div class="panel log">
+        <h3>Data-issues log <small>6 logged · the board reads this</small></h3>
+        <div class="lh"><span>Issue</span><span>File</span><span>Decision</span><span>Why</span></div>
+        <div class="lr"><b>August spend is 100× smaller than July</b><span class="pill amber">B</span><div class="rate"><span class="fix">Fix</span><span>Keep</span><span>Drop</span></div><div class="why">Aug batch looks like dollars, not cents. ×100 for Aug only.</div></div>
+        <div class="lr"><b>240 customers have 2 accounts</b><span class="pill blue">A</span><div class="rate"><span class="fix">Fix</span><span>Keep</span><span>Drop</span></div><div class="why">Segment people, not cards. Sum accounts by <code style="font-family:ui-monospace,Menlo,monospace">cust_id</code> before the join.</div></div>
+        <div class="lr"><b><code style="font-family:ui-monospace,Menlo,monospace">acct_ref</code> has no <code style="font-family:ui-monospace,Menlo,monospace">KB-</code> prefix</b><span class="pill amber">B</span><div class="rate"><span class="fix">Fix</span><span>Keep</span><span>Drop</span></div><div class="why">Add the prefix so B joins to A.</div></div>
+        <div class="lr"><b><code style="font-family:ui-monospace,Menlo,monospace">attrited_flag</code> is an outcome</b><span class="pill blue">A</span><div class="rate"><span>Fix</span><span>Keep</span><span class="drop">Drop</span></div><div class="why">Drop from features. Use it only to check the segments.</div></div>
+        <div class="lr"><b>June batch has exact duplicate rows</b><span class="pill amber">B</span><div class="rate"><span>Fix</span><span>Keep</span><span class="drop">Drop</span></div><div class="why">Re-sent rows. Drop the duplicates before summing.</div></div>
+        <div class="lr"><b>~850 accounts never appear in B</b><span class="pill amber">B</span><div class="rate"><span>Fix</span><span class="keep">Keep</span><span>Drop</span></div><div class="why">No row means no spend. Fill 0 and keep them: an inner join loses Dormant cards.</div></div>
+        <div class="newrow"><span>+ Log a new issue: what you saw, which file, fix · keep · drop</span><span class="b ghost" style="padding:7px 14px;font-size:13px">Add</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel off">
+        <div class="label">Next: offline, 6–10 h</div>
+        <p>Clean and merge in your notebook, build features, cluster. Come back with <code>segments.csv</code> and a card for each segment.</p>
+      </div>
+      <div class="panel">
+        <h3>Your run</h3>
+        <div class="kv"><span>Due</span><b>Tue Dec 8, 11:59 pm</b></div>
+        <div class="kv"><span>Time on platform</span><b class="num">18 min</b></div>
+        <div class="kv"><span>Calls</span><b>4 of 4 · done</b></div>
+        <div class="kv"><span>Hidden cards</span><b class="num">2 unlocked</b></div>
+        <div class="kv"><span>Issues logged</span><b class="num">6</b></div>
+        <div class="kv"><span>Round 1</span><b>Opens on upload</b></div>
+      </div>
+      <div class="panel">
+        <div class="label">From your calls</div>
+        <div style="font-size:13.5px;line-height:1.45;margin-top:6px"><b>Ines:</b> "The August batch was re-sent in dollars, and we renamed a column in July."</div>
+      </div>
+      <div class="b amber wide" style="margin-top:auto">Open your notebook → Round 1</div>
+    </div>
+  </div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></body></html>

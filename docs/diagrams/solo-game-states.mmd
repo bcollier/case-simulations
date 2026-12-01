@@ -1,0 +1,15 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Orientation: open link
+    Orientation --> DataRoom: 2 calls done
+    DataRoom --> Quarter: evidence rated, stack picked
+    state Quarter {
+        [*] --> Briefing
+        Briefing --> Deciding
+        Deciding --> Results: run quarter
+        Results --> [*]
+    }
+    Quarter --> Quarter: next quarter
+    Quarter --> Debrief: after Q4, or out of cash
+    Debrief --> FinalScreen: 2 answers sent
+    FinalScreen --> [*]

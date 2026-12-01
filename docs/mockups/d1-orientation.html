@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
+<style>
+.left { flex:1.45; } .right { flex:1; }
+.call { display:flex; gap:16px; align-items:center; }
+.av { width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#3570c8,#8a5cc9); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+.call b { font-size:18px; } .call small { display:block; color:var(--muted); font-size:13.5px; margin-top:2px; }
+.calls { margin-left:auto; text-align:right; font-size:13px; color:var(--muted); }
+.calls b { display:block; font-size:15px; color:var(--ink); }
+.chat { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.msg { max-width:78%; padding:11px 14px; border-radius:16px; font-size:15px; line-height:1.45; }
+.me { align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+.them { align-self:flex-start; background:var(--fog); border-bottom-left-radius:4px; }
+.input { margin-top:14px; display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14.5px; color:var(--muted); }
+.input span { margin-left:auto; background:var(--blue); color:#fff; border-radius:10px; padding:7px 14px; font-weight:700; font-size:13px; }
+.unlock { background:var(--amber-soft); border:1.5px dashed var(--amber); border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:13.5px; margin-top:8px; }
+.unlock .ic { width:32px; height:32px; border-radius:9px; background:var(--amber); display:flex; align-items:center; justify-content:center; flex:none; }
+.unlock small { display:block; color:#7a5a1c; font-size:12.5px; }
+.q { font-size:15px; line-height:1.5; margin-top:8px; }
+.paths { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.path { display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.path .k { width:34px; height:34px; border-radius:9px; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; }
+.path b { font-size:14.5px; } .path small { display:block; color:var(--muted); font-size:12.5px; }
+.path .c { margin-left:auto; font-weight:800; font-size:14px; }
+.experts { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.ex { display:flex; gap:10px; align-items:center; font-size:13.5px; padding:8px 10px; border-radius:10px; background:var(--fog); }
+.ex.on { background:var(--blue-soft); font-weight:700; }
+.ex .d { width:28px; height:28px; border-radius:50%; background:#9aa6b6; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+</style></head>
+<body><div class="desk2">
+  <div class="topbar">
+    <div class="brand"><b>The Fog Line</b><small>Confluence Mobility · Pittsburgh</small></div>
+    <div class="stepper"><span class="now">Orientation</span><span>Data room</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Debrief</span><span>Final</span></div>
+    <div class="status num"><div>Stack<b>—</b></div><div>Cash<b>$20.0M</b></div><div>Trust<b>80</b></div></div>
+  </div>
+  <div class="body">
+    <div class="col left">
+      <div class="panel" style="flex:1">
+        <div class="call"><div class="av">DO</div><div><b>Dana Osei</b><small>Safety validation engineer · knows how crash numbers are built</small></div>
+          <div class="calls">Expert call 1 of 2<b>4 questions left</b></div></div>
+        <div class="chat">
+          <div class="msg me">Tesla says 1 crash per 7.44M miles on Autopilot, and humans are about 1 per 1.5M. Isn't vision already 5× safer?</div>
+          <div class="msg them">Before you compare, ask what each number counts. What triggers a crash report in Tesla's dataset?</div>
+          <div class="msg me">Is it every crash, or only some?</div>
+          <div class="msg them">Only crashes where an airbag fires: about 18% of police-reported crashes. The miles count everything. So the numerator and the denominator come from different populations.</div>
+        </div>
+        <div class="unlock"><div class="ic">🔓</div><div><b>Evidence card unlocked:</b> "Crash numerator covers ~18% of crashes"<small>Added to your data room</small></div></div>
+        <div class="input">Ask Dana a question…<span>Send</span></div>
+      </div>
+    </div>
+    <div class="col right">
+      <div class="panel"><div class="ptitle">Your job</div>
+        <div class="q">After a near-miss in fog on the Hot Metal Bridge, the board wants your plan for the next four quarters: <b>how cautious should the car be, and what is worth paying for?</b></div></div>
+      <div class="panel"><div class="ptitle">Three ways to see the road</div>
+        <div class="paths">
+          <div class="path"><div class="k" style="background:var(--vision)">A</div><div><b>Vision</b><small>Tesla's bet · cameras + neural nets</small></div><div class="c">~$500</div></div>
+          <div class="path"><div class="k" style="background:var(--hybrid)">C</div><div><b>Hybrid</b><small>cameras + radar</small></div><div class="c">~$3K</div></div>
+          <div class="path"><div class="k" style="background:var(--fusion)">B</div><div><b>Fusion</b><small>Waymo's bet · + lidar + maps</small></div><div class="c">~$15K</div></div>
+        </div></div>
+      <div class="panel"><div class="ptitle">Experts (pick 2)</div>
+        <div class="experts">
+          <div class="ex on"><div class="d" style="background:#8a5cc9">DO</div>Dana Osei · safety validation engineer</div>
+          <div class="ex"><div class="d">MR</div>Marco Ruiz · fleet operations manager</div>
+          <div class="ex"><div class="d">LV</div>Lena Voss · vision ML lead at the camera-stack vendor</div>
+        </div></div>
+      <div style="display:flex;justify-content:flex-end"><div class="btnw dark">Next: data room →</div></div>
+    </div>
+  </div>
+  <div class="desk-tag">Mockup · fictional personas</div>
+</div></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.content { gap:8px; }
+.lever { padding:10px 12px; }
+.lever .hd { display:flex; justify-content:space-between; align-items:baseline; }
+.lever .hd b { font-size:14px; }
+.lever .hd span { font-size:11px; font-weight:800; color:#8a5a00; letter-spacing:.06em; text-transform:uppercase; background:var(--amber-soft); padding:2px 7px; border-radius:6px; }
+.nums { font-size:12.5px; line-height:1.5; margin-top:6px; }
+.nums b { font-size:14px; }
+.bad { color:var(--red); } .warn { color:#8a5a00; }
+.slider { margin-top:8px; height:6px; background:#e6e9ee; border-radius:3px; position:relative; }
+.slider i { position:absolute; left:0; top:0; height:6px; border-radius:3px; background:var(--amber); }
+.slider b { position:absolute; top:-6px; width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid var(--amber); }
+.ticks { display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-top:5px; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px; }
+.opt { border:1px solid var(--line); border-radius:9px; padding:6px 8px; font-size:12px; line-height:1.3; background:#fafbfc; }
+.opt b { font-size:12.5px; display:block; }
+.opt.on { border:2px solid var(--blue); background:var(--blue-soft); }
+.seg { display:flex; margin-top:7px; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+.seg span { flex:1; text-align:center; padding:6px 0; font-size:12.5px; font-weight:600; color:var(--muted); background:#fafbfc; }
+.seg .on { background:var(--red); color:#fff; }
+.log { font-size:12.5px; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:7px 10px; background:#fff; }
+.log b { color:var(--ink); }
+.st { display:inline-block; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--amber-soft); color:#8a5a00; margin-left:4px; }
+</style></head>
+<body><div class="stage-phone"><div class="phone"><div class="notch"></div><div class="status"></div>
+  <div class="appbar">
+    <div class="eyebrow">Quarter 1 of 4 · Winter</div>
+    <h1>Set the car's judgment</h1>
+    <div class="sub"><span>Forecast: 11 snow · 6 fog days</span><span>Budget $4.0M</span></div>
+  </div>
+  <div class="content">
+    <div class="card lever">
+      <div class="hd"><b>① Braking threshold: clear</b><span>Judgment</span></div>
+      <div class="slider"><i style="width:55%"></i><b style="left:53%"></b></div>
+      <div class="ticks"><span>Brake for anything</span><span>Brake only when sure</span></div>
+      <div class="nums">Recall <b>0.97</b> · Precision <b>0.92</b><br>≈ <b class="warn">6 phantom brakes</b> · <b class="bad">0.3 missed</b> per 100K mi</div>
+    </div>
+    <div class="card lever">
+      <div class="hd"><b>② Braking threshold: fog / night</b><span>Judgment</span></div>
+      <div class="slider"><i style="width:30%"></i><b style="left:28%"></b></div>
+      <div class="ticks"><span>Brake for anything</span><span>Brake only when sure</span></div>
+      <div class="nums">Recall <b class="bad">0.81</b> · Precision <b>0.62</b> (vision in fog)<br>≈ <b class="warn">31 phantom brakes</b> · <b class="bad">4.2 missed</b> per 100K mi</div>
+    </div>
+    <div class="card lever">
+      <div class="hd"><b>③ Invest (pick one)</b><span>Data</span></div>
+      <div class="opts">
+        <div class="opt on"><b>Rare-case fog data</b>$300K · fog curve up a little</div>
+        <div class="opt"><b>Add radar → hybrid</b>$3K/car · fog curve up</div>
+        <div class="opt"><b>Add lidar → fusion</b>$15K/car · 1 qtr offline</div>
+        <div class="opt"><b>Nothing</b>keep the cash</div>
+      </div>
+    </div>
+    <div class="card lever">
+      <div class="hd"><b>④ What you measure</b><span>Outcome → data</span></div>
+      <div class="seg"><span class="on">Airbag-only</span><span>Full telemetry +$40K</span></div>
+    </div>
+    <div class="log"><b>We expect</b> <span class="st">Judgment</span> fewer missed pedestrians in fog, at the cost of more phantom brakes…</div>
+  </div>
+  <div class="footer"><div class="btn">Run Q1</div></div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></div></body></html>

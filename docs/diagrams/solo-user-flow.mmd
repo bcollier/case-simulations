@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    actor S as Student (any device)
+    participant G as Game server
+    participant C as Claude API
+
+    S->>G: Open Canvas link
+    G-->>S: Cold open + 2 expert briefings
+    S->>G: Rate 6 evidence cards, pick starting stack
+    loop Q1 to Q4 (self-paced, auto-saved)
+        G-->>S: Briefing: season, event card, current curves
+        S->>G: 2 thresholds, 1 investment, measurement, "we expect…"
+        Note over G: detector + step(): confusion matrix,<br/>cash, rider rating, trust (true and as logged)
+        G-->>S: Results + implied cost ratio vs. class
+    end
+    G->>C: Run summary + logs (no name)
+    C-->>S: Board summary, the reveal, question 1
+    S->>G: Answer
+    C-->>S: Follow-up, question 2, verdict
+    G-->>S: Final screen + completion code

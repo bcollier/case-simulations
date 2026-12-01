@@ -1,0 +1,11 @@
+# Instructor-only answer keys (never commit)
+segments/instructor/
+
+# macOS
+.DS_Store
+
+# Local run data and secrets
+local/
+.env
+__pycache__/
+.pytest_cache/

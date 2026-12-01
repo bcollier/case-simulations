@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:28px 28px 32px; }
+.top { display:flex; gap:28px; align-items:center; margin-bottom:18px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.head .t { font-size:30px; font-weight:800; color:var(--ink); margin:6px 0 4px; }
+.head .s { font-size:16px; color:var(--muted); max-width:900px; line-height:1.4; }
+.tri { margin-left:auto; }
+table { border-collapse:separate; border-spacing:6px; width:100%; table-layout:fixed; }
+col.c0 { width:300px; } col.c1 { width:380px; } col.c2 { width:420px; } col.c3 { width:400px; } col.c4 { width:220px; }
+th { text-align:left; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:0 10px 4px; }
+th span { display:block; font-size:12px; letter-spacing:0; text-transform:none; font-weight:600; color:#9aa6b6; }
+td { vertical-align:top; border-radius:12px; padding:11px 13px; font-size:14px; line-height:1.4; color:var(--ink); }
+td.lo { background:#fff; border:1px solid var(--line); position:relative; padding-left:18px; }
+td.lo:before { content:""; position:absolute; left:0; top:0; bottom:0; width:6px; border-radius:12px 0 0 12px; background:var(--c); }
+td.lo b.v { color:var(--c); }
+td.lo .n { display:inline-flex; width:24px; height:24px; border-radius:7px; background:var(--c); color:#fff; font-size:12px; font-weight:800; align-items:center; justify-content:center; margin-right:6px; }
+td.m { background:var(--blue-soft); } td.f { background:var(--amber-soft); } td.s { background:var(--green-soft); } td.e { background:#f3f5f8; color:var(--muted); font-size:13px; }
+td ul { margin:0; padding-left:16px; } td li { margin:2px 0; }
+.k { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:3px; }
+.bl { display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; background:#e6e9ee; color:var(--ink); margin-top:6px; }
+</style></head>
+<body><div class="wrap">
+  <div class="top">
+    <div class="head"><div class="e">Constructive alignment</div><div class="t">Objectives, assessment and methods for each objective</div>
+      <div class="s">Every objective is taught by something the student does, practiced with feedback during play, and measured twice: a scored in-game measure and a pre/post question (near transfer: other autonomous-vehicle situations; far transfer: fraud, chatbots).</div></div>
+    <svg class="tri" width="360" height="190" viewBox="0 0 360 190">
+      <line x1="180" y1="36" x2="60" y2="140" stroke="#d9dee5" stroke-width="3"/><line x1="180" y1="36" x2="300" y2="140" stroke="#d9dee5" stroke-width="3"/><line x1="60" y1="140" x2="300" y2="140" stroke="#d9dee5" stroke-width="3"/>
+      <circle cx="180" cy="36" r="32" fill="#0e1a2b"/><text x="180" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Objective</text>
+      <circle cx="60" cy="140" r="38" fill="#3570c8"/><text x="60" y="145" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Methods</text>
+      <circle cx="300" cy="140" r="38" fill="#2a9466"/><text x="300" y="145" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Assessment</text>
+      <text x="180" y="188" text-anchor="middle" font-size="12" fill="#677385">all three point at the same skill</text>
+    </svg>
+  </div>
+  <table>
+    <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>
+    <tr><th>Objective</th><th>Methods<span>what students do</span></th><th>Formative<span>feedback during play</span></th><th>Summative<span>scored evidence</span></th><th>Data the app logs</th></tr>
+
+    <tr><td class="lo" style="--c:#d2493f"><span class="n">1</span><b class="v">Choose</b> a threshold by weighing FP vs. FN cost; <b class="v">explain</b> the precision and recall<br><span class="bl">Apply · Understand</span></td>
+      <td class="m"><ul><li>State a cost ratio before Q1: "one missed pedestrian is worth __ phantom brakes"</li><li>Set clear and fog thresholds each quarter on live precision/recall readouts</li></ul></td>
+      <td class="f"><ul><li>Confusion matrix every quarter</li><li>"Your threshold implies 1 miss = N phantom brakes" vs. your stated ratio and the class median</li></ul></td>
+      <td class="s"><ul><li><b>Consistency score:</b> how close the implied ratio stays to the stated ratio (or a justified change)</li><li><b>Pre/post Q1–Q2:</b> precision/recall of a school-zone detector; threshold direction for card fraud</li></ul></td>
+      <td class="e">stated ratio, both thresholds per quarter, confusion matrices</td></tr>
+
+    <tr><td class="lo" style="--c:#0e1a2b"><span class="n">2</span><b class="v">Apply</b> Prediction Machines; <b class="v">separate</b> prediction from judgment<br><span class="bl">Apply · Analyze</span></td>
+      <td class="m"><ul><li>Every decision card is labeled Data / Prediction / Judgment / Action</li><li>Tag each "we expect…" line with the stage it targets</li></ul></td>
+      <td class="f"><ul><li>Results screen highlights the stage that moved the outcome (e.g. "the curve didn't change; your judgment did")</li></ul></td>
+      <td class="s"><ul><li><b>Stage tags:</b> % of logs tagged to the stage their decision actually changed</li><li><b>Pre/post Q3:</b> sort a "camera degraded" warning into the 4 stages</li></ul></td>
+      <td class="e">log text + stage tag, which decisions changed</td></tr>
+
+    <tr><td class="lo" style="--c:#3570c8"><span class="n">3</span><b class="v">Decide</b> when to raise the curve (sensors, data) vs. move along it (threshold)<br><span class="bl">Evaluate</span></td>
+      <td class="m"><ul><li>Quarterly invest choice: fog data, radar, lidar, nothing</li><li>Lidar price drop and "better but unexplainable" model cards</li></ul></td>
+      <td class="f"><ul><li>Curve chart redraws after an investment</li><li>Cost per avoided miss shown after each quarter</li></ul></td>
+      <td class="s"><ul><li><b>Investment fit:</b> invested in the fog curve when fog misses dominated, and not when retuning was enough</li><li><b>Pre/post Q4:</b> night delivery robot: retune or buy a better model?</li></ul></td>
+      <td class="e">investments, curves before/after, cost per avoided miss</td></tr>
+
+    <tr><td class="lo" style="--c:#2a9466"><span class="n">4</span><b class="v">Evaluate</b> a metric's numerator and denominator; <b class="v">design</b> monitoring for drift<br><span class="bl">Evaluate · Create</span></td>
+      <td class="m"><ul><li>Rate 6 evidence cards (trust / discount / reject + reason)</li><li>Choose airbag-only vs. full telemetry each quarter</li><li>Seasonal fog = drift</li></ul></td>
+      <td class="f"><ul><li>"As logged" warnings on the results screen</li><li>The reveal: reported vs. actual misses</li></ul></td>
+      <td class="s"><ul><li><b>Evidence ratings</b> vs. answer key (auto-scored)</li><li><b>Debrief measurement question</b> (rubric)</li><li><b>Pre/post Q5:</b> spot the biased metric in a chatbot "complaints fell 80%" claim</li></ul></td>
+      <td class="e">ratings + reasons, telemetry choice by quarter</td></tr>
+
+    <tr><td class="lo" style="--c:#c27a10"><span class="n">5</span><b class="v">Make and defend</b> a recommendation: evidence, who bears each error, what would change it<br><span class="bl">Evaluate · Create</span></td>
+      <td class="m"><ul><li>AI board debrief: 2 open questions + 1 push-back follow-up each</li><li>Next class: 10-min discussion from the instructor view</li></ul></td>
+      <td class="f"><ul><li>Board follow-up targets the weakest part of each answer</li></ul></td>
+      <td class="s"><ul><li><b>Debrief rubric</b> (3 criteria × 3 levels), AI-scored, instructor spot-checks 1 in 10</li><li><b>Post Q6:</b> 3–4 sentence recommendation on a new case (rubric)</li></ul></td>
+      <td class="e">debrief answers, takeaway, rubric scores</td></tr>
+  </table>
+</div></body></html>

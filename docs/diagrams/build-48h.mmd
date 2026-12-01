@@ -1,0 +1,13 @@
+gantt
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %a %H:%M
+    section Day 1
+    Detector + quarter step function (hand-written)  :crit, a1, 2026-12-01 08:00, 5h
+    Scenario numbers from case exhibits             :a2, after a1, 2h
+    Decision + results screens                      :a3, after a2, 4h
+    section Day 2
+    Pre/post check + in-game scoring rules (G1-G5)  :b0, 2026-12-02 08:00, 2h
+    Briefings + evidence cards + stated cost ratio  :b1, after b0, 2h
+    AI debrief (rubric scoring) + final screen      :crit, b2, after b1, 4h
+    Instructor view (frontier + learning gain)      :b3, after b2, 2h
+    Deploy + 3 test runs + fixes                    :b4, after b3, 2h

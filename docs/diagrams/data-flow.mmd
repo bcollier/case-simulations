@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph Clients
+        ST[Student browser<br/>solo play]
+        IN[Instructor view<br/>class summary]
+        PJ[Teammates' phones<br/>small-group mode]:::later
+    end
+    subgraph Server[Game server]
+        API[API]
+        SIM[[Quarter step function<br/>hand-written core]]
+        BOT[Rival bots<br/>scripted strategies]
+        AI[Persona + board service]
+        WX[Weather loader]
+    end
+    DB[(Database<br/>runs · decisions · logs)]
+    CFG[/Assumptions file<br/>case exhibits/]
+    CL{{Claude API}}
+    NOAA{{NOAA climate API}}
+
+    ST <--> API
+    IN <--> API
+    PJ -.-> API
+    API --> SIM
+    BOT --> SIM
+    SIM <--> DB
+    CFG --> SIM
+    WX --> SIM
+    NOAA --> WX
+    API --> AI
+    AI <--> CL
+    AI <--> DB
+    classDef later stroke-dasharray: 5 5,color:#677385

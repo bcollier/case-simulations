@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:30px 28px 34px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.head .t { font-size:30px; font-weight:800; color:var(--ink); margin:6px 0 20px; }
+.grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+.lo { border:1px solid var(--line); border-radius:18px; padding:18px 18px 16px; background:#fff; display:flex; flex-direction:column; gap:11px; position:relative; overflow:hidden; }
+.lo:before { content:""; position:absolute; left:0; right:0; top:0; height:7px; background:var(--c); }
+.top { display:flex; gap:10px; align-items:center; margin-top:4px; }
+.n { width:36px; height:36px; border-radius:10px; background:var(--c); color:#fff; font-weight:800; font-size:18px; display:flex; align-items:center; justify-content:center; flex:none; }
+.tag { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--c); }
+.stmt { font-size:17px; line-height:1.4; color:var(--ink); min-height:168px; }
+.stmt b { color:var(--c); }
+.row { font-size:14px; line-height:1.35; color:var(--ink); }
+.row .k { display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:800; color:var(--muted); margin-bottom:3px; }
+.chips { display:flex; flex-wrap:wrap; gap:5px; }
+.chip { font-size:12.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--c); }
+.course { font-size:12px; font-weight:800; padding:3px 8px; border-radius:6px; background:#eef1f4; color:var(--ink); }
+</style></head>
+<body><div class="wrap">
+  <div class="head"><div class="e">Learning objectives</div><div class="t">By the end of this exercise, students will be able to:</div></div>
+  <div class="grid">
+
+    <div class="lo" style="--c:#d2493f;--soft:#fbe6e4">
+      <div class="top"><div class="n">1</div><span class="tag">Metric trade-off</span></div>
+      <div class="stmt"><b>Choose</b> a decision threshold for an AI classifier by weighing the cost of false positives (phantom brakes) against false negatives (missed pedestrians), and <b>explain</b> the precision and recall that result.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Clear threshold</span><span class="chip">Fog threshold</span></span></div>
+      <div class="row"><span class="k">Assessed</span>Quarter results (confusion matrix); debrief: "your fog threshold treats 1 missed pedestrian as worth N phantom brakes."</div>
+      <div class="row"><span class="k">Courses</span><span class="chips"><span class="course">90-803</span><span class="course">45-851</span><span class="course">45-887</span><span class="course">70-445</span></span></div>
+    </div>
+
+    <div class="lo" style="--c:#0e1a2b;--soft:#e6e9ee">
+      <div class="top"><div class="n">2</div><span class="tag">Strategic framework</span></div>
+      <div class="stmt"><b>Apply</b> the Prediction Machines framework (data, prediction, judgment, action, outcome) to <b>separate</b> what the model predicts from the judgment the company must own.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Every quarter's 4 decisions</span></span></div>
+      <div class="row"><span class="k">Assessed</span>Each "we expect…" log names the stage it targets; debrief question on who owns the threshold.</div>
+      <div class="row"><span class="k">Courses</span><span class="chips"><span class="course">70-445</span><span class="course">45-884</span></span></div>
+    </div>
+
+    <div class="lo" style="--c:#3570c8;--soft:#e4edfa">
+      <div class="top"><div class="n">3</div><span class="tag">Move the curve or move along it</span></div>
+      <div class="stmt"><b>Decide</b> when to pay to improve the model (sensors, rare-case data) rather than retune the threshold, using cost, accuracy, explainability and scalability trade-offs between camera-only and sensor fusion.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Invest</span><span class="chip">Thresholds</span></span></div>
+      <div class="row"><span class="k">Assessed</span>Investment choices vs. outcomes; counterfactual debrief question.</div>
+      <div class="row"><span class="k">Courses</span><span class="chips"><span class="course">45-884</span><span class="course">90-803</span><span class="course">70-445</span></span></div>
+    </div>
+
+    <div class="lo" style="--c:#2a9466;--soft:#e2f3eb">
+      <div class="top"><div class="n">4</div><span class="tag">Honest evaluation + monitoring</span></div>
+      <div class="stmt"><b>Evaluate</b> a reported safety metric by checking what its numerator and denominator count, and <b>design</b> monitoring that would catch performance drift when conditions change.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Telemetry</span><span class="chip">Rate evidence</span></span></div>
+      <div class="row"><span class="k">Assessed</span>Evidence ratings before Q1; reported vs. actual reveal; measurement debrief question.</div>
+      <div class="row"><span class="k">Courses</span><span class="chips"><span class="course">45-887</span><span class="course">90-803</span><span class="course">45-884</span></span></div>
+    </div>
+
+    <div class="lo" style="--c:#c27a10;--soft:#fdf1dc">
+      <div class="top"><div class="n">5</div><span class="tag">Recommend + defend</span></div>
+      <div class="stmt"><b>Make and defend</b> an AI deployment recommendation to non-technical executives, citing evidence, <b>naming</b> who bears the cost of each error type, and the result that would change the decision.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">AI board debrief</span></span></div>
+      <div class="row"><span class="k">Assessed</span>Two written debrief answers and the takeaway on the final screen.</div>
+      <div class="row"><span class="k">Courses</span><span class="chips"><span class="course">70-445</span><span class="course">45-851</span><span class="course">90-803</span></span></div>
+    </div>
+
+  </div>
+</div></body></html>

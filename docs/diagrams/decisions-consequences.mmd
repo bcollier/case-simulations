@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph Decisions[Four decisions each quarter]
+        T1[① Clear threshold]
+        T2[② Fog / night threshold]
+        INV[③ Invest:<br/>fog data · radar · lidar]
+        MEAS[④ Measure:<br/>airbag-only vs. full]
+    end
+    subgraph Model[Detector]
+        CURVE[Precision-recall curve<br/>by stack × weather]
+    end
+    subgraph Results[What happens]
+        FN[Missed pedestrians<br/>FN · rare · severe]
+        FP[Phantom brakes<br/>FP · frequent · annoying]
+        SEEN[What your dashboard shows]
+        CASH[Cash · rider rating · trust]
+    end
+    INV -- raises the curve --> CURVE
+    CURVE --> T1
+    CURVE --> T2
+    T1 -- moves along it --> FN
+    T1 --> FP
+    T2 -- moves along it --> FN
+    T2 --> FP
+    FN --> CASH
+    FP --> CASH
+    MEAS -- ~1 in 5 misses vs. all --> SEEN
+    FN --> SEEN
+    INV --> CASH

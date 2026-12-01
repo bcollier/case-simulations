@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="laptop.css">
+<style>
+.work { flex-direction:column; }
+.event { background:var(--night); color:#fff; border-radius:14px; padding:13px 18px; font-size:15px; line-height:1.4; display:flex; gap:14px; align-items:center; }
+.event .pill { flex:none; }
+.event b { color:var(--amber); }
+.uprow { display:flex; gap:18px; }
+.upl { flex:1; display:flex; gap:14px; align-items:center; }
+.upl .ic { width:42px; height:42px; border-radius:11px; background:var(--green-soft); color:var(--green); font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; flex:none; }
+.upl b { font-family:ui-monospace,Menlo,monospace; font-size:15px; display:block; }
+.upl small { font-size:13px; color:var(--muted); }
+.upl .re { margin-left:auto; color:var(--blue); font-weight:700; font-size:14px; }
+.alloc { flex:1; min-height:0; }
+.th, .tr { display:grid; grid-template-columns:1.5fr 70px 1.25fr 110px 110px 96px; gap:14px; align-items:center; }
+.th { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--line); }
+.tr { padding:12px 0; border-bottom:1px solid var(--fog); font-size:14.5px; }
+.tr .nm { font-weight:700; display:flex; align-items:center; gap:9px; }
+.tr .nm i { width:11px; height:11px; border-radius:3px; flex:none; }
+.sel { border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; background:#fff; }
+.sel:after { content:"▾"; color:var(--muted); font-size:11px; margin-left:6px; }
+.sel.warn { border-color:#f0b4ae; background:var(--red-soft); color:var(--red); font-weight:700; }
+.amt { font-weight:700; text-align:right; }
+.ho { font-weight:800; text-align:right; }
+.tot { display:flex; align-items:center; gap:14px; padding-top:12px; font-size:14.5px; }
+.tot .bar { flex:1; height:10px; border-radius:5px; background:#e1e5eb; overflow:hidden; }
+.tot .bar i { display:block; height:100%; width:95%; background:var(--green); }
+.addc { border:1.5px dashed #b8c2ce; border-radius:10px; padding:10px 14px; font-size:13.5px; color:var(--muted); margin-top:10px; }
+.alloc { display:flex; flex-direction:column; }
+.tot { margin-top:auto; }
+.log { border:2px solid var(--amber); background:#fffdf8; border-radius:14px; padding:12px 16px; font-size:15px; line-height:1.45; }
+.log .label { color:#8a5a00; margin-bottom:3px; }
+.warnbox { background:var(--red-soft); color:#7d2a23; border-radius:12px; padding:11px 14px; font-size:13.5px; line-height:1.4; }
+.ch { display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:13.5px; margin-top:6px; }
+.ch span:nth-child(even) { font-weight:700; text-align:right; }
+</style></head>
+<body><div class="lap">
+  <div class="top">
+    <div class="brand"><span class="e">Hidden Wallets</span><b>Kestrel Bank</b></div>
+    <div class="stepper">
+      <span class="st done"><i>✓</i>Orientation</span><span class="sep done"></span>
+      <span class="st done"><i>✓</i>Data room</span><span class="sep done"></span>
+      <span class="st now"><i>3</i>Round 1</span><span class="sep"></span>
+      <span class="st"><i>4</i>Round 2</span><span class="sep"></span>
+      <span class="st"><i>5</i>Round 3</span><span class="sep"></span>
+      <span class="st"><i>6</i>Debrief</span><span class="sep"></span>
+      <span class="st"><i>7</i>Final</span>
+    </div>
+    <div class="who-bar"><b>Sample student</b><br>✓ Auto-saved</div>
+  </div>
+
+  <div class="ph">
+    <div><div class="e">Phase 3 · Round 1 of 3</div><h1>Q1 2027 · Pitch your segments</h1><div class="sub">Upload your segments, split $400K across offers and channels, keep a holdout, log what you expect.</div></div>
+  </div>
+
+  <div class="body">
+    <div class="work">
+      <div class="event"><span class="pill amber">Event card</span><span><b>Bonus season.</b> Tess (Rewards) wants a "Spend $3K, get $300" blast to every Premium customer.</span></div>
+
+      <div class="uprow">
+        <div class="panel upl"><div class="ic">✓</div><div><b>segments.csv</b><small>12,000 people · 6 segments · <code style="font-family:ui-monospace,Menlo,monospace">acct_id, seg_id</code></small></div><span class="re">Re-upload</span></div>
+        <div class="panel upl"><div class="ic" style="background:var(--blue-soft);color:var(--blue)">6</div><div><b style="font-family:inherit">Segment cards</b><small>Name, 3 defining metrics, one-line rationale</small></div><span class="re">Edit</span></div>
+      </div>
+
+      <div class="panel alloc">
+        <div class="th"><span>Your segment</span><span>Share</span><span>Offer</span><span>Channel</span><span style="text-align:right">Budget</span><span style="text-align:right">Holdout</span></div>
+        <div class="tr"><span class="nm"><i style="background:var(--amber)"></i>Premium Power Spenders</span><span class="num">9%</span><span class="sel warn">Spend $3K, get $300</span><span class="sel">email</span><span class="amt num">$110K</span><span class="ho num down">0%</span></div>
+        <div class="tr"><span class="nm"><i style="background:var(--s-rw)"></i>Frequent Flyers</span><span class="num">7%</span><span class="sel">Summit Voyager</span><span class="sel">email</span><span class="amt num">$90K</span><span class="ho num down">0%</span></div>
+        <div class="tr"><span class="nm"><i style="background:var(--s-gig)"></i>Fuel-First Drivers</span><span class="num">5%</span><span class="sel">Fuel &amp; Flex</span><span class="sel">app</span><span class="amt num">$40K</span><span class="ho num" style="color:var(--green)">10%</span></div>
+        <div class="tr"><span class="nm"><i style="background:var(--s-hh)"></i>Family Shoppers</span><span class="num">19%</span><span class="sel">Family Table</span><span class="sel">email</span><span class="amt num">$70K</span><span class="ho num" style="color:var(--green)">10%</span></div>
+        <div class="tr"><span class="nm"><i style="background:var(--s-fade)"></i>Drifting Away</span><span class="num">22%</span><span class="sel">Stay With Us</span><span class="sel">mail</span><span class="amt num">$50K</span><span class="ho num down">0%</span></div>
+        <div class="tr" style="border-bottom:none"><span class="nm"><i style="background:var(--s-gen)"></i>Everyday</span><span class="num">38%</span><span class="sel">Credit line increase</span><span class="sel">app</span><span class="amt num">$20K</span><span class="ho num down">0%</span></div>
+        <div class="addc">+ Add a cell: a second offer or channel for one segment</div>
+        <div class="tot num"><span style="color:var(--muted)">Allocated</span><div class="bar"><i></i></div><b>$380K / $400K</b></div>
+      </div>
+
+      <div class="log"><div class="label">Round log · we expect</div>We targeted Premium with the $300 bonus because they spend the most. We expect Premium to respond most…</div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h3>Round 1 budget</h3>
+        <div class="kv"><span>Allocated</span><b class="num">$380K of $400K</b></div>
+        <div class="kv"><span>Cells with a holdout</span><b class="num">2 of 6</b></div>
+        <div class="kv"><span>Segments</span><b class="num">6 (4–8 allowed)</b></div>
+        <div class="kv"><span>Offers available</span><b class="num">12</b></div>
+      </div>
+      <div class="warnbox">⚠ 4 of 6 cells have no holdout. For those you'll see response, not lift.</div>
+      <div class="panel">
+        <div class="label">Cost per contact</div>
+        <div class="ch num"><span>app</span><span>$0.02</span><span>email</span><span>$0.05</span><span>mail</span><span>$0.80</span><span>phone</span><span>$6.00</span></div>
+      </div>
+      <div class="panel">
+        <h3>Your run</h3>
+        <div class="kv"><span>Due</span><b>Tue Dec 8, 11:59 pm</b></div>
+        <div class="kv"><span>Time on platform</span><b class="num">31 min</b></div>
+        <div class="kv"><span>League</span><b>After round 1</b></div>
+      </div>
+      <div class="b amber wide" style="margin-top:auto">Submit Q1 campaign</div>
+    </div>
+  </div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></body></html>

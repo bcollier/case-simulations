@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor S as Student (laptop or phone)
+    participant G as Game server
+    participant C as Claude API
+    participant M as Campaign simulator + scorer
+
+    S->>G: Open link, sign in (variant A–F assigned)
+    loop Orientation: Renata first, then 3 of 4
+        S->>G: Question to expert
+        G->>C: Persona prompt + knowledge pack
+        C-->>S: Answer (+ hidden card unlocked)
+    end
+    S->>G: Download 3 files, log data issues
+    Note over S: Offline notebook: clean, merge, cluster
+    loop Q1 to Q3 2027 (self-paced, auto-saved)
+        G-->>S: Briefing + event card
+        S->>G: segments.csv + segment cards + $400K allocation + log
+        G->>M: Labels + allocation + state + seed
+        M-->>G: Measured results (truth stays hidden) + bot results
+        G-->>S: Dashboard, league table, Renata's tag
+    end
+    G->>M: Score final labels vs. answer key
+    M-->>G: Tags per cluster: Boring · Interesting · Insightful · Artifact · Mixed
+    G->>C: Tags + run + logs (no name)
+    C-->>S: Board summary + question 1
+    S->>G: Answer
+    C-->>S: Question 2, then verdict
+    G-->>S: Final screen + completion code

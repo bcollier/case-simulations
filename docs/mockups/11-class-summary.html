@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.stage-proj { height:560px; }
+.grid { display:grid; grid-template-columns: 1.5fr 1fr; gap:18px; margin-top:18px; flex:1; }
+.p { background:var(--night-2); border:1px solid #23344d; border-radius:16px; padding:16px 18px; }
+.p .t { font-size:15px; font-weight:800; } .p .s { font-size:12.5px; color:#8ea0b8; margin-top:2px; }
+.quotes { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.quotes div { font-size:14px; line-height:1.4; background:#1c2e47; border-radius:10px; padding:9px 11px; color:#dfe6ef; }
+.quotes b { color:var(--amber); font-size:12px; letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:2px; }
+</style></head>
+<body>
+<div class="stage-proj"><div class="proj-pad">
+  <div class="proj-eyebrow">Instructor view · 45-884 · 41 of 44 finished</div>
+  <div class="proj-title">Where the class set its fog threshold</div>
+  <div class="grid">
+    <div class="p">
+      <div class="t">Each dot is one student's final fog/night operating point</div><div class="s">Lines are the vision and fusion precision-recall curves in fog</div>
+      <svg width="640" height="330" viewBox="0 0 640 330" class="num">
+        <g stroke="#23344d"><line x1="50" y1="20" x2="620" y2="20"/><line x1="50" y1="110" x2="620" y2="110"/><line x1="50" y1="200" x2="620" y2="200"/><line x1="50" y1="290" x2="620" y2="290"/></g>
+        <g font-size="12" fill="#8ea0b8"><text x="12" y="24">1.0</text><text x="12" y="114">0.7</text><text x="12" y="204">0.4</text><text x="12" y="294">0.1</text>
+          <text x="50" y="312">recall 0.6</text><text x="300" y="312">0.8</text><text x="590" y="312">1.0</text><text x="0" y="160" transform="rotate(-90 10 160)">precision</text></g>
+        <path d="M50,40 C300,45 430,70 500,120 S590,240 615,280" fill="none" stroke="#3570c8" stroke-width="3"/>
+        <path d="M50,28 C330,30 480,38 540,70 S600,160 615,210" fill="none" stroke="#2a9466" stroke-width="3"/>
+        <g fill="#f0a530" opacity=".9">
+          <circle cx="210" cy="50" r="6"/><circle cx="240" cy="52" r="6"/><circle cx="260" cy="54" r="6"/><circle cx="300" cy="58" r="6"/><circle cx="330" cy="62" r="6"/>
+          <circle cx="360" cy="68" r="6"/><circle cx="380" cy="74" r="6"/><circle cx="400" cy="80" r="6"/><circle cx="420" cy="86" r="6"/><circle cx="440" cy="95" r="6"/>
+          <circle cx="460" cy="102" r="6"/><circle cx="480" cy="112" r="6"/><circle cx="500" cy="122" r="6"/><circle cx="520" cy="140" r="6"/><circle cx="540" cy="165" r="6"/>
+          <circle cx="560" cy="190" r="6"/><circle cx="580" cy="222" r="6"/>
+        </g>
+        <g fill="#7fd6a8"><circle cx="470" cy="44" r="6"/><circle cx="500" cy="50" r="6"/><circle cx="520" cy="58" r="6"/><circle cx="545" cy="72" r="6"/><circle cx="560" cy="92" r="6"/></g>
+        <text x="455" y="135" font-size="12" fill="#9ec0f0">vision in fog</text><text x="545" y="40" font-size="12" fill="#7fd6a8">fusion in fog</text>
+      </svg>
+    </div>
+    <div class="p">
+      <div class="t">Talking points the app found</div><div class="s">Summarized by AI from runs and takeaways</div>
+      <div class="quotes">
+        <div><b>Spread · 10× </b>Implied cost of a missed pedestrian ranged from 4 to 40 phantom brakes. Same evidence, different judgment.</div>
+        <div><b>Never measured · 18</b>Students on airbag-only logging saw 3 misses on average; 19 happened.</div>
+        <div><b>Moved the curve · 9</b>Switched stacks; 6 of them in Q2 after the lidar price drop.</div>
+      </div>
+    </div>
+  </div>
+</div><div class="proj-mock">Mockup · sample data</div></div>
+</body></html>

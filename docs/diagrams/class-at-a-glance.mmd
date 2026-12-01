@@ -1,0 +1,15 @@
+flowchart LR
+    A([Cold open<br/>viral fog video]) --> B[1 · Orientation<br/>expert calls]
+    B --> C[2 · Data collection<br/>build the data room]
+    C --> D{{3 · Strategy<br/>6 quarterly rounds}}
+    D -- after Q3 --> E[Mid-game board<br/>Series C vote]
+    E --> D
+    D -- after Q6 --> F[4 · Final board<br/>decide and defend]
+    F --> G([Reveal and debrief<br/>reported vs. true])
+
+    classDef open fill:#0e1a2b,color:#fff,stroke:#f0a530
+    classDef phase fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef loop fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    class A,G open
+    class B,C,E,F phase
+    class D loop

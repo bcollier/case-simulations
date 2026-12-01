@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.desk { width:1280px; height:610px; background:var(--fog); display:flex; flex-direction:column; position:relative; }
+.hero { background:var(--night); color:#fff; padding:24px 32px 22px; display:flex; align-items:flex-end; gap:24px; }
+.hero .e { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.hero h1 { font-size:34px; font-weight:800; margin-top:4px; }
+.hero .s { color:#b8c4d4; font-size:15px; margin-top:4px; }
+.code { margin-left:auto; text-align:right; }
+.code .c { font-family: "SF Mono", Menlo, monospace; font-size:26px; font-weight:700; color:var(--amber); letter-spacing:.06em; }
+.code small { display:block; color:#b8c4d4; font-size:12px; margin-top:2px; }
+.grid { display:grid; grid-template-columns: 1.1fr 1fr 1fr; gap:16px; padding:18px 32px 0; flex:1; min-height:0; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 18px; display:flex; flex-direction:column; gap:8px; }
+.kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+.kpi .v { font-size:26px; font-weight:800; }
+.kpi .l { font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.rank { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+.rank .r { display:flex; align-items:center; gap:10px; font-size:14.5px; padding:6px 8px; border-radius:10px; }
+.rank .r.me { background:var(--amber-soft); font-weight:800; }
+.rank .r span:last-child { margin-left:auto; font-weight:700; }
+.lo { display:flex; flex-direction:column; gap:7px; margin-top:2px; }
+.lo .x { display:flex; align-items:center; gap:10px; font-size:14px; }
+.lo .b { width:24px; height:24px; border-radius:7px; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.lo .st { margin-left:auto; font-size:12px; font-weight:800; padding:3px 8px; border-radius:999px; }
+.ok { background:var(--green-soft); color:var(--green); } .part { background:var(--amber-soft); color:#8a5a00; }
+.take { font-size:15px; line-height:1.45; background:var(--fog); border-radius:12px; padding:10px 12px; }
+.foot { margin:14px 32px 18px; background:#fff; border:2px dashed var(--amber); border-radius:14px; padding:12px 18px; display:flex; align-items:center; gap:14px; font-size:15px; }
+.foot b { font-size:16px; }
+.foot .cam { font-size:24px; }
+</style></head>
+<body><div class="desk">
+  <div class="hero">
+    <div><div class="e">The Fog Line · final screen</div><h1>Confluence Mobility, after 4 quarters</h1><div class="s">Played by Jordan Lee · 45-884 · Dec 3, 2026 · 27 min</div></div>
+    <div class="code"><div class="c">FOG-7K2Q-91</div><small>Completion code</small></div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="label">Your company</div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Cash left</div><div class="v num">$8.1M</div></div>
+        <div class="kpi"><div class="l">Rides</div><div class="v num">612K</div></div>
+        <div class="kpi"><div class="l">Trust</div><div class="v num">58</div></div>
+        <div class="kpi"><div class="l">Incidents</div><div class="v num"><span style="color:#9aa6b6">2</span> → <span style="color:var(--red)">25</span></div></div>
+      </div>
+      <div class="label" style="margin-top:6px">Your fog judgment vs. the class</div>
+      <div class="rank num">
+        <div class="r me"><span class="dot" style="background:var(--amber)"></span>You: 1 missed pedestrian = 6 phantom brakes<span>Q4</span></div>
+        <div class="r"><span class="dot" style="background:#9aa6b6"></span>Class median<span>22</span></div>
+        <div class="r"><span class="dot" style="background:#9aa6b6"></span>What you said before Q1<span>30</span></div>
+        <div class="r"><span class="dot" style="background:var(--green)"></span>Students with full telemetry: misses seen<span>all</span></div></div>
+    </div>
+    <div class="panel">
+      <div class="label">Learning objectives, as the board saw them</div>
+      <div class="lo">
+        <div class="x"><span class="b" style="background:#d2493f">1</span>Choose a threshold (FP vs. FN)<span class="st ok">shown</span></div>
+        <div class="x"><span class="b" style="background:#0e1a2b">2</span>Apply Prediction Machines<span class="st ok">shown</span></div>
+        <div class="x"><span class="b" style="background:#3570c8">3</span>Move the curve or along it<span class="st part">partly</span></div>
+        <div class="x"><span class="b" style="background:#2a9466">4</span>Evaluate the metric, monitor<span class="st part">caught at the reveal</span></div>
+        <div class="x"><span class="b" style="background:#c27a10">5</span>Recommend and defend<span class="st ok">shown</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="label">Your takeaway, in your words</div>
+      <div class="take">"I optimized the number I could see. Next time I'd pay for full telemetry in Q1, because you can't manage a fog risk you don't measure."</div>
+      <div class="label" style="margin-top:6px">Board's one-line verdict</div>
+      <div class="take" style="background:var(--amber-soft)">Strong growth instincts; the blind spot was measurement, not technology.</div>
+    </div>
+  </div>
+  <div class="foot"><span class="cam">📸</span><div><b>Screenshot this page and upload it to Canvas</b> for your participation point. The completion code links to your saved run.</div></div>
+  <div class="mock-tag" style="position:absolute;right:14px;bottom:4px">Mockup · sample data · fictional student</div>
+</div></body></html>

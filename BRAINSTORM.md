@@ -45,7 +45,7 @@ Rolling transcript, then one glanceable card at a time: pacing against the run s
 - **Sensor toy:** top-down 2D street with a camera cone and lidar rays, rain and glare toggles.
 - Boxes: data analysis and viz, backend, database (votes), keyed API (debate)
 - Hand-written core: the simulation model
-- Notes:
+- Notes: full game flow (orientation, data collection, strategy, decide and defend) is in [GAME_DESIGN.md](GAME_DESIGN.md): "The Fog Line," a Pittsburgh robotaxi startup choosing between the Tesla and Waymo bets.
 
 ---
 

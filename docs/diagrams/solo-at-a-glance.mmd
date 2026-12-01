@@ -1,0 +1,13 @@
+flowchart LR
+    A([Canvas link<br/>cold-open video]) --> B[1 · Orientation<br/>2 AI expert calls]
+    B --> C[2 · Data room<br/>rate 6 evidence cards<br/>pick starting stack]
+    C --> D{{3 · Four quarters<br/>set thresholds · invest · measure<br/>see the confusion matrix}}
+    D --> D
+    D -- after Q4 --> F[4 · AI board debrief<br/>reveal + 2 questions]
+    F --> G([Final screen<br/>screenshot → Canvas])
+    classDef open fill:#0e1a2b,color:#fff,stroke:#f0a530
+    classDef phase fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef loop fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    class A,G open
+    class B,C,F phase
+    class D loop

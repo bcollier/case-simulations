@@ -1,0 +1,25 @@
+/* Laptop web shell for The Fog Line (1440 x 900) */
+.desk2 { width:1440px; height:900px; background:var(--fog); display:flex; flex-direction:column; position:relative; overflow:hidden; }
+.topbar { height:62px; background:var(--night); color:#fff; display:flex; align-items:center; padding:0 26px; gap:20px; flex:none; }
+.brand b { font-size:17px; display:block; } .brand small { color:#b8c4d4; font-size:12px; }
+.stepper { display:flex; gap:6px; margin-left:18px; }
+.stepper span { font-size:12.5px; font-weight:700; padding:6px 11px; border-radius:999px; background:rgba(255,255,255,.08); color:#8ea0b8; }
+.stepper .done { color:#7fd6a8; } .stepper .now { background:var(--amber); color:#2a1b00; }
+.status { margin-left:auto; display:flex; gap:20px; font-size:12px; color:#8ea0b8; text-align:right; }
+.status b { color:#fff; font-size:15px; display:block; }
+.body { flex:1; display:flex; gap:18px; padding:20px 26px; min-height:0; }
+.col { display:flex; flex-direction:column; gap:14px; min-height:0; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+.ptitle { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--muted); display:flex; align-items:center; gap:8px; }
+.stagebadge { font-size:11px; font-weight:800; color:#8a5a00; letter-spacing:.06em; text-transform:uppercase; background:var(--amber-soft); padding:2px 8px; border-radius:6px; }
+.stagebadge.data { background:var(--green-soft); color:var(--green); }
+.stagebadge.pred { background:var(--blue-soft); color:var(--blue); }
+.stagebadge.act { background:#efe6fa; color:#8a5cc9; }
+.stagebadge.out { background:var(--red-soft); color:var(--red); }
+.btnw { display:inline-block; text-align:center; font-weight:800; font-size:16px; padding:13px 22px; border-radius:12px; background:var(--amber); color:#2a1b00; }
+.btnw.dark { background:var(--night); color:#fff; }
+.desk-tag { position:absolute; right:14px; bottom:6px; font-size:11px; color:#8ea0b8; }
+.slider2 { height:6px; background:#e6e9ee; border-radius:3px; position:relative; margin-top:12px; }
+.slider2 i { position:absolute; left:0; top:0; height:6px; border-radius:3px; background:var(--amber); }
+.slider2 b { position:absolute; top:-7px; width:20px; height:20px; border-radius:50%; background:#fff; border:2px solid var(--amber); }
+.ticks2 { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:6px; }

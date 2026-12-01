@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph In["Round in"]
+        S0[("State<br/>contacts so far · opt-outs<br/>attrited · P&L · complaints")]
+        LBL["Student labels<br/>acct_id → seg_id"]
+        AL["Allocation<br/>segment × offer × channel<br/>budget · holdout"]
+        EV["Event card + seed"]
+    end
+    STEP[["simulate()<br/>per customer, by TRUE segment:<br/>response · natural adoption ·<br/>profit · complaints · churn"]]
+    subgraph Out["Round out"]
+        S1[("New state")]
+        MEAS["Measured dashboard<br/>lift only if holdout ≥ 5%"]
+        TRUE["Hidden truth<br/>for the reveal"]
+        BOT["3 rival bots<br/>league table"]
+    end
+    S0 --> STEP
+    LBL --> STEP
+    AL --> STEP
+    EV --> STEP
+    STEP --> S1
+    STEP --> MEAS
+    STEP --> TRUE
+    STEP --> BOT
+    style STEP fill:#fdf1dc,stroke:#f0a530
+    style TRUE fill:#fbe6e4,stroke:#d2493f

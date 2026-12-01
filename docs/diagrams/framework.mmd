@@ -1,0 +1,12 @@
+flowchart LR
+    D["<b>Data</b><br/>sensors · fleet miles<br/>rare-case data · telemetry"] --> P["<b>Prediction</b><br/>detector: is a pedestrian<br/>ahead? (confidence)"]
+    P --> J["<b>Judgment</b><br/>braking threshold:<br/>what is a missed pedestrian<br/>worth vs. a phantom brake?"]
+    J --> A["<b>Action</b><br/>brake · pause service<br/>in dense fog"]
+    A --> O["<b>Outcome</b><br/>missed pedestrians · phantom brakes<br/>rides · cash · trust"]
+    O -- "what you measure<br/>(airbag-only vs. full)" --> D
+    I(["Invest: raise the curve"]) -.-> D
+    T(["Threshold: move along the curve"]) -.-> J
+    style J fill:#fdf1dc,stroke:#f0a530,stroke-width:2px
+    style P fill:#e4edfa,stroke:#3570c8
+    style D fill:#e2f3eb,stroke:#2a9466
+    style O fill:#fbe6e4,stroke:#d2493f

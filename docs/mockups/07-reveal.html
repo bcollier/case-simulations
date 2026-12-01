@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.body { display:flex; gap:34px; margin-top:22px; flex:1; }
+.side { width:330px; display:flex; flex-direction:column; gap:14px; }
+.big { background:var(--night-2); border-radius:16px; padding:18px 20px; }
+.big .v { font-size:52px; font-weight:800; color:var(--amber); }
+.big .l { font-size:15px; color:#b8c4d4; line-height:1.35; }
+.q { font-size:22px; font-weight:700; line-height:1.3; }
+.q span { color:var(--amber); }
+.leg { display:flex; gap:20px; font-size:14px; color:#b8c4d4; margin-left:120px; }
+</style></head>
+<body>
+<div class="stage-proj"><div class="proj-pad">
+  <div class="proj-eyebrow">The reveal · after Q6</div>
+  <div class="proj-title">What your dashboard didn't tell you</div>
+  <div class="proj-sub">Serious incidents over 6 quarters: what each team's logging reported vs. what actually happened</div>
+  <div class="body">
+    <div>
+      <svg width="800" height="430" viewBox="0 0 800 430" class="num">
+        <g font-size="16" fill="#e8eef6">
+          <text x="0" y="52">Team 1 · Vision</text><text x="0" y="122">Team 3 · Vision</text><text x="0" y="192">Team 6 · V→F</text>
+          <text x="0" y="262">Team 5 · Hybrid</text><text x="0" y="332">Team 2 · Fusion</text><text x="0" y="402">Team 4 · Fusion</text>
+        </g>
+        <g font-size="12" fill="#8ea0b8"><text x="0" y="68">airbag-only</text><text x="0" y="138">airbag-only</text><text x="0" y="208">full from Q3</text><text x="0" y="278">full</text><text x="0" y="348">full</text><text x="0" y="418">full · out Q3</text></g>
+        <g>
+          <rect x="160" y="34" width="72" height="16" rx="3" fill="#6f7f95"/><rect x="160" y="54" width="390" height="16" rx="3" fill="#d2493f"/>
+          <text x="240" y="47" font-size="13" fill="#b8c4d4">6</text><text x="558" y="67" font-size="15" fill="#ff8a80" font-weight="800">33</text>
+          <rect x="160" y="104" width="24" height="16" rx="3" fill="#6f7f95"/><rect x="160" y="124" width="300" height="16" rx="3" fill="#d2493f"/>
+          <text x="192" y="117" font-size="13" fill="#b8c4d4">2</text><text x="468" y="137" font-size="15" fill="#ff8a80" font-weight="800">25</text>
+          <rect x="160" y="174" width="130" height="16" rx="3" fill="#6f7f95"/><rect x="160" y="194" width="180" height="16" rx="3" fill="#f0a530"/>
+          <text x="298" y="187" font-size="13" fill="#b8c4d4">11</text><text x="348" y="207" font-size="15" fill="#f0a530" font-weight="800">15</text>
+          <rect x="160" y="244" width="96" height="16" rx="3" fill="#6f7f95"/><rect x="160" y="264" width="96" height="16" rx="3" fill="#7fd6a8"/>
+          <text x="264" y="257" font-size="13" fill="#b8c4d4">8</text><text x="264" y="277" font-size="15" fill="#7fd6a8" font-weight="800">8</text>
+          <rect x="160" y="314" width="60" height="16" rx="3" fill="#6f7f95"/><rect x="160" y="334" width="60" height="16" rx="3" fill="#7fd6a8"/>
+          <text x="228" y="327" font-size="13" fill="#b8c4d4">5</text><text x="228" y="347" font-size="15" fill="#7fd6a8" font-weight="800">5</text>
+          <rect x="160" y="384" width="4" height="16" rx="2" fill="#6f7f95"/><rect x="160" y="404" width="12" height="16" rx="3" fill="#7fd6a8"/>
+          <text x="172" y="397" font-size="13" fill="#b8c4d4">0</text><text x="180" y="417" font-size="15" fill="#7fd6a8" font-weight="800">1</text>
+        </g>
+      </svg>
+      <div class="leg"><span><i class="dot" style="background:#6f7f95"></i>Reported on dashboard</span><span><i class="dot" style="background:#d2493f"></i>Actually happened</span></div>
+    </div>
+    <div class="side">
+      <div class="big"><div class="v num">~18%</div><div class="l">Share of incidents airbag-only logging caught, the same gap as Tesla's crash numerator</div></div>
+      <div class="q">Team 3 looked like the safest fleet in the city for <span>five quarters.</span></div>
+      <div class="q" style="font-size:18px;color:#b8c4d4;font-weight:500">Debrief: what would it have taken, and who would have had to pay, for Team 3 to see the other 23?</div>
+    </div>
+  </div>
+</div><div class="proj-mock">Mockup · sample data</div></div>
+</body></html>

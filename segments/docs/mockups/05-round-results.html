@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="laptop.css">
+<style>
+.work { flex-direction:column; }
+.event { background:var(--night); color:#fff; border-radius:14px; padding:13px 18px; font-size:15px; line-height:1.4; display:flex; gap:14px; align-items:center; }
+.event .pill { flex:none; }
+.event b { color:var(--amber); }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:13px 16px; }
+.kpi .v { font-size:28px; font-weight:800; margin-top:3px; }
+.kpi .d { font-size:13px; font-weight:700; margin-top:1px; }
+.row2 { display:flex; gap:18px; flex:1; min-height:0; }
+.tbl { flex:1; }
+.th, .tr { display:grid; grid-template-columns:1.6fr 80px 90px 100px 96px; gap:12px; align-items:center; }
+.th { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--line); }
+.th span:not(:first-child), .tr span:not(:first-child) { text-align:right; }
+.tr { padding:15px 0; border-bottom:1px solid var(--fog); font-size:14.5px; }
+.tr:last-of-type { border-bottom:none; }
+.tr .nm { font-weight:700; display:flex; align-items:center; gap:9px; }
+.tr .nm i { width:11px; height:11px; border-radius:3px; flex:none; }
+.tr .n { font-weight:800; }
+.tbl { display:flex; flex-direction:column; }
+.flag { margin-top:auto; background:var(--red-soft); color:#7d2a23; border-radius:10px; padding:10px 13px; font-size:13.5px; line-height:1.4; }
+.rcol { width:420px; flex:none; }
+.ren { border:2px solid var(--amber); background:#fffdf8; }
+.rh { display:flex; align-items:center; gap:12px; }
+.rh .av { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#f0a530,#d2493f); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.rh b { display:block; font-size:15px; }
+.rh small { font-size:12.5px; color:var(--muted); }
+.rh .pill { margin-left:auto; font-size:12.5px; padding:4px 10px; }
+.ren p { font-size:15.5px; line-height:1.5; margin-top:12px; }
+.ren .tagwhy { margin-top:14px; font-size:12.5px; color:var(--muted); line-height:1.4; border-top:1px solid var(--line); padding-top:10px; }
+.lg { display:flex; align-items:center; gap:9px; padding:9px 8px; flex-wrap:wrap; font-size:14px; border-radius:8px; }
+.lg .dot { margin:0; }
+.lg b { margin-left:auto; white-space:nowrap; }
+.lg small { color:var(--muted); font-size:12.5px; }
+.lg em { flex-basis:100%; font-style:normal; font-size:12.5px; color:var(--muted); padding-left:44px; margin-top:-4px; }
+.tot { display:grid; grid-template-columns:1.6fr 80px 90px 100px 96px; gap:12px; padding:11px 0 2px; border-top:2px solid var(--line); font-size:14.5px; font-weight:800; }
+.tot span:not(:first-child) { text-align:right; }
+.lg.me { background:var(--amber-soft); font-weight:700; }
+.lg .rk { width:16px; color:var(--muted); font-weight:700; font-size:13px; }
+</style></head>
+<body><div class="lap">
+  <div class="top">
+    <div class="brand"><span class="e">Hidden Wallets</span><b>Kestrel Bank</b></div>
+    <div class="stepper">
+      <span class="st done"><i>✓</i>Orientation</span><span class="sep done"></span>
+      <span class="st done"><i>✓</i>Data room</span><span class="sep done"></span>
+      <span class="st now"><i>3</i>Round 1</span><span class="sep"></span>
+      <span class="st"><i>4</i>Round 2</span><span class="sep"></span>
+      <span class="st"><i>5</i>Round 3</span><span class="sep"></span>
+      <span class="st"><i>6</i>Debrief</span><span class="sep"></span>
+      <span class="st"><i>7</i>Final</span>
+    </div>
+    <div class="who-bar"><b>Sample student</b><br>✓ Auto-saved</div>
+  </div>
+
+  <div class="ph">
+    <div><div class="e">Phase 3 · Round 1 results</div><h1>Q1 2027 · What happened</h1><div class="sub">6 segments · $380K spent · results are measured; the truth stays hidden until the debrief.</div></div>
+  </div>
+
+  <div class="body">
+    <div class="work">
+      <div class="event"><span class="pill amber">Bonus season</span><span>31% of your Premium segment took the $300 bonus. <b>Most of them stopped spending in March.</b></span></div>
+
+      <div class="kpis num">
+        <div class="kpi"><div class="label">Responses</div><div class="v">1,412</div><div class="d up">▲ 19% of contacted</div></div>
+        <div class="kpi"><div class="label">Net incremental</div><div class="v down">−$38K</div><div class="d down">▼ ROI −10%</div></div>
+        <div class="kpi"><div class="label">Cells with a holdout</div><div class="v">2 of 6</div><div class="d na">Lift measured on 2 only</div></div>
+        <div class="kpi"><div class="label">League rank</div><div class="v">3 of 4</div><div class="d na">vs 3 rival analysts</div></div>
+      </div>
+
+      <div class="row2">
+        <div class="panel tbl num">
+          <h3>By segment <small>Lift shows only with a holdout ≥ 5%</small></h3>
+          <div class="th"><span>Your segment</span><span>Resp.</span><span>Lift</span><span>Spent</span><span>Net</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--amber)"></i>Premium Power Spenders</span><span>31%</span><span class="na">no hold.</span><span>$110K</span><span class="n down">−$71K</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--s-rw)"></i>Frequent Flyers</span><span>14%</span><span class="na">no hold.</span><span>$90K</span><span class="n up">+$18K</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--s-gig)"></i>Fuel-First Drivers</span><span>22%</span><span class="up">+15 pts</span><span>$40K</span><span class="n up">+$29K</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--s-hh)"></i>Family Shoppers</span><span>11%</span><span class="up">+6 pts</span><span>$70K</span><span class="n up">+$12K</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--s-fade)"></i>Drifting Away</span><span>9%</span><span class="na">no hold.</span><span>$50K</span><span class="n down">−$21K</span></div>
+          <div class="tr"><span class="nm"><i style="background:var(--s-gen)"></i>Everyday</span><span>4%</span><span class="na">no hold.</span><span>$20K</span><span class="n down">−$5K</span></div>
+          <div class="tot"><span>All 6 segments</span><span>19%</span><span></span><span>$380K</span><span class="down">−$38K</span></div>
+          <div class="flag">⚠ No holdout on 4 cells. Their response includes people who would have said yes anyway.</div>
+        </div>
+
+        <div class="col rcol">
+        <div class="panel ren">
+          <div class="rh"><div class="av">RC</div><div><b>Renata Coyle</b><small>Head of Marketing</small></div><span class="pill grey">Boring</span></div>
+          <p>"Premium Power Spenders" is the tier my old analysts found from spend and count alone. It's a spend level, not a segment. <b>What's inside it?</b></p>
+          <div class="tagwhy">Tagged by code, not by the AI: this cluster matches a spend tier, and its top 3 features are all volume columns.</div>
+        </div>
+          <div class="panel num fill">
+        <h3>League table <small>Q1 net</small></h3>
+        <div class="lg"><span class="rk">1</span><span class="dot" style="background:#8a5cc9"></span>Heuristic Bot<b class="up">+$14K</b><em>"High-income mothers": family and upgrade offers</em></div>
+        <div class="lg"><span class="rk">2</span><span class="dot" style="background:#9aa6b6"></span>Spray Bot<b class="down">−$9K</b><em>The same offer to everyone</em></div>
+        <div class="lg me"><span class="rk">3</span><span class="dot" style="background:var(--amber)"></span>You<b class="down">−$38K</b><em style="color:#8a5a00">6 segments, bonus to Premium</em></div>
+        <div class="lg"><span class="rk">4</span><span class="dot" style="background:#3570c8"></span>Tier Bot<b class="down">−$64K</b><em>Spend + count, k=3; bonus to Premium</em></div>
+      </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="label">Your round log said</div>
+        <div style="font-size:13.5px;line-height:1.45;margin-top:6px;color:var(--muted)">"We expect Premium to respond most…"</div>
+        <div style="font-size:13.5px;line-height:1.45;margin-top:6px">They did respond most, and lost the most.</div>
+      </div>
+      <div class="panel">
+        <h3>Before Q2</h3>
+        <div class="kv"><span>Re-upload segments</span><b>Allowed</b></div>
+        <div class="kv"><span>Time on platform</span><b class="num">37 min</b></div>
+        <div class="kv"><span>Due</span><b>Tue Dec 8, 11:59 pm</b></div>
+      </div>
+      <div class="panel" style="background:var(--night);color:#fff;border-color:var(--night)">
+        <div class="label" style="color:var(--amber)">Measured, not true</div>
+        <div style="font-size:13.5px;line-height:1.45;margin-top:6px;color:#d4dce7">This dashboard shows what you measured. The debrief shows what was inside your clusters.</div>
+      </div>
+      <div class="b night wide" style="margin-top:auto">Next: Q2 briefing →</div>
+    </div>
+  </div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></body></html>

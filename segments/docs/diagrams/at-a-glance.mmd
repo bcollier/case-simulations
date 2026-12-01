@@ -1,0 +1,18 @@
+flowchart TB
+    A(["Cold open in class<br/>31% response, lost money"]) --> B["1 · Orientation<br/>Renata Coyle + 3 of 4 experts"]
+    B --> C["2 · Data room<br/>3 client files + issues log"]
+    C --> N[["Offline notebook<br/>clean · merge · features · cluster"]]
+    N --> D{{"3 · Three campaign rounds<br/>Q1–Q3 2027 · you vs. 3 rival bots"}}
+    D -- "re-upload better segments" --> N
+    D -- after Q3 --> R["Reveal<br/>your clusters × true segments"]
+    R --> F["4 · AI board debrief<br/>2 written answers"]
+    F --> G(["Final screen<br/>screenshot → Canvas"])
+
+    classDef open fill:#0e1a2b,color:#fff,stroke:#f0a530
+    classDef phase fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef loop fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef off fill:#e2f3eb,stroke:#2a9466,color:#18212e
+    class A,G open
+    class B,C,R,F phase
+    class D loop
+    class N off

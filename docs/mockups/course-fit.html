@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:26px 28px 30px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.head .t { font-size:28px; font-weight:800; color:var(--ink); margin:6px 0 16px; }
+table { border-collapse:separate; border-spacing:6px; width:100%; table-layout:fixed; }
+col.first { width:270px; }
+th { font-size:15px; font-weight:800; color:var(--ink); padding:4px 8px 8px; text-align:left; vertical-align:bottom; }
+th small { display:block; font-size:12.5px; font-weight:600; color:var(--muted); }
+td.lo { font-size:16px; font-weight:800; color:var(--ink); padding-right:10px; vertical-align:middle; }
+td.lo .n { display:inline-flex; width:28px; height:28px; border-radius:8px; color:#fff; font-size:14px; align-items:center; justify-content:center; margin-right:9px; }
+td.c { border-radius:10px; background:#f3f5f8; font-size:13px; line-height:1.35; padding:9px 11px; color:#8a5a00; vertical-align:top; height:64px; }
+td.p { background:#fdf1dc; color:#5c3d00; }
+td.p:before { content:"● "; color:var(--amber); }
+.note { margin-top:12px; font-size:14px; color:var(--muted); }
+</style></head>
+<body><div class="wrap">
+  <div class="head"><div class="e">Course fit</div><div class="t">Which course objective each exercise objective serves</div></div>
+  <table>
+    <colgroup><col class="first"><col span="5"></colgroup>
+    <tr><th></th>
+      <th>45-884<small>AI Methods for Social and Visual Data</small></th>
+      <th>90-803<small>ML Foundations with Python</small></th>
+      <th>70-445<small>AI for Business Leaders</small></th>
+      <th>45-851<small>Data Mining</small></th>
+      <th>45-887<small>ML for Business Applications</small></th></tr>
+    <tr><td class="lo"><span class="n" style="background:#d2493f">1</span>Metric trade-off</td>
+      <td class="c"></td>
+      <td class="c p">"Choose appropriate model/s… by evaluating their performance"</td>
+      <td class="c p">"Assess tradeoffs among performance, cost, risk…"</td>
+      <td class="c p">"Understand… concepts and techniques in data mining"</td>
+      <td class="c p">"Apply… imbalanced classification"</td></tr>
+    <tr><td class="lo"><span class="n" style="background:#0e1a2b">2</span>Strategic framework</td>
+      <td class="c p">"Evaluate AI opportunities"</td>
+      <td class="c"></td>
+      <td class="c p">"Evaluate where AI… create[s] business value and where [it does] not"</td>
+      <td class="c"></td>
+      <td class="c"></td></tr>
+    <tr><td class="lo"><span class="n" style="background:#3570c8">3</span>Move the curve or along it</td>
+      <td class="c p">"Trade-offs in cost, accuracy, explainability, and scalability"</td>
+      <td class="c p">"Advantages and disadvantages of each [model]"</td>
+      <td class="c p">"Assess tradeoffs among performance, cost, risk, governance"</td>
+      <td class="c"></td>
+      <td class="c"></td></tr>
+    <tr><td class="lo"><span class="n" style="background:#2a9466">4</span>Honest evaluation + monitoring</td>
+      <td class="c p">"Understand and evaluate the capabilities of… models"</td>
+      <td class="c p">"Evaluating their performance"</td>
+      <td class="c"></td>
+      <td class="c"></td>
+      <td class="c p">"Evaluate ML systems holistically… data quality, monitoring, drift detection"</td></tr>
+    <tr><td class="lo"><span class="n" style="background:#c27a10">5</span>Recommend + defend</td>
+      <td class="c"></td>
+      <td class="c p">"Societal impacts… ethics, bias, and fairness"; "data storytelling"</td>
+      <td class="c p">"Make and defend AI adoption recommendations"; "communicate… to executive… audiences"</td>
+      <td class="c p">"Translate… findings into… recommendations for executives"</td>
+      <td class="c"></td></tr>
+  </table>
+  <div class="note">Quotes are from each course's syllabus learning objectives. Core concept sources: precision, recall and thresholds from 90-803 Session 08 (Model Evaluation); Prediction Machines from 70-445 Session 21 (Economics of AI); imbalanced classes from 45-887 Session 05.</div>
+</div></body></html>

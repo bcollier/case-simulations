@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.wrap { display:flex; gap:28px; margin-top:24px; flex:1; }
+table { border-collapse:collapse; width:640px; font-size:17px; }
+th { text-align:left; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#8ea0b8; padding:0 10px 10px; font-weight:700; }
+td { padding:11px 10px; border-top:1px solid #23344d; }
+td.n { text-align:right; } th.n { text-align:right; }
+.chip { font-size:12px; font-weight:800; padding:4px 9px; border-radius:999px; color:#fff; }
+.rank { color:#8ea0b8; width:28px; }
+.bad { color:#ff8a80; } .good { color:#7fd6a8; }
+.out td { color:#5d6e86; } .out .chip { opacity:.5; }
+.chart { flex:1; background:var(--night-2); border-radius:16px; padding:18px 20px; }
+.chart .t { font-size:15px; font-weight:700; } .chart .s { font-size:13px; color:#8ea0b8; margin-top:2px; }
+.leg { display:flex; gap:16px; font-size:13px; color:#b8c4d4; margin-top:8px; }
+</style></head>
+<body>
+<div class="stage-proj"><div class="proj-pad">
+  <div class="proj-eyebrow">Projector · after Q3 2027</div>
+  <div class="proj-title">League table</div>
+  <div class="wrap">
+    <table class="num">
+      <tr><th></th><th>Team</th><th>Stack</th><th class="n">Cash</th><th class="n">Rides</th><th class="n">Trust</th><th class="n">Incidents*</th></tr>
+      <tr><td class="rank">1</td><td>Team 5</td><td><span class="chip" style="background:var(--hybrid)">Hybrid</span></td><td class="n">$9.8M</td><td class="n">212K</td><td class="n good">81</td><td class="n">2</td></tr>
+      <tr><td class="rank">2</td><td>Team 3</td><td><span class="chip" style="background:var(--vision)">Vision</span></td><td class="n">$8.1M</td><td class="n">265K</td><td class="n">69</td><td class="n">1</td></tr>
+      <tr><td class="rank">3</td><td>Team 2</td><td><span class="chip" style="background:var(--fusion)">Fusion</span></td><td class="n">$6.4M</td><td class="n">118K</td><td class="n good">86</td><td class="n">3</td></tr>
+      <tr><td class="rank">4</td><td>Team 6</td><td><span class="chip" style="background:var(--vision)">Vision → Fusion</span></td><td class="n">$4.0M</td><td class="n">140K</td><td class="n">63</td><td class="n">4</td></tr>
+      <tr><td class="rank">5</td><td>Team 1</td><td><span class="chip" style="background:var(--vision)">Vision</span></td><td class="n">$3.2M</td><td class="n">301K</td><td class="n bad">41</td><td class="n bad">6</td></tr>
+      <tr class="out"><td class="rank">–</td><td>Team 4</td><td><span class="chip" style="background:var(--fusion)">Fusion</span></td><td class="n bad">$0 · out</td><td class="n">44K</td><td class="n">88</td><td class="n">0</td></tr>
+    </table>
+    <div class="chart">
+      <div class="t">Cash by quarter</div><div class="s">Team 4 mapped too slowly and ran out in Q3</div>
+      <svg width="500" height="380" viewBox="0 0 500 380">
+        <g stroke="#23344d"><line x1="40" y1="20" x2="490" y2="20"/><line x1="40" y1="110" x2="490" y2="110"/><line x1="40" y1="200" x2="490" y2="200"/><line x1="40" y1="290" x2="490" y2="290"/></g>
+        <g font-size="12" fill="#8ea0b8"><text x="0" y="24">$20M</text><text x="0" y="114">$13M</text><text x="0" y="204">$7M</text><text x="8" y="294">$0</text>
+        <text x="60" y="314">Q0</text><text x="200" y="314">Q1</text><text x="330" y="314">Q2</text><text x="460" y="314">Q3</text></g>
+        <polyline points="66,20 206,105 336,170 466,164" fill="none" stroke="#8a5cc9" stroke-width="3.5"/>
+        <polyline points="66,20 206,95 336,160 466,186" fill="none" stroke="#3570c8" stroke-width="3.5"/>
+        <polyline points="66,20 206,130 336,190 466,206" fill="none" stroke="#2a9466" stroke-width="3.5"/>
+        <polyline points="66,20 206,100 336,215 466,239" fill="none" stroke="#6f9fe6" stroke-width="3" stroke-dasharray="7 5"/>
+        <polyline points="66,20 206,120 336,205 466,249" fill="none" stroke="#9ec0f0" stroke-width="2.5"/>
+        <polyline points="66,20 206,150 336,240 466,290" fill="none" stroke="#7fd6a8" stroke-width="2.5" stroke-dasharray="3 5"/>
+        <circle cx="466" cy="290" r="6" fill="#d2493f"/><text x="388" y="282" font-size="12" fill="#ff8a80" font-weight="700">Team 4 out</text>
+      </svg>
+      <div class="leg"><span><i class="dot" style="background:var(--vision)"></i>Vision</span><span><i class="dot" style="background:var(--fusion)"></i>Fusion</span><span><i class="dot" style="background:var(--hybrid)"></i>Hybrid</span><span>dashed = switched or out</span></div>
+    </div>
+  </div>
+  <div style="font-size:13px;color:#8ea0b8;margin-top:10px">*Incidents as reported by each team's own logging</div>
+</div><div class="proj-mock">Mockup · sample data</div></div>
+</body></html>

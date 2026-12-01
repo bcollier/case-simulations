@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor P as Instructor (projector)
+    participant S as Game server
+    actor T as Team (phone)
+    participant C as Claude API
+
+    P->>S: Start Q1
+    S-->>P: Briefing: weather, event card, news
+    S-->>T: Decision screen + 3:00 timer
+    T->>S: Levers + "we expect…" log
+    Note over S: step(state, decisions,<br/>weather, event) for every team
+    S-->>T: Results: cash, rides, trust, reported incidents
+    S-->>P: League table
+    opt after Q3 and Q6
+        S->>C: Team state + logs + evidence ratings
+        C-->>P: Board question grounded in that team's choices
+        T->>S: Class votes (phones)
+    end

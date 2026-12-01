@@ -1,0 +1,5 @@
+# Backend runtime (kept slim for the Vercel function bundle), same stack as Faculty Twin and Slide Finder.
+fastapi==0.142.2
+httpx==0.28.1
+pydantic==2.13.5
+starlette==1.7.0

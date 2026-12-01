@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.stage-proj { background: radial-gradient(ellipse at 70% 20%, #2b3b52 0%, #0e1a2b 60%); }
+.grain { position:absolute; inset:0; background: repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 40px, rgba(255,255,255,0) 40px 90px); }
+.dash { position:absolute; left:56px; top:150px; width:640px; height:300px; border-radius:16px; overflow:hidden; background:#fff; color:var(--ink); display:flex; flex-direction:column; }
+.dash .hd { background:#16263c; color:#fff; padding:12px 18px; display:flex; align-items:center; gap:10px; }
+.dash .hd b { font-size:15px; } .dash .hd small { margin-left:auto; color:#9fb0c6; font-size:12px; }
+.dash .tag { font-size:11px; font-weight:800; background:var(--amber); color:#2a1b00; border-radius:6px; padding:3px 7px; letter-spacing:.04em; }
+.kp { display:flex; gap:14px; padding:16px 18px 6px; }
+.kp > div { flex:1; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.kp .l { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800; }
+.kp .v { font-size:34px; font-weight:800; margin-top:2px; }
+.kp .d { font-size:12.5px; font-weight:700; margin-top:1px; }
+.chart { position:relative; flex:1; margin:6px 18px 14px; }
+.lower { position:absolute; left:56px; top:466px; width:640px; background:#fff; color:var(--ink); border-radius:12px; padding:14px 18px; border-left:6px solid var(--red); }
+.lower b { font-size:19px; display:block; }
+.lower span { font-size:14px; color:var(--muted); }
+.ceo { position:absolute; left:740px; top:150px; width:484px; }
+.quote { font-size:23px; line-height:1.35; font-weight:600; }
+.quote em { color: var(--amber); font-style: normal; }
+.who { margin-top:10px; color:#9fb0c6; font-size:14px; }
+.paths { position:absolute; left:740px; top:338px; width:484px; display:flex; flex-direction:column; gap:10px; }
+.path { display:flex; align-items:center; gap:14px; background:var(--night-2); border:1px solid #2a3c56; border-radius:12px; padding:11px 14px; }
+.path .k { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex:none; }
+.path b { font-size:16px; } .path small { display:block; color:#9fb0c6; font-size:13px; margin-top:2px; }
+.path .cost { margin-left:auto; text-align:right; font-size:15px; font-weight:700; flex:none; }
+.path .cost small { font-weight:400; }
+.deadline { position:absolute; left:740px; top:610px; font-size:15px; color:var(--amber); font-weight:700; }
+</style></head>
+<body>
+<div class="stage-proj">
+  <div class="grain"></div>
+  <div class="proj-pad">
+    <div class="proj-eyebrow">Cold open · January 2027 · Pittsburgh</div>
+    <div class="proj-title">Hidden Wallets</div>
+  </div>
+  <div class="dash">
+    <div class="hd"><span class="tag">Q4 2026 CAMPAIGN</span><b>"Premium Power Spenders" · Spend $3K, get $300</b><small>Kestrel Bank</small></div>
+    <div class="kp num">
+      <div><div class="l">Response rate</div><div class="v" style="color:var(--green)">31%</div><div class="d" style="color:var(--green)">▲ best ever</div></div>
+      <div><div class="l">Bonuses paid</div><div class="v">$103K</div><div class="d" style="color:var(--muted)">344 customers</div></div>
+      <div><div class="l">Net profit</div><div class="v" style="color:var(--red)">−$61K</div><div class="d" style="color:var(--red)">▼ lost money</div></div>
+    </div>
+    <div class="chart">
+      <svg width="604" height="92" viewBox="0 0 604 92">
+        <line x1="0" y1="80" x2="604" y2="80" stroke="#d9dee5"/>
+        <polyline points="10,70 150,64 290,58 430,22" fill="none" stroke="#2a9466" stroke-width="3"/>
+        <polyline points="10,52 150,50 290,54 430,84" fill="none" stroke="#d2493f" stroke-width="3"/>
+        <circle cx="430" cy="22" r="5" fill="#2a9466"/><circle cx="430" cy="84" r="5" fill="#d2493f"/>
+        <text x="444" y="26" font-size="12.5" fill="#2a9466" font-weight="700">Response ▲</text>
+        <text x="444" y="88" font-size="12.5" fill="#d2493f" font-weight="700">Net profit ▼</text>
+        <text x="4" y="14" font-size="11" fill="#677385">Last 4 campaigns</text>
+      </svg>
+    </div>
+  </div>
+  <div class="lower"><b>Kestrel's best-ever response rate lost money</b><span>Board memo · Q1 budget set in 3 weeks · $400K per quarter</span></div>
+  <div class="ceo">
+    <div class="quote">"31% said <em>yes</em>, and we <em>lost money</em> on them. Our analysts sort people by how much they spend. I want the segments hiding underneath."</div>
+    <div class="who">Renata Coyle, Head of Marketing, Kestrel Bank (fictional)</div>
+  </div>
+  <div class="paths">
+    <div class="path"><div class="k" style="background:var(--blue)">A</div><div><b>Kestrel account file</b><small>Demographics, card tier, FICO, balances</small></div><div class="cost num">12,240<small>accounts</small></div></div>
+    <div class="path"><div class="k" style="background:var(--s-gig)">B</div><div><b>Parallax merchant feed</b><small>18 spend categories · 12 monthly files</small></div><div class="cost num">~137K<small>rows</small></div></div>
+    <div class="path"><div class="k" style="background:var(--green)">C</div><div><b>Customer 360 extract</b><small>Bureau, household, deposits · Jan + Dec</small></div><div class="cost num">~81%<small>matched</small></div></div>
+  </div>
+  <div class="deadline">Call Renata first →</div>
+  <div class="proj-mock">Mockup · sample content</div>
+</div>
+</body></html>

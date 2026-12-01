@@ -1,0 +1,36 @@
+flowchart LR
+    M[/Manifest<br/>rounds.plugin/] --> I[init seed, variant<br/>→ state]
+    I --> B[Briefing<br/>event card + last results]
+    B --> D[Student decision<br/>form built from manifest]
+    D --> V{validate}
+    V -- error --> D
+    V -- ok --> S[[step state, decision,<br/>event, seed]]
+    S --> MS[measured<br/>→ dashboard now]
+    S --> TR[truth<br/>→ stored, hidden]
+    S --> BOT[rival bots step<br/>→ league table]
+    MS --> L[One-line log<br/>We expect…]
+    L -- next round --> B
+    L -- last round --> SC[[score run<br/>→ facts + tags]]
+    TR --> SC
+    SC --> RV[Reveal<br/>measured vs true]
+    RV --> DB2[AI debrief]
+
+    subgraph FogLine[The Fog Line plug-in]
+        F1[step = one quarter<br/>8 levers · NOAA weather]
+        F2[score = cash, rank,<br/>incidents seen vs true]
+    end
+    subgraph Wallets[Hidden Wallets plug-in]
+        H1[step = one campaign<br/>segments.csv + $400K allocation]
+        H2[score = ARI, recall,<br/>cluster tags, money left]
+    end
+    S -.-> F1
+    S -.-> H1
+    SC -.-> F2
+    SC -.-> H2
+
+    classDef plug fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef hide fill:#fbe6e4,stroke:#d2493f,color:#18212e
+    classDef show fill:#e2f3eb,stroke:#2a9466,color:#18212e
+    class S,SC plug
+    class TR hide
+    class MS show

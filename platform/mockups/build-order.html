@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../../docs/mockups/style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:30px 30px 34px; }
+.e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.t { font-size:30px; font-weight:800; margin:6px 0 20px; }
+.grid { display:grid; grid-template-columns:170px repeat(4, 1fr) 230px; gap:10px; }
+.ph { background:var(--night); color:#fff; border-radius:12px; padding:12px 14px; }
+.ph .n { font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.ph .h { font-size:17px; font-weight:800; margin-top:2px; }
+.ph.later { background:#e6e9ee; color:var(--muted); }
+.ph.later .n { color:var(--muted); }
+.lane { border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; justify-content:center; }
+.lane .k { font-size:17px; font-weight:800; }
+.lane .s { font-size:12.5px; color:var(--muted); margin-top:2px; }
+.cell { display:flex; flex-direction:column; gap:8px; padding:6px 0; }
+.st { background:#fff; border:1px solid var(--line); border-left:6px solid var(--c); border-radius:12px; padding:10px 12px; font-size:14.5px; line-height:1.35; display:flex; gap:10px; align-items:flex-start; }
+.st b.num { flex:none; width:28px; height:28px; border-radius:8px; background:var(--c); color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.st .x { font-size:12px; color:var(--muted); display:block; margin-top:2px; }
+.st.dash { border-style:dashed; border-left-style:solid; background:#fafbfc; }
+.par { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--red); }
+.row-sep { grid-column:1 / -1; height:1px; background:var(--line); }
+.ms { display:flex; gap:12px; margin-top:16px; }
+.m { flex:1; border-radius:12px; padding:12px 16px; font-size:15px; display:flex; gap:10px; align-items:center; }
+.m b { font-size:20px; }
+</style></head>
+<body><div class="wrap">
+  <div class="e">Build order</div>
+  <div class="t">Build The Fog Line on the shared shell first, then plug in Hidden Wallets</div>
+  <div class="grid">
+    <div></div>
+    <div class="ph"><div class="n">Stage A</div><div class="h">Core + first game</div></div>
+    <div class="ph"><div class="n">Stage B</div><div class="h">AI + data room</div></div>
+    <div class="ph"><div class="n">Stage C</div><div class="h">Instructor tools</div></div>
+    <div class="ph"><div class="n">Stage D</div><div class="h">Second assignment</div></div>
+    <div class="ph later"><div class="n">Later</div><div class="h">If time allows</div></div>
+
+    <div class="lane" style="background:var(--fog)"><div class="k">Platform</div><div class="s">Shared, written once</div></div>
+    <div class="cell">
+      <div class="st" style="--c:var(--night)"><b class="num">2</b><span>Run state machine, manifest loader, dev login<span class="x">Phases, autosave, seed per run</span></span></div>
+    </div>
+    <div class="cell">
+      <div class="st" style="--c:var(--night)"><b class="num">4</b><span>Persona chat + debrief services<span class="x">Prompt caching, token ledger, budget cap</span></span></div>
+      <div class="st" style="--c:var(--night)"><b class="num">5</b><span>Data room service + completion codes</span></div>
+    </div>
+    <div class="cell">
+      <div class="st" style="--c:var(--night)"><b class="num">7</b><span>Instructor console<span class="x">Roster CSV, assign, progress, class summary</span></span></div>
+    </div>
+    <div class="cell">
+      <div class="st" style="--c:var(--night)"><b class="num">9</b><span>File upload slot + per-variant downloads</span></div>
+    </div>
+    <div class="cell">
+      <div class="st dash" style="--c:#9aa6b6"><b class="num">11</b><span>Canvas LTI + grade passback<span class="x">Until then: Canvas link + screenshot</span></span></div>
+    </div>
+
+    <div class="lane" style="background:var(--blue-soft)"><div class="k" style="color:var(--blue)">The Fog Line</div><div class="s">15-114 final project</div></div>
+    <div class="cell">
+      <div class="st" style="--c:var(--blue)"><b class="num">1</b><span>Quarter step function + rival bots<span class="x">Command line, hand-written core</span></span></div>
+      <div class="st" style="--c:var(--blue)"><b class="num">3</b><span>Solo web game on the shell</span></div>
+    </div>
+    <div class="cell">
+      <div class="st" style="--c:var(--blue)"><b class="num">6</b><span>Full manifest: 8 personas, 9 cards, board<span class="x">→ pilot in class</span></span></div>
+    </div>
+    <div class="cell">
+      <div class="st" style="--c:var(--blue)"><b class="num">8</b><span>Fog Line class-summary panel</span></div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="st dash" style="--c:#9aa6b6"><b class="num">12</b><span>Small-group mode<span class="x">Roles, private briefs, votes</span></span></div>
+    </div>
+
+    <div class="lane" style="background:var(--green-soft)"><div class="k" style="color:var(--green)">Hidden Wallets</div><div class="s">Clustering V2</div></div>
+    <div class="cell" style="grid-column: span 2">
+      <div class="st" style="--c:var(--red)"><b class="num">G</b><span><span class="par">In parallel · offline Python</span><br>Generator, answer keys for 6 variants, reference pipelines that hit the difficulty-ladder targets<span class="x">Git-exclude segments/instructor/ before the first answer key is written</span></span></div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="st" style="--c:var(--green)"><b class="num">10</b><span>Plug-in: upload validator, campaign simulator, cluster scorer, 3 bots</span></div>
+      <div class="st" style="--c:var(--green)"><b class="num">10b</b><span>Manifest, data room files, debrief rubric<span class="x">→ pilot in one section</span></span></div>
+    </div>
+    <div class="cell">
+      <div class="st dash" style="--c:#9aa6b6"><b class="num">13</b><span>Pre-merged variant for Data Visualization</span></div>
+    </div>
+  </div>
+  <div class="ms">
+    <div class="m" style="background:var(--blue-soft)"><b style="color:var(--blue)">After 6</b> The Fog Line is playable end to end on the shared platform</div>
+    <div class="m" style="background:var(--green-soft)"><b style="color:var(--green)">After 10b</b> Hidden Wallets added one manifest, one plug-in and one small platform feature (uploads, step 9)</div>
+  </div>
+</div></body></html>

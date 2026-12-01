@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.persona { display:flex; gap:12px; align-items:center; }
+.avatar { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#3570c8,#8a5cc9); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:17px; flex:none; }
+.persona b { font-size:15px; } .persona small { display:block; font-size:12px; color:var(--muted); }
+.bias { margin-top:8px; font-size:12px; color:var(--muted); }
+.chat { display:flex; flex-direction:column; gap:8px; }
+.msg { max-width:84%; padding:9px 12px; border-radius:16px; font-size:14px; line-height:1.35; }
+.me { align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+.them { align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+.unlock { background:var(--amber-soft); border:1.5px dashed var(--amber); border-radius:14px; padding:10px 12px; display:flex; gap:10px; align-items:center; }
+.unlock .ic { width:34px; height:34px; border-radius:9px; background:var(--amber); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+.unlock b { font-size:13px; display:block; } .unlock small { font-size:12px; color:#7a5a1c; }
+.slots { display:flex; gap:6px; }
+.slots i { width:22px; height:6px; border-radius:3px; background:rgba(255,255,255,.25); display:block; }
+.slots i.on { background:var(--amber); }
+.input { display:flex; gap:8px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:22px; padding:10px 14px; font-size:14px; color:var(--muted); }
+.input span { margin-left:auto; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; }
+</style></head>
+<body><div class="stage-phone"><div class="phone"><div class="notch"></div><div class="status"></div>
+  <div class="appbar">
+    <div class="eyebrow">Phase 1 · Orientation</div>
+    <h1>Expert call 2 of 4</h1>
+    <div class="sub"><span class="slots"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="num">5 questions left</span></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="persona"><div class="avatar">DO</div><div><b>Dana Osei</b><small>Safety validation engineer · technology side</small></div></div>
+      <div class="bias">Known for: pedantic about how numbers are built</div>
+    </div>
+    <div class="chat">
+      <div class="msg me">Tesla says 1 crash per 7.44M miles on Autopilot. Humans are about 1 per 1.5M. Isn't vision already 5x safer?</div>
+      <div class="msg them">Before you compare, ask what each number counts. What triggers a crash report in that dataset?</div>
+      <div class="msg me">Hm. Is it every crash, or only some?</div>
+      <div class="msg them">Only crashes where the airbag fires. That's about 18% of police-reported crashes. The miles count everything.</div>
+    </div>
+    <div class="unlock"><div class="ic">🔓</div><div><b>Evidence card unlocked</b><small>"Crash numerator covers ~18% of crashes" → added to your data room</small></div></div>
+  </div>
+  <div class="footer"><div class="input">Ask Dana a question…<span>↑</span></div></div>
+  <div class="mock-tag">Mockup · fictional persona</div>
+</div></div></body></html>

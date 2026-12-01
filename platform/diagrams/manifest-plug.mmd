@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph MF[assignment manifest · one YAML file]
+        m1[meta + learning_objectives]
+        m2[cold_open + personas]
+        m3[data_room]
+        m4[rounds · plugin]
+        m5[debrief]
+        m6[completion]
+    end
+    m1 --> CAT[Catalog + instructor console]
+    m2 --> PER[Persona chat service]
+    m3 --> DR[Data room service]
+    m4 --> RE[Rounds engine → plug-in]
+    m5 --> DEB[Debrief service]
+    m6 --> CODE[Completion-code service]
+    classDef y fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef c fill:#eef1f4,stroke:#677385,color:#18212e
+    class m1,m2,m3,m4,m5,m6 y
+    class CAT,PER,DR,RE,DEB,CODE c

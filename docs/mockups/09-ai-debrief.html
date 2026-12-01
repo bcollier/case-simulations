@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.desk { width:1280px; height:640px; position:relative; background:var(--fog); display:flex; flex-direction:column; }
+.bar { height:56px; background:var(--night); color:#fff; display:flex; align-items:center; padding:0 28px; gap:14px; flex:none; }
+.bar b { font-size:17px; } .bar .e { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.bar .r { margin-left:auto; font-size:13px; color:#b8c4d4; }
+.main { flex:1; display:flex; gap:20px; padding:20px 28px; min-height:0; }
+.left { width:390px; display:flex; flex-direction:column; gap:12px; }
+.right { flex:1; background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 22px; display:flex; flex-direction:column; gap:12px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+.tl { display:flex; flex-direction:column; gap:0; margin-top:8px; }
+.q { display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--fog); font-size:13.5px; align-items:flex-start; }
+.q:last-child { border-bottom:none; }
+.q .k { width:34px; font-weight:800; color:var(--muted); flex:none; }
+.q .d { flex:1; line-height:1.35; }
+.q .o { font-weight:700; flex:none; }
+.mini { display:flex; gap:10px; align-items:flex-end; height:120px; margin-top:12px; }
+.mini div { flex:1; text-align:center; font-size:12px; color:var(--muted); }
+.mini i { display:block; margin:0 auto 4px; width:44px; border-radius:6px 6px 0 0; }
+.board { display:flex; gap:10px; align-items:center; }
+.av { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex:none; }
+.msg { background:var(--fog); border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.45; }
+.msg b { color:var(--ink); }
+.who { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.ans { border:2px solid var(--amber); border-radius:14px; padding:12px 14px; font-size:15px; color:var(--ink); line-height:1.45; background:#fffdf8; min-height:86px; }
+.ans .ph { color:var(--muted); }
+.foot { display:flex; align-items:center; gap:14px; margin-top:auto; }
+.foot .btn { padding:12px 22px; font-size:15px; }
+.steps { font-size:13px; color:var(--muted); }
+</style></head>
+<body><div class="desk">
+  <div class="bar"><span class="e">Phase 4 · AI board debrief</span><b>Confluence Mobility · after Q4 2027</b><span class="r">Question 1 of 2 · about 5 minutes</span></div>
+  <div class="main">
+    <div class="left">
+      <div class="panel">
+        <div class="label">Your four quarters</div>
+        <div class="tl">
+          <div class="q"><span class="k">Q1</span><span class="d">Vision; fog threshold high recall; airbag-only</span><span class="o" style="color:var(--red)">131 phantom brakes</span></div>
+          <div class="q"><span class="k">Q2</span><span class="d">Skipped the 60% lidar price cut; bought fog data</span><span class="o" style="color:var(--green)">fog curve +</span></div>
+          <div class="q"><span class="k">Q3</span><span class="d">Insurer asked what you log; stayed airbag-only</span><span class="o" style="color:var(--red)">trust −11</span></div>
+          <div class="q"><span class="k">Q4</span><span class="d">Raised fog threshold to cut phantom brakes</span><span class="o">fog ratio 1 : 6</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="label">The reveal: serious incidents</div>
+        <div class="mini">
+          <div><i style="height:10px;background:#9aa6b6"></i>Reported<br><b style="color:var(--ink);font-size:16px">2</b></div>
+          <div><i style="height:62px;background:var(--red)"></i>Actual<br><b style="color:var(--red);font-size:16px">25</b></div>
+          <div><i style="height:14px;background:var(--green)"></i>Class median<br><b style="color:var(--ink);font-size:16px">5</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="board">
+        <div class="av" style="background:#3570c8;color:#fff">CFO</div>
+        <div class="av" style="background:#f0a530;color:#2a1b00;box-shadow:0 0 0 3px #fdf1dc">ID</div>
+        <div class="av" style="background:#8a5cc9;color:#fff">LI</div>
+        <span class="steps">The board read your decisions and your four "we expect…" logs.</span>
+      </div>
+      <div>
+        <div class="who">Board summary</div>
+        <div class="msg">You grew fast and stayed solvent. <b>But your dashboard showed 2 serious incidents, and 25 happened.</b> You never paid for full telemetry, so you never saw the gap. That is the same gap as Tesla's airbag-only crash count.</div>
+      </div>
+      <div>
+        <div class="who">Independent director asks</div>
+        <div class="msg">In Q4 you raised your fog threshold, so the car treated 1 missed pedestrian as worth only 6 phantom brakes. <b>What evidence would you have needed to know whether that trade was working?</b></div>
+      </div>
+      <div class="ans"><span class="ph">Your answer (2–4 sentences)…</span><br>We'd have needed full telemetry from Q1, because airbag-only logging only catches about a fifth of incidents. I'd also compare our</div>
+      <div class="foot"><div class="btn">Send answer</div><span class="steps">Next: one more question, then your final screen.</span></div>
+    </div>
+  </div>
+  <div class="mock-tag" style="position:absolute;right:14px;bottom:8px">Mockup · sample data</div>
+</div></body></html>

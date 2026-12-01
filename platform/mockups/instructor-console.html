@@ -1,0 +1,150 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../../docs/mockups/style.css">
+<style>
+.app { width:1440px; height:860px; display:flex; background:var(--fog); }
+.side { width:230px; background:var(--night); color:#fff; padding:22px 16px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.logo { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; margin-bottom:14px; }
+.sh { font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:#7f8ea3; font-weight:800; margin:14px 0 4px; }
+.si { font-size:14px; padding:8px 10px; border-radius:9px; color:#cdd6e2; }
+.si.on { background:var(--night-2); color:#fff; font-weight:700; box-shadow: inset 3px 0 0 var(--amber); }
+.main { flex:1; padding:24px 28px; display:flex; flex-direction:column; gap:16px; overflow:hidden; }
+.top { display:flex; justify-content:space-between; align-items:flex-end; }
+.top .e { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:800; }
+.top h1 { font-size:28px; font-weight:800; margin-top:2px; }
+.sync { font-size:13px; color:var(--muted); text-align:right; line-height:1.5; }
+.cols { display:grid; grid-template-columns: 1fr 400px; gap:16px; flex:1; min-height:0; }
+.card { border-radius:16px; padding:16px 18px; }
+.ct { font-size:16px; font-weight:800; display:flex; justify-content:space-between; align-items:center; }
+.cs { font-size:12.5px; color:var(--muted); margin-top:2px; }
+.asg { display:grid; grid-template-columns: 1.5fr .6fr .6fr 2.3fr 170px; gap:12px; align-items:center; padding:14px 0; border-top:1px solid var(--line); font-size:14px; }
+.asg.h { border-top:none; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800; padding:10px 0 4px; }
+.an { font-weight:800; font-size:15.5px; display:flex; align-items:center; gap:8px; }
+.an i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+.asub { font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; }
+.funnel { display:flex; height:22px; border-radius:6px; overflow:hidden; }
+.funnel span { display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; }
+.fl { display:flex; flex-wrap:wrap; gap:3px 10px; font-size:11px; color:var(--muted); margin-top:5px; }
+.fl em { font-style:normal; display:inline-flex; align-items:center; gap:4px; }
+.fl em:before { content:''; width:8px; height:8px; border-radius:2px; background:var(--d); }
+.live { margin-top:16px; border-top:1px solid var(--line); padding-top:14px; }
+.lg { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px; }
+.br { display:flex; align-items:center; gap:10px; font-size:13px; margin-bottom:7px; }
+.br span:first-child { width:150px; }
+.br .bb { flex:1; height:14px; background:#e6e9ee; border-radius:5px; overflow:hidden; }
+.br .bb i { display:block; height:100%; border-radius:5px; }
+.br span:last-child { width:40px; text-align:right; font-weight:700; }
+.sub2 { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.b { display:inline-block; font-weight:700; font-size:13px; padding:8px 12px; border-radius:10px; text-align:center; }
+.b.amber { background:var(--amber); color:#2a1b00; }
+.b.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+.b.night { background:var(--night); color:#fff; }
+.form { display:flex; flex-direction:column; gap:11px; margin-top:12px; }
+.f .l { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800; margin-bottom:4px; }
+.inp { border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:14px; background:#fff; display:flex; justify-content:space-between; }
+.inp .c { color:var(--muted); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.seg { display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.seg span { flex:1; text-align:center; padding:8px 4px; font-size:12.5px; font-weight:700; color:var(--muted); background:#fff; border-right:1px solid var(--line); }
+.seg span:last-child { border-right:none; }
+.seg span.on { background:var(--night); color:#fff; }
+.note { font-size:12px; color:var(--muted); line-height:1.4; }
+.kp { display:grid; grid-template-columns: repeat(4,1fr); gap:12px; }
+.k { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+.k .l { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800; }
+.k .v { font-size:26px; font-weight:800; margin-top:2px; }
+.k .d { font-size:12px; color:var(--muted); }
+.flag { display:flex; gap:10px; align-items:center; font-size:13px; padding:9px 12px; background:var(--amber-soft); border:1px solid #f3cf8f; border-radius:10px; margin-top:12px; }
+</style></head>
+<body>
+<div class="app">
+  <div class="side">
+    <div class="logo">Case Sims · Instructor</div>
+    <div class="sh">Courses</div>
+    <div class="si on">45-851 Data Mining</div>
+    <div class="si">90-803 ML Foundations</div>
+    <div class="si">45-885 Data Visualization</div>
+    <div class="sh">This course</div>
+    <div class="si">Assignments</div>
+    <div class="si">Roster</div>
+    <div class="si">Class summaries</div>
+    <div class="si">AI usage + cost</div>
+    <div class="si">Settings</div>
+  </div>
+  <div class="main num">
+    <div class="top">
+      <div><div class="e">45-851 Data Mining · Fall 2026</div><h1>Assignments</h1></div>
+      <div class="sync">Roster from Canvas: <b>96 students</b>, sections A2 + B2<br>Last sync 2 h ago · <span style="color:var(--blue);font-weight:700">Sync now</span></div>
+    </div>
+    <div class="kp">
+      <div class="k"><div class="l">Open now</div><div class="v">1</div><div class="d">Hidden Wallets · A2</div></div>
+      <div class="k"><div class="l">Completion codes</div><div class="v">11 / 48</div><div class="d">Hidden Wallets · due in 8 days</div></div>
+      <div class="k"><div class="l">Median time on platform</div><div class="v">47 min</div><div class="d">Target 45</div></div>
+      <div class="k"><div class="l">AI spend this course</div><div class="v">$31</div><div class="d">$0.46 per finished run</div></div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <div class="ct">Assigned to sections<span class="b ghost">+ Assign from catalog</span></div>
+        <div class="asg h"><span>Assignment</span><span>Section</span><span>Due</span><span>Progress by phase</span><span></span></div>
+        <div class="asg">
+          <div><div class="an"><i style="background:var(--green)"></i>Hidden Wallets</div><div class="asub">Variants A–F · full 3-file data</div></div>
+          <div>A2 · 48</div><div>Dec 8</div>
+          <div><div class="funnel">
+            <span style="flex:6;background:#b8c2ce">6</span><span style="flex:5;background:#8ea0b8">5</span><span style="flex:12;background:var(--blue)">12</span><span style="flex:10;background:#8a5cc9">10</span><span style="flex:4;background:var(--amber)">4</span><span style="flex:11;background:var(--green)">11</span>
+          </div><div class="fl"><em style="--d:#b8c2ce">Not started</em><em style="--d:#8ea0b8">Calls</em><em style="--d:var(--blue)">Data room</em><em style="--d:#8a5cc9">Rounds</em><em style="--d:var(--amber)">Debrief</em><em style="--d:var(--green)">Done</em></div></div>
+          <div><span class="b night">Open class summary</span></div>
+        </div>
+        <div class="asg">
+          <div><div class="an"><i style="background:var(--green)"></i>Hidden Wallets</div><div class="asub">Not yet assigned</div></div>
+          <div>B2 · 48</div><div style="color:var(--muted)">—</div>
+          <div class="note">Assign panel open on the right →</div>
+          <div><span class="b amber">Assigning…</span></div>
+        </div>
+        <div class="asg">
+          <div><div class="an"><i style="background:var(--blue)"></i>The Fog Line</div><div class="asub">Solo mode</div></div>
+          <div>A2 + B2</div><div>Oct 14</div>
+          <div><div class="funnel"><span style="flex:3;background:#b8c2ce">3</span><span style="flex:93;background:var(--green)">93 done</span></div><div class="fl"><em style="--d:#b8c2ce">Missed 3</em><em style="--d:var(--green)">Closed · 93 of 96 codes</em></div></div>
+          <div><span class="b ghost">Class summary</span></div>
+        </div>
+        <div class="flag"><b>3 runs stalled</b> in the data room more than 4 days. <span style="color:var(--blue);font-weight:700">Email reminder via Canvas</span></div>
+        <div class="live">
+          <div class="ct">Live from A2 · Hidden Wallets<span class="cs" style="margin:0">11 finished runs · full summary after the deadline</span></div>
+          <div class="lg">
+            <div><div class="sub2">Segments found (% of finished runs)</div>
+              <div class="br"><span>Naive Premium tier</span><div class="bb"><i style="width:91%;background:#8ea0b8"></i></div><span>91%</span></div>
+              <div class="br"><span>Road Warriors</span><div class="bb"><i style="width:64%;background:var(--green)"></i></div><span>64%</span></div>
+              <div class="br"><span>Gig Drivers</span><div class="bb"><i style="width:36%;background:var(--green)"></i></div><span>36%</span></div>
+              <div class="br"><span>Snowbirds</span><div class="bb"><i style="width:18%;background:var(--amber)"></i></div><span>18%</span></div>
+              <div class="br"><span>Bonus Hunters</span><div class="bb"><i style="width:9%;background:var(--red)"></i></div><span>9%</span></div>
+            </div>
+            <div><div class="sub2">Traps caught in data-issues log</div>
+              <div class="br"><span>Spend in cents</span><div class="bb"><i style="width:100%;background:var(--blue)"></i></div><span>100%</span></div>
+              <div class="br"><span>Two accounts / person</span><div class="bb"><i style="width:73%;background:var(--blue)"></i></div><span>73%</span></div>
+              <div class="br"><span>August in dollars</span><div class="bb"><i style="width:45%;background:var(--blue)"></i></div><span>45%</span></div>
+              <div class="br"><span>Missing rows = $0</span><div class="bb"><i style="width:27%;background:var(--blue)"></i></div><span>27%</span></div>
+              <div class="br"><span>Attrition left out</span><div class="bb"><i style="width:82%;background:var(--blue)"></i></div><span>82%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Assign Hidden Wallets</div>
+        <div class="cs">Creates the Canvas assignment link and opens it to the section</div>
+        <div class="form">
+          <div class="f"><div class="l">Section</div><div class="inp"><span>B2 · 48 students</span><span class="c">▾</span></div></div>
+          <div class="two">
+            <div class="f"><div class="l">Opens</div><div class="inp"><span>Dec 1</span><span class="c">9:00 am</span></div></div>
+            <div class="f"><div class="l">Due</div><div class="inp"><span>Dec 10</span><span class="c">11:59 pm</span></div></div>
+          </div>
+          <div class="f"><div class="l">Data version</div><div class="seg"><span class="on">Full: 3 files + traps</span><span>Pre-merged (Data Viz)</span></div></div>
+          <div class="f"><div class="l">Seeded variants</div><div class="seg"><span class="on">A</span><span class="on">B</span><span class="on">C</span><span class="on">D</span><span class="on">E</span><span class="on">F</span></div></div>
+          <div class="f"><div class="l">AI budget per run</div><div class="inp"><span>250K in / 15K out tokens</span><span class="c">≈ $0.60 cap</span></div></div>
+          <div class="note">Students see their own run only. Answer keys stay server-side and are never sent to the browser or to Claude.</div>
+          <span class="b amber" style="padding:12px">Publish to Canvas</span>
+          <span class="b ghost" style="padding:11px">Preview as a student</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mock-tag" style="position:absolute;bottom:8px;right:14px">Mockup · sample data</div>
+</body></html>
