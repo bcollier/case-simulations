@@ -4,7 +4,9 @@ A single-player simulation built on my Tesla vs. Waymo teaching case. Design: [G
 
 **Stack** (same as Slide Finder and Faculty Twin): Python + FastAPI on Vercel, plain HTML/JS in `public/`, Supabase (REST) for runs, Claude via plain `httpx` for the AI board debrief.
 
-**Hand-written core:** `fogline/engine.py` (detector precision-recall curves + quarter step function). Until it exists the app runs on `fogline/engine_placeholder.py`.
+**Versions:** v1.0 is built with Claude Code, including `fogline/engine.py` (detector precision-recall curves + quarter step function). Ben's hand-written contribution is a **v1.1 feature**, added after v1.0 works.
+
+**Workflow:** changes reach `main` only through pull requests.
 
 ## Run locally
 
@@ -20,4 +22,4 @@ uv run --no-project --with-requirements requirements-dev.txt uvicorn main:app --
 uv run --no-project --with-requirements requirements-dev.txt python -m pytest -q tests
 ```
 
-`tests/test_engine.py` is the contract for `engine.py`; it skips until the engine is written.
+`tests/test_engine.py` checks the engine's contract (thresholds trade recall for precision, fog is harder than clear, fusion beats vision in fog, logging and cost rules).

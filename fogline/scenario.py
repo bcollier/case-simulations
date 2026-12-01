@@ -23,7 +23,7 @@ INVESTMENTS = {
     "none": {"label": "Nothing", "note": "keep the cash"},
     "fog_data": {"label": "Rare-case fog data", "note": "$300K · fog curve up a little"},
     "radar": {"label": "Add radar → hybrid", "note": "$3K per car · fog curve up"},
-    "lidar": {"label": "Add lidar → fusion", "note": "$15K per car · 1 quarter offline"},
+    "lidar": {"label": "Add lidar → fusion", "note": "per-car price varies by quarter · 1 quarter offline"},
 }
 
 STAGES = ["Data", "Prediction", "Judgment", "Action", "Outcome"]
@@ -33,22 +33,22 @@ QUARTERS = [
      "briefing": "Winter in Pittsburgh: 11 snow days and 6 fog nights forecast. Rider complaints about phantom braking are up 20% across the industry.",
      "event": "Feb 11–13 ice storm + river fog: 9 fog nights, 3 more than forecast.",
      "clear_miles_per_car": 14_000, "fog_miles_per_car": 2_600,
-     "hazards_per_100k": {"clear": 30, "fog": 24}, "seed": 1101},
+     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 15_000, "seed": 1101},
     {"n": 2, "name": "Q2 Spring", "fog_nights": 4,
      "briefing": "Lidar unit prices just fell about 60%. Your camera-stack vendor offers a new model that is better in fog, but cannot explain why.",
      "event": "Spring rain; fewer fog nights. The lidar price drop holds.",
      "clear_miles_per_car": 15_500, "fog_miles_per_car": 1_400,
-     "hazards_per_100k": {"clear": 30, "fog": 24}, "seed": 1102},
+     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1102},
     {"n": 3, "name": "Q3 Summer–fall", "fog_nights": 3,
      "briefing": "Sun-glare season on the Parkway. Your insurer asks what you measure before it renews.",
      "event": "Glare at sunrise and sunset; low fog. The insurer wants your logging policy in writing.",
      "clear_miles_per_car": 16_000, "fog_miles_per_car": 1_100,
-     "hazards_per_100k": {"clear": 32, "fog": 22}, "seed": 1103},
+     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1103},
     {"n": 4, "name": "Q4 Winter", "fog_nights": 11,
      "briefing": "Dense river-fog season. This is the last quarter before the board reviews your plan.",
      "event": "11 fog nights along the rivers, the most of the year.",
      "clear_miles_per_car": 13_500, "fog_miles_per_car": 3_000,
-     "hazards_per_100k": {"clear": 30, "fog": 26}, "seed": 1104},
+     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1104},
 ]
 
 EVIDENCE_CARDS = [

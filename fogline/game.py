@@ -1,23 +1,12 @@
-"""Game flow around the hand-written engine: which engine to use, live
+"""Game flow around the engine: live
 readouts for the decision screen, implied cost ratios, and applying a quarter.
 """
 import copy
 
-from . import engine as _engine
-from . import engine_placeholder as _placeholder
+from . import engine as ENGINE
 from .scenario import QUARTERS, START_STATE
 
-
-def _engine_ready() -> bool:
-    try:
-        _engine.operating_point("vision", "clear", 0.5, 0)
-        return True
-    except NotImplementedError:
-        return False
-
-
-ENGINE_READY = _engine_ready()
-ENGINE = _engine if ENGINE_READY else _placeholder
+ENGINE_READY = True
 
 
 def counts_per_100k(stack, condition, threshold, fog_data, hazards_per_100k):

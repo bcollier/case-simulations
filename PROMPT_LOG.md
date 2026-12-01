@@ -467,6 +467,35 @@ review the tech stack https://ben.collier.phd/projects/ and use a similar tech s
 
 The end-to-end test passes on the placeholder.
 
+### 45. Tue 2026-12-01, morning: finding the objectives on GitHub
+
+```
+how do I see learning objectives on github
+```
+
+**What came back:** The objectives are on the `design-docs` branch (pull request #1), not yet on `main`. Claude gave the direct links and offered to merge the pull request and add a text version of the objectives.
+
+### 46. Tue 2026-12-01, morning: AI builds v1.0, my code is v1.1
+
+```
+I learned this lesson in a previous assignment, the part that I add to will be a V 1.1 feature after we have version 1.0 working. i dont' want AI progress stopped to wait for me Write `engine.py` (your hand-written core).
+```
+
+**What came back:** Claude wrote `fogline/engine.py`. The detector uses an equal-variance binormal model: the sensor stack and fog data set how far apart real hazards and harmless objects score (d'), and the threshold sets the score cutoff. Recall and precision follow from those two. The quarter step function turns thresholds into missed pedestrians and phantom brakes, then into cash, trust and rider rating, and logs only ~18% of misses on airbag-only. Claude calibrated it by simulating eight strategies until none dominates:
+- Braking for anything misses the fewest pedestrians, but phantom brakes drop the rider rating to 3.0.
+- Bold thresholds nearly go broke, and their dashboards log 14 of 87 misses.
+- Radar early balances the two; lidar wins on trust and rating at the highest cost.
+
+Lidar now gets cheaper from Q2, as the briefing says. The placeholder engine was removed, and all 35 tests pass.
+
+### 47. Tue 2026-12-01, morning: pull requests only
+
+```
+for this project you can add code or documnetations by PR only (no editing main), but you can create a pull, merge, and squash as you wish
+```
+
+**What came back:** Claude kept all work on the `design-docs` branch for pull request #1, then squash-merged it into `main`. Future changes go through new pull requests.
+
 ## Code I wrote or substantially modified
 
-None yet. Planned: `fogline/engine.py`, the detector's precision-recall curves and the quarter step function for The Fog Line, which I will write by hand. Everything else is scaffolded by Claude Code.
+None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

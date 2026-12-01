@@ -140,6 +140,6 @@ Plus a **judgment** question for every student: "Your fog threshold treated 1 mi
 | Frontend ↔ backend | Browser ↔ game server |
 | Database | Runs, decisions, logs, debrief answers |
 | Data viz | Confusion matrix, precision-recall curves, class frontier |
-| Hand-written core | **Detector model + quarter step function, written by Ben by hand** (the rest is scaffolded) |
+| Hand-written core | **v1.1:** a feature Ben writes by hand after v1.0 works. v1.0 (including the detector model and quarter step function) is AI-built so progress never waits. |
 
 **Privacy:** student names never go to Claude; the debrief sees only the run.

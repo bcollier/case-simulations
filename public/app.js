@@ -157,7 +157,7 @@ async function decision() {
   <div class="col" style="flex:1">
     <div class="panel"><div class="ptitle">${esc(Q.name)} briefing</div><p>${esc(Q.briefing)}</p></div>
     <div class="panel"><div class="ptitle">③ Invest (pick one) <span class="stagebadge data">Data</span></div>
-      ${Object.entries(S.investments).map(([k, v]) => `<label class="choice"><input type="radio" name="invest" value="${k}" ${k === "none" ? "checked" : ""}> <b>${esc(v.label)}</b> · ${esc(v.note)}</label>`).join("")}</div>
+      ${Object.entries(S.investments).map(([k, v]) => `<label class="choice"><input type="radio" name="invest" value="${k}" ${k === "none" ? "checked" : ""}> <b>${esc(v.label)}</b> · ${k === "lidar" ? `$${(Q.lidar_price_per_car / 1000).toFixed(0)}K per car · fleet offline next quarter` : esc(v.note)}</label>`).join("")}</div>
     <div class="panel"><div class="ptitle">④ What you measure <span class="stagebadge out">Outcome → data</span></div>
       <label class="choice"><input type="radio" name="tel" value="airbag" checked> Airbag-only (free)</label>
       <label class="choice"><input type="radio" name="tel" value="full"> Full telemetry (+$40K)</label></div>
