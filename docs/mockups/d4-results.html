@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
+<style>
+.left { flex:1.5; } .right { flex:1; }
+.event { background:var(--night); color:#fff; border-radius:14px; padding:12px 16px; font-size:14.5px; line-height:1.4; }
+.event b { color:var(--amber); }
+.cms { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.cm { display:grid; grid-template-columns:92px 1fr 1fr; gap:6px; margin-top:10px; font-size:12.5px; }
+.cm .h { font-weight:800; color:var(--muted); text-align:center; font-size:11.5px; }
+.cm .r { font-weight:800; color:var(--muted); font-size:11.5px; display:flex; align-items:center; }
+.cell { border-radius:10px; padding:9px 10px; line-height:1.25; }
+.cell b { font-size:21px; display:block; }
+.tp { background:var(--green-soft); color:#1c6b49; } .tn { background:#f3f5f8; color:var(--muted); }
+.fp { background:var(--amber-soft); color:#8a5a00; } .fn { background:var(--red-soft); color:#9b2e26; }
+.pr { font-size:13px; color:var(--ink); margin-top:8px; }
+.kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 13px; }
+.kpi .v { font-size:23px; font-weight:800; } .kpi .d { font-size:12px; font-weight:700; }
+.down { color:var(--red); } .up { color:var(--green); }
+.ratio { font-size:14px; line-height:1.45; color:#5c3d00; }
+.strip { position:relative; height:46px; margin-top:12px; }
+.strip .axis { position:absolute; left:0; right:0; top:22px; height:2px; background:#e6e9ee; }
+.strip i { position:absolute; top:16px; width:12px; height:12px; border-radius:50%; background:#c9d1db; }
+.strip .me { background:var(--amber); width:18px; height:18px; top:13px; border:2px solid #2a1b00; }
+.strip .med { position:absolute; top:6px; width:2px; height:34px; background:var(--night); }
+.strip span { position:absolute; top:36px; font-size:11.5px; color:var(--muted); }
+.flag { background:var(--red-soft); border:1px solid #f1c3be; border-radius:12px; padding:10px 13px; font-size:13.5px; color:#7d2a23; line-height:1.45; }
+.logcmp .r { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--fog); font-size:13.5px; }
+.season { width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+.season th { text-align:left; font-size:11.5px; color:var(--muted); font-weight:800; padding:6px 8px; border-bottom:1px solid var(--line); }
+.season td { padding:9px 8px; border-bottom:1px solid var(--fog); height:20px; }
+.season tr.cur td { font-weight:700; background:var(--amber-soft); }
+.logcmp .r:last-child { border-bottom:none; }
+</style></head>
+<body><div class="desk2">
+  <div class="topbar">
+    <div class="brand"><b>The Fog Line</b><small>Confluence Mobility · Pittsburgh</small></div>
+    <div class="stepper"><span class="done">✓ Orientation</span><span class="done">✓ Data room</span><span class="now">Q1 results</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Debrief</span><span>Final</span></div>
+    <div class="status num"><div>Stack<b>Vision</b></div><div>Cash<b>$14.2M</b></div><div>Trust<b>72</b></div></div>
+  </div>
+  <div class="body">
+    <div class="col left">
+      <div class="event"><b>Feb 11–13 ice storm + river fog.</b> 9 fog nights this quarter, 3 more than forecast. Your fog threshold did most of the work.</div>
+      <div class="cms">
+        <div class="panel"><div class="ptitle">Clear: your detector <span class="stagebadge out">Outcome</span></div>
+          <div class="cm">
+            <div></div><div class="h">Car braked</div><div class="h">Didn't brake</div>
+            <div class="r">Real hazard</div><div class="cell tp"><b class="num">1,904</b>correct stops</div><div class="cell fn"><b class="num">0 ?</b>missed, as logged</div>
+            <div class="r">No hazard</div><div class="cell fp"><b class="num">48</b>phantom brakes</div><div class="cell tn"><b>—</b>normal driving</div>
+          </div>
+          <div class="pr num">Precision <b>0.98</b> · Recall <b>≥ 0.99 as logged</b></div></div>
+        <div class="panel"><div class="ptitle">Fog / night: your detector <span class="stagebadge out">Outcome</span></div>
+          <div class="cm">
+            <div></div><div class="h">Car braked</div><div class="h">Didn't brake</div>
+            <div class="r">Real hazard</div><div class="cell tp"><b class="num">212</b>correct stops</div><div class="cell fn"><b class="num">1 ?</b>missed, as logged</div>
+            <div class="r">No hazard</div><div class="cell fp"><b class="num">131</b>phantom brakes</div><div class="cell tn"><b>—</b>normal driving</div>
+          </div>
+          <div class="pr num">Precision <b>0.62</b> · Recall <b>0.99 as logged</b></div></div>
+      </div>
+      <div class="flag">⚠ <b>Airbag-only logging</b> counts a missed pedestrian only if an airbag fired. Your "as logged" recall may be far too high. Full telemetry would show the real count.</div>
+      <div class="panel"><div class="ptitle">Season so far</div>
+        <table class="season num">
+          <tr><th></th><th>Fog threshold</th><th>Phantom brakes</th><th>Missed (as logged)</th><th>Invested in</th><th>Cash</th><th>Trust</th></tr>
+          <tr class="cur"><td>Q1 Winter</td><td>implies 1 : 15</td><td>179</td><td>1 ?</td><td>Fog data</td><td>$14.2M</td><td>72</td></tr>
+          <tr><td>Q2 Spring</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Q3 Summer–fall</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Q4 Winter</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </table></div>
+    </div>
+    <div class="col right">
+      <div class="kpis num">
+        <div class="kpi"><div class="label">Cash</div><div class="v">$14.2M</div><div class="d down">▼ $3.1M</div></div>
+        <div class="kpi"><div class="label">Rider rating</div><div class="v">4.1</div><div class="d down">▼ phantom brakes</div></div>
+        <div class="kpi"><div class="label">Trust</div><div class="v">72</div><div class="d down">▼ 6</div></div>
+      </div>
+      <div class="panel"><div class="ptitle">Your judgment vs. the class <span class="stagebadge">Judgment</span></div>
+        <div class="ratio" style="margin-top:8px">Your fog threshold treated <b>1 missed pedestrian as worth ≈ 15 phantom brakes</b>. You said 30 before Q1. Class median: 22.</div>
+        <div class="strip">
+          <div class="axis"></div>
+          <i style="left:4%"></i><i style="left:10%"></i><i style="left:14%"></i><i style="left:19%"></i><i style="left:23%"></i><i style="left:27%"></i><i style="left:31%"></i><i style="left:36%"></i><i style="left:40%"></i><i style="left:46%"></i><i style="left:52%"></i><i style="left:60%"></i><i style="left:71%"></i><i style="left:88%"></i>
+          <div class="med" style="left:40%"></div><i class="me" style="left:27%"></i>
+          <span style="left:0">4</span><span style="left:38%">median 22</span><span style="right:0">40</span>
+        </div></div>
+      <div class="panel logcmp"><div class="ptitle">Your "we expect…" vs. what happened</div>
+        <div class="r"><span>"Fewer missed pedestrians in fog"</span><span style="color:var(--green);font-weight:700">✓ as logged</span></div>
+        <div class="r"><span>"…at the cost of more phantom brakes"</span><span style="color:var(--green);font-weight:700">✓ 131</span></div>
+        <div class="r"><span>"…and some rider complaints"</span><span style="color:var(--red);font-weight:700">more than expected</span></div></div>
+      <div style="display:flex;justify-content:flex-end"><div class="btnw dark">Next: Q2 briefing →</div></div>
+    </div>
+  </div>
+  <div class="desk-tag">Mockup · sample data</div>
+</div></body></html>

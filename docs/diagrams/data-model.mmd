@@ -1,0 +1,36 @@
+erDiagram
+    COURSE ||--o{ PLAYER : enrolls
+    PLAYER ||--o{ RUN : plays
+    RUN ||--o{ QUARTER_STATE : "one per quarter"
+    RUN ||--o{ DECISION : "one per quarter"
+    RUN ||--o{ CALL : "up to 2"
+    RUN ||--o{ EVIDENCE_RATING : rates
+    RUN ||--o{ BOARD_ANSWER : "2 + follow-ups"
+    EVIDENCE_CARD ||--o{ EVIDENCE_RATING : "rated as"
+    PERSONA ||--o{ CALL : takes
+    RUN {
+        string completion_code
+        int seed
+        string status
+        string takeaway
+    }
+    QUARTER_STATE {
+        int quarter
+        float cash
+        int fleet
+        string stack
+        float skill_clear
+        float skill_bad
+        int trust
+        int incidents_true
+        int incidents_reported
+    }
+    DECISION {
+        string stack
+        int fleet_change
+        int pause_meters
+        bool full_telemetry
+        float data_spend
+        float fare
+        string expect_log
+    }

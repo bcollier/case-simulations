@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../../docs/mockups/style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1900px; padding:30px 30px 34px; }
+.e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.t { font-size:30px; font-weight:800; margin:6px 0 22px; }
+.grid { display:grid; grid-template-columns:190px repeat(6, 1fr); gap:10px; }
+.ph { background:var(--night); color:#fff; border-radius:14px; padding:14px 14px 12px; position:relative; }
+.ph .n { font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.ph .h { font-size:19px; font-weight:800; margin-top:3px; }
+.ph:after { content:"→"; position:absolute; right:-14px; top:50%; transform:translateY(-50%); color:#9aa6b6; font-size:20px; font-weight:800; z-index:2; }
+.ph.last:after { content:""; }
+.rl { display:flex; flex-direction:column; justify-content:center; padding:10px 14px; border-radius:14px; }
+.rl .k { font-size:18px; font-weight:800; }
+.rl .s { font-size:13px; color:var(--muted); margin-top:3px; line-height:1.3; }
+.cell { border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.38; background:#fff; }
+.cell b { font-weight:800; }
+.svc { background:var(--fog); border-style:dashed; border-color:#b8c2ce; }
+.svc .tag { display:inline-block; font-size:12.5px; font-weight:800; color:var(--night); background:#fff; border:1px solid var(--line); border-radius:8px; padding:3px 8px; margin:0 4px 5px 0; }
+.fog { border-left:6px solid var(--blue); }
+.hw  { border-left:6px solid var(--green); }
+.pill { margin-top:6px; }
+.empty { visibility:hidden; }
+.lesson { margin-top:16px; display:flex; gap:14px; align-items:center; background:var(--amber-soft); border:1px solid var(--amber); border-radius:14px; padding:14px 18px; font-size:17px; }
+.lesson b { color:#8a5a00; }
+.big { font-size:26px; font-weight:800; color:#c27a10; flex:none; }
+</style></head>
+<body><div class="wrap">
+  <div class="e">One shell · two assignments</div>
+  <div class="t">Every assignment walks the same six phases</div>
+  <div class="grid">
+    <div class="empty"></div>
+    <div class="ph"><div class="n">Phase 1</div><div class="h">Orientation</div></div>
+    <div class="ph"><div class="n">Phase 2</div><div class="h">Data room</div></div>
+    <div class="ph"><div class="n">Phase 3</div><div class="h">Rounds + consequences</div></div>
+    <div class="ph"><div class="n">Phase 4</div><div class="h">AI board debrief</div></div>
+    <div class="ph"><div class="n">Phase 5</div><div class="h">Final screen → Canvas</div></div>
+    <div class="ph last"><div class="n">After the deadline</div><div class="h">Class summary</div></div>
+
+    <div class="rl" style="background:var(--fog)"><div class="k">Platform</div><div class="s">Shared service, written once</div></div>
+    <div class="cell svc"><span class="tag">Persona chat</span><span class="tag">Cold-open player</span><br>Call slots, hidden cards unlocked by sharp questions</div>
+    <div class="cell svc"><span class="tag">Data room</span><br>Items, files, rate / tag / log actions, optional budget</div>
+    <div class="cell svc"><span class="tag">Rounds engine</span><span class="tag">Plug-in step</span><br>Seeded, "we expect…" log, optional rival bots</div>
+    <div class="cell svc"><span class="tag">Debrief service</span><span class="tag">Scorer facts</span><br>Questions written from run facts, never from names</div>
+    <div class="cell svc"><span class="tag">Completion code</span><br>Signed code + badges on one screenshot-able screen</div>
+    <div class="cell svc"><span class="tag">Instructor console</span><span class="tag">Analytics</span><br>Progress, class summary, takeaway themes</div>
+
+    <div class="rl fog" style="background:var(--blue-soft)"><div class="k" style="color:var(--blue)">The Fog Line</div><div class="s">Robotaxi detector strategy · 25–30 min + 10 min check</div></div>
+    <div class="cell fog">Fog near-miss on the Hot Metal Bridge. <b>2 of 3</b> expert calls</div>
+    <div class="cell fog"><b>6 evidence cards</b>: trust, discount or reject. State your cost ratio: 1 miss = N phantom brakes</div>
+    <div class="cell fog"><b>4 quarters</b>: 2 braking thresholds (precision vs. recall), 1 investment, what to measure. Airbag-only logging hides ~82% of misses</div>
+    <div class="cell fog">Investor, ex-regulator, director. <b>2 written answers</b></div>
+    <div class="cell fog">Code, cash, objective status, place on the class frontier<br><span class="pill amber">1 Canvas point</span></div>
+    <div class="cell fog">Stacks chosen, telemetry timing, incidents seen vs true</div>
+
+    <div class="rl hw" style="background:var(--green-soft)"><div class="k" style="color:var(--green)">Hidden Wallets</div><div class="s">Card segmentation · ~45 min + notebook</div></div>
+    <div class="cell hw">"Premium Power Spenders" got 31% response and <b>lost money</b>. Head of Marketing + <b>3 of 4</b> calls</div>
+    <div class="cell hw"><b>3 sources</b>, 12 monthly batches, codebook. Data-issues log: fix / keep / drop<br><span class="pill grey">+ offline notebook 6–10 h</span></div>
+    <div class="cell hw"><b>3 campaign rounds</b>: upload segments, split $400K over 12 offers × 4 channels, keep a holdout</div>
+    <div class="cell hw">Code tags each cluster <b>Boring · Interesting · Insightful · Artifact · Mixed</b>; board asks from tags</div>
+    <div class="cell hw">Code, profit vs 3 bots, segment match score, badges<br><span class="pill amber">1 Canvas point</span></div>
+    <div class="cell hw">ARI by method, % finding each segment, traps caught</div>
+  </div>
+  <div class="lesson"><span class="big">Same lesson</span><span>The dashboard shows what you <b>measured</b>; the reveal shows what was <b>true</b>. Fog Line: telemetry vs real incidents. Hidden Wallets: lift without a holdout vs real lift, your clusters vs real segments.</span></div>
+</div></body></html>

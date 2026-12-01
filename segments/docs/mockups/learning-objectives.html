@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:30px 28px 34px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.head .t { font-size:30px; font-weight:800; color:var(--ink); margin:6px 0 20px; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.lo { border:1px solid var(--line); border-radius:18px; padding:20px 22px 18px; background:#fff; display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden; }
+.lo:before { content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--c); }
+.top { display:flex; gap:12px; align-items:center; }
+.tag { font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--c); }
+.n { width:42px; height:42px; border-radius:12px; background:var(--c); color:#fff; font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; flex:none; }
+.stmt { font-size:19px; line-height:1.4; color:var(--ink); min-height:106px; }
+.stmt b { color:var(--c); }
+.row { display:flex; gap:10px; align-items:flex-start; font-size:15.5px; line-height:1.35; color:var(--ink); }
+.row .k { flex:none; width:92px; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:800; color:var(--muted); padding-top:3px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--soft); color:var(--c); }
+</style></head>
+<body><div class="wrap">
+  <div class="head"><div class="e">Learning objectives</div><div class="t">By the end of this exercise, students will be able to:</div></div>
+  <div class="grid">
+    <div class="lo" style="--c:#d2493f;--soft:#fbe6e4">
+      <div class="top"><div class="n">1</div><span class="tag">Business framing</span></div>
+      <div class="stmt"><b>Specify</b> the business goal and profit drivers a segmentation must serve, and <b>justify</b> which variables stay out of the model (outcomes such as attrition, protected classes).</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Renata call</span><span class="chip">Offers</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>Q2 fair-lending review card; whether attrition was kept out of the features (badge <i>Kept attrition out</i>); memo framing.</span></div>
+    </div>
+    <div class="lo" style="--c:#3570c8;--soft:#e4edfa">
+      <div class="top"><div class="n">2</div><span class="tag">Data integration</span></div>
+      <div class="stmt"><b>Merge</b> three sources with different grains, keys, units and schemas into one customer-level table, and <b>document</b> each fix and the reason for it.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Data-issues log</span><span class="chip">Merge</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>Traps caught in the log (T1&ndash;T18), scored by code; badges like <i>Caught the August dollars</i>; notebook.</span></div>
+    </div>
+    <div class="lo" style="--c:#2a9466;--soft:#e2f3eb">
+      <div class="top"><div class="n">3</div><span class="tag">Feature engineering</span></div>
+      <div class="stmt"><b>Construct</b> behavior features (share of wallet, ratios, month-over-month change, missingness flags, logs, scaling) and <b>justify</b> each by the segment it could reveal.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Features</span><span class="chip">Segment cards</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>The 3 defining metrics on each segment card; rubric rows for feature selection and framing.</span></div>
+    </div>
+    <div class="lo" style="--c:#8a5cc9;--soft:#efe6fa">
+      <div class="top"><div class="n">4</div><span class="tag">Method choice</span></div>
+      <div class="stmt"><b>Compare</b> k-means with at least one other method (GMM, HDBSCAN, Ward) on the same features and <b>explain</b> which cluster shapes each one finds or misses.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Method</span><span class="chip">AI board</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>Snowbirds and Bonus Hunters (HDBSCAN finds them without hand-picked features); rubric: alternative method.</span></div>
+    </div>
+    <div class="lo" style="--c:#c27a10;--soft:#fdf1dc">
+      <div class="top"><div class="n">5</div><span class="tag">Honest evaluation</span></div>
+      <div class="stmt"><b>Evaluate</b> each cluster on stability, silhouette and business use, and <b>distinguish</b> spend tiers (the boring segments) from new behavioral segments.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Segment cards</span><span class="chip">Holdout</span><span class="chip">AI board</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>Code tags each cluster Boring / Interesting / Insightful / Artifact / Mixed; debrief answer 1.</span></div>
+    </div>
+    <div class="lo" style="--c:#0e1a2b;--soft:#e6e9ee">
+      <div class="top"><div class="n">6</div><span class="tag">Recommend + defend</span></div>
+      <div class="stmt"><b>Make and defend</b> a targeting plan: match each segment to an offer and channel, <b>predict</b> its response, and test the prediction with a holdout.</div>
+      <div class="row"><span class="k">Practiced</span><span class="chips"><span class="chip">Offers</span><span class="chip">Holdout</span><span class="chip">Round log</span><span class="chip">AI board</span></span></div>
+      <div class="row"><span class="k">Assessed</span><span>Net profit vs. 3 rival analyst bots; &ldquo;we expect&rdquo; log vs. outcome; debrief answer 2 and memo recommendations.</span></div>
+    </div>
+  </div>
+</div></body></html>

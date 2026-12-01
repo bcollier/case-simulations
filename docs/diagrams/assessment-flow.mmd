@@ -1,0 +1,12 @@
+flowchart LR
+    PRE[Pre-check<br/>5 transfer items<br/>4 min] --> CO([Cold open])
+    CO --> DR[Data room<br/>rate 6 cards → G5<br/>state cost ratio → G1]
+    DR --> Q{{Q1–Q4<br/>thresholds → G1 G2<br/>stage tags → G3<br/>investments → G4}}
+    Q --> DB[AI debrief<br/>2 answers × rubric]
+    DB --> POST[Post-check<br/>same 5 items, new numbers<br/>+ Q6 recommendation]
+    POST --> FS([Final screen<br/>objective status per LO])
+    FS --> IV[Instructor view<br/>learning gain per objective]
+    style PRE fill:#e4edfa,stroke:#3570c8
+    style POST fill:#e4edfa,stroke:#3570c8
+    style Q fill:#fdf1dc,stroke:#f0a530
+    style DB fill:#e2f3eb,stroke:#2a9466

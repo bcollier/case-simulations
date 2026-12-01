@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../../docs/mockups/style.css">
+<style>
+body { background:var(--fog); }
+.lap { width:1440px; height:900px; position:relative; background:var(--fog); display:flex; flex-direction:column; overflow:hidden; }
+.top { height:64px; flex:none; background:var(--night); color:#fff; display:flex; align-items:center; padding:0 28px; gap:28px; }
+.brand { font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.nav { display:flex; gap:6px; }
+.nav span { font-size:14px; font-weight:600; color:#b8c4d4; padding:8px 14px; border-radius:9px; }
+.nav span.on { background:rgba(255,255,255,.1); color:#fff; }
+.course { margin-left:auto; font-size:13px; color:#b8c4d4; border:1px solid #34455d; border-radius:9px; padding:7px 12px; }
+.course b { color:#fff; }
+.who { font-size:12.5px; color:#b8c4d4; text-align:right; line-height:1.35; }
+.who b { color:#fff; }
+.ph { padding:22px 28px 16px; flex:none; }
+.ph .e { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#b07510; font-weight:800; }
+.ph h1 { font-size:28px; font-weight:800; margin-top:2px; }
+.ph .sub { font-size:14px; color:var(--muted); margin-top:3px; }
+.body { flex:1; min-height:0; display:flex; gap:18px; padding:0 28px 24px; }
+.main { flex:1; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.side { width:320px; flex:none; display:flex; flex-direction:column; gap:14px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+.h2 { font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin:2px 2px -4px; }
+.a { position:relative; overflow:hidden; padding:20px 24px 20px 28px; display:flex; flex-direction:column; gap:14px; }
+.a:before { content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--c); }
+.ah { display:flex; align-items:flex-start; gap:14px; }
+.ah .name { font-size:22px; font-weight:800; }
+.ah .desc { font-size:14px; color:var(--muted); margin-top:3px; }
+.ah .pill { font-size:12.5px; padding:5px 11px; margin-left:auto; flex:none; }
+.meta { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; background:var(--fog); border-radius:12px; padding:12px 16px; }
+.meta div { font-size:15px; font-weight:700; }
+.meta small { display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:3px; }
+.meta em { display:block; font-style:normal; font-size:12.5px; color:var(--muted); font-weight:500; margin-top:1px; }
+.prog { display:flex; gap:6px; }
+.prog div { flex:1; }
+.prog i { display:block; height:8px; border-radius:4px; background:#e1e5eb; }
+.prog .on i { background:var(--c); }
+.prog .now i { background:var(--amber); }
+.prog span { display:block; font-size:12px; color:var(--muted); margin-top:6px; font-weight:600; }
+.prog .now span { color:#8a5a00; font-weight:800; }
+.prog .on span { color:var(--ink); }
+.foot { display:flex; align-items:center; gap:14px; }
+.foot .note { font-size:13.5px; color:var(--muted); }
+.b { display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; padding:11px 22px; border-radius:11px; white-space:nowrap; margin-left:auto; }
+.b.amber { background:var(--amber); color:#2a1b00; }
+.b.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+.code { font-family:ui-monospace,Menlo,monospace; font-size:14px; font-weight:700; background:var(--fog); border:1px dashed #b8c2ce; border-radius:8px; padding:6px 10px; letter-spacing:.06em; }
+.lock { opacity:.6; display:flex; align-items:center; gap:14px; padding:14px 24px 14px 28px; }
+.lock .name { font-size:17px; font-weight:800; }
+.lock .pill { margin-left:auto; }
+.kv { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--fog); font-size:13.5px; }
+.kv:last-child { border-bottom:none; }
+.kv span { color:var(--muted); } .kv b { text-align:right; }
+.steps { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+.steps div { display:flex; align-items:center; gap:10px; font-size:14px; color:#d4dce7; }
+.steps i { width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.1); color:#fff; font-style:normal; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.mock-tag { position:absolute; right:14px; bottom:6px; font-size:11px; color:#7b8697; }
+</style></head>
+<body><div class="lap">
+  <div class="top">
+    <span class="brand">Case Sims</span>
+    <div class="nav"><span class="on">Assignments</span><span>Completed runs</span><span>Help</span></div>
+    <span class="course"><b>45-851 Data Mining</b> · Section A2 ▾</span>
+    <div class="who"><b>Sample student</b><br>Signed in from Canvas</div>
+  </div>
+
+  <div class="ph">
+    <div class="e">Fall 2026</div>
+    <h1>Your assignments</h1>
+    <div class="sub">1 in progress · 1 done · every run auto-saves, so you can close the tab and resume.</div>
+  </div>
+
+  <div class="body">
+    <div class="main">
+      <div class="h2">Due next</div>
+      <div class="panel a" style="--c:var(--green)">
+        <div class="ah"><div><div class="name">Hidden Wallets</div><div class="desc">Find the customer segments Kestrel Bank's usual approach misses, then spend $400K on them over 3 campaign rounds.</div></div><span class="pill amber">In progress</span></div>
+        <div class="meta">
+          <div><small>Due</small>Tue Dec 8, 11:59 pm</div>
+          <div><small>Time</small>~45 min on platform<em>+ notebook, 6–10 h offline</em></div>
+          <div><small>So far</small>18 min<em>Auto-saved</em></div>
+          <div><small>Credit</small>1 pt completion<em>Notebook + memo graded in Canvas</em></div>
+        </div>
+        <div class="prog">
+          <div class="on"><i></i><span>Orientation</span></div>
+          <div class="now"><i></i><span>Data room</span></div>
+          <div><i></i><span>Round 1</span></div>
+          <div><i></i><span>Round 2</span></div>
+          <div><i></i><span>Round 3</span></div>
+          <div><i></i><span>Debrief</span></div>
+          <div><i></i><span>Final</span></div>
+        </div>
+        <div class="foot"><span class="note">Step 2 of 7 · 6 data issues logged · next: notebook, then upload segments.csv</span><span class="b amber">Resume → Data room</span></div>
+      </div>
+
+      <div class="h2">Done</div>
+      <div class="panel a" style="--c:var(--blue)">
+        <div class="ah"><div><div class="name">The Fog Line</div><div class="desc">Run a Pittsburgh robotaxi startup for four quarters and set how cautious its pedestrian detector is.</div></div><span class="pill green">Done ✓</span></div>
+        <div class="meta">
+          <div><small>Submitted</small>Oct 14</div>
+          <div><small>Time</small>~40 min<em>incl. pre/post check</em></div>
+          <div><small>Took you</small>36 min</div>
+          <div><small>Objectives</small>4 of 5<em>shown in the game</em></div>
+        </div>
+        <div class="prog">
+          <div class="on"><i></i><span>Orientation</span></div>
+          <div class="on"><i></i><span>Data room</span></div>
+          <div class="on"><i></i><span>4 quarters</span></div>
+          <div class="on"><i></i><span>Debrief</span></div>
+          <div class="on"><i></i><span>Final</span></div>
+        </div>
+        <div class="foot"><span class="code">FOG-7Q4K-M2</span><span class="pill grey">Screenshot on Canvas ✓</span><span class="b ghost">View final screen</span></div>
+      </div>
+
+      <div class="h2">Later this term</div>
+      <div class="panel lock"><span class="name">Assignment 3</span><span class="pill grey">Opens Jan 20 · due Feb 3</span></div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="h2" style="margin:0 0 6px">This week</div>
+        <div class="kv"><span>Hidden Wallets due</span><b>Tue Dec 8</b></div>
+        <div class="kv"><span>Left on platform</span><b>~27 min</b></div>
+        <div class="kv"><span>Offline notebook</span><b>6–10 h</b></div>
+      </div>
+      <div class="panel" style="background:var(--night);border-color:var(--night);color:#fff">
+        <div class="label" style="color:var(--amber)">Same steps every time</div>
+        <div class="steps">
+          <div><i>1</i>Orientation: expert calls</div>
+          <div><i>2</i>Data room</div>
+          <div><i>3</i>Rounds + consequences</div>
+          <div><i>4</i>AI board debrief</div>
+          <div><i style="background:var(--amber);color:#2a1b00">5</i>Final screen → Canvas</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="label">How you get credit</div>
+        <div style="font-size:13.5px;line-height:1.45;margin-top:6px">Screenshot the final screen with its completion code and upload it to the Canvas assignment.</div>
+      </div>
+    </div>
+  </div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></body></html>

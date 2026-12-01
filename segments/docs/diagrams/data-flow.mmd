@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph Client["Client files (data room)"]
+        A[/"A · kestrel_accounts_2026.csv<br/>one row per account"/]
+        B[/"B · parallax/ 12 monthly files<br/>account × month, cents"/]
+        C[/"C · kestrel_c360_snapshots.csv<br/>person × Jan, Dec"/]
+    end
+    subgraph NB["Student notebook (offline)"]
+        M["Merge + clean<br/>accounts → people · fix units, keys, dates"]
+        F["Features<br/>share of wallet · ratios · monthly deltas"]
+        K["Cluster + profile<br/>k-means · GMM · HDBSCAN · Ward"]
+    end
+    subgraph Srv["Game server"]
+        U["Upload<br/>segments.csv + segment cards"]
+        SC[["Scorer<br/>ARI · recall · cluster tags"]]
+        SIM[["Campaign simulator<br/>response · lift · profit"]]
+        AI["Persona + board service"]
+    end
+    KEY[("Answer key<br/>per variant · server only")]
+    CL{{Claude API}}
+    A --> M
+    B --> M
+    C --> M
+    M --> F --> K --> U
+    U --> SC
+    U --> SIM
+    KEY --> SC
+    KEY --> SIM
+    SIM -- "measured results" --> U
+    SC -- "tags, not the key" --> AI
+    SIM --> AI
+    AI <--> CL
+    AI -- "feedback + 2 questions" --> U
+    style KEY fill:#fbe6e4,stroke:#d2493f
+    style NB fill:#e2f3eb,stroke:#2a9466

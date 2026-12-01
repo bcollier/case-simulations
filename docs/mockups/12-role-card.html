@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.role { background:var(--amber-soft); border:1px solid #f3d39a; border-radius:14px; padding:11px 13px; display:flex; gap:11px; align-items:center; }
+.role .ic { width:40px; height:40px; border-radius:11px; background:var(--amber); display:flex; align-items:center; justify-content:center; font-weight:800; color:#2a1b00; flex:none; }
+.role b { font-size:15px; display:block; } .role small { font-size:12px; color:#7a5a1c; }
+.priv { background:var(--night); color:#fff; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.4; }
+.priv .lab { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); font-weight:800; margin-bottom:4px; }
+.vote { display:flex; flex-direction:column; gap:7px; }
+.opt { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:14px; }
+.opt.on { border:2px solid var(--blue); background:var(--blue-soft); font-weight:700; }
+.team { display:flex; gap:8px; }
+.mem { flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 10px; font-size:12px; }
+.mem b { display:block; font-size:13px; }
+.ok { color:var(--green); font-weight:800; } .wait { color:var(--muted); font-weight:700; }
+.log { font-size:13px; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:8px 10px; background:#fff; }
+.log b { color:var(--ink); }
+</style></head>
+<body><div class="stage-phone"><div class="phone"><div class="notch"></div><div class="status"></div>
+  <div class="appbar">
+    <div class="eyebrow">Small group · Q2 2027 · on Zoom</div>
+    <h1>Team Confluence</h1>
+    <div class="sub"><span>3 players · Priya is sharing her screen</span><span>2 of 3 voted</span></div>
+  </div>
+  <div class="content">
+    <div class="role"><div class="ic">S</div><div><b>Your role: Safety lead</b><small>You see incident and near-miss data. Others don't.</small></div></div>
+    <div class="priv"><div class="lab">Private brief · only you see this</div>Rider complaints mention 4 hard-braking events in fog this quarter. None triggered an airbag, so none appear on the team dashboard.</div>
+    <div class="card">
+      <div class="label" style="margin-bottom:8px">Vote: the lidar price just dropped 60%</div>
+      <div class="vote">
+        <div class="opt">Stay on vision<span class="wait">Growth lead</span></div>
+        <div class="opt on">Switch to hybrid<span>Tech lead · your pick</span></div>
+        <div class="opt">Switch to fusion</div>
+      </div>
+    </div>
+    <div class="team">
+      <div class="mem"><b>Growth lead</b><span class="ok">✓ voted</span></div>
+      <div class="mem"><b>Tech lead</b><span class="ok">✓ voted</span></div>
+      <div class="mem"><b>You</b><span class="wait">deciding…</span></div>
+    </div>
+    <div class="log"><b>Your "we expect…":</b> fewer hard-braking events once radar covers fog…</div>
+  </div>
+  <div class="footer"><div class="btn">Lock my vote</div></div>
+  <div class="mock-tag">Mockup · fictional students</div>
+</div></div></body></html>

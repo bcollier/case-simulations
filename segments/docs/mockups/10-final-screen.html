@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.desk { width:1280px; height:545px; background:var(--fog); display:flex; flex-direction:column; position:relative; }
+.hero { background:var(--night); color:#fff; padding:24px 32px 22px; display:flex; align-items:flex-end; gap:24px; }
+.hero .e { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.hero h1 { font-size:34px; font-weight:800; margin-top:4px; }
+.hero .s { color:#b8c4d4; font-size:15px; margin-top:4px; }
+.code { margin-left:auto; text-align:right; }
+.code .c { font-family: "SF Mono", Menlo, monospace; font-size:26px; font-weight:700; color:var(--amber); letter-spacing:.06em; }
+.code small { display:block; color:#b8c4d4; font-size:12px; margin-top:2px; }
+.grid { display:grid; grid-template-columns: 1.1fr 1fr 1fr; gap:16px; padding:18px 32px 0; flex:1; min-height:0; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 18px; display:flex; flex-direction:column; gap:8px; }
+.kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:2px; }
+.kpi .v { font-size:24px; font-weight:800; }
+.kpi .l { font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.rank { display:flex; flex-direction:column; gap:3px; }
+.rank .r { display:flex; align-items:center; gap:10px; font-size:14px; padding:5px 8px; border-radius:10px; }
+.rank .r.me { background:var(--amber-soft); font-weight:800; }
+.rank .r span:last-child { margin-left:auto; font-weight:700; }
+.lo { display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+.lo .x { display:flex; align-items:center; gap:10px; font-size:14px; }
+.lo .b { width:24px; height:24px; border-radius:7px; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.lo .st { margin-left:auto; font-size:12px; font-weight:800; padding:3px 8px; border-radius:999px; }
+.ok { background:var(--green-soft); color:var(--green); } .part { background:var(--amber-soft); color:#8a5a00; }
+.badges { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.bd { display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; padding:6px 8px; border-radius:10px; background:var(--green-soft); color:#1d6b49; }
+.bd i { font-style:normal; font-size:15px; }
+.bd.off { background:#f1f3f6; color:#9aa6b6; }
+.take { font-size:14px; line-height:1.42; background:var(--fog); border-radius:12px; padding:9px 12px; }
+.foot { margin:14px 32px 18px; background:#fff; border:2px dashed var(--amber); border-radius:14px; padding:12px 18px; display:flex; align-items:center; gap:14px; font-size:15px; }
+.foot b { font-size:16px; }
+.foot .cam { font-size:24px; }
+</style></head>
+<body><div class="desk">
+  <div class="hero">
+    <div><div class="e">Hidden Wallets · final screen</div><h1>Kestrel Bank, after 3 campaign rounds</h1><div class="s">Sample student · 45-851 · Mar 2027 · 64 min on the platform</div></div>
+    <div class="code"><div class="c">HW-4M8T-27</div><small>Completion code</small></div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="label">Your portfolio</div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Net incremental</div><div class="v num" style="color:var(--green)">$286K</div></div>
+        <div class="kpi"><div class="l">Segment match score</div><div class="v num">0.58</div></div>
+        <div class="kpi"><div class="l">Complaints / 10K</div><div class="v num">2.3</div></div>
+        <div class="kpi"><div class="l">Holdouts used</div><div class="v num">2 of 3</div></div>
+      </div>
+      <div class="label" style="margin-top:4px">Versus the rival analysts</div>
+      <div class="rank num">
+        <div class="r me"><span class="dot" style="background:var(--amber)"></span>You<span>$286K</span></div>
+        <div class="r"><span class="dot" style="background:#8a5cc9"></span>Heuristic Bot · fair-lending hold<span>$97K</span></div>
+        <div class="r"><span class="dot" style="background:#3570c8"></span>Tier Bot · amount + count, k=3<span style="color:var(--red)">−$22K</span></div>
+        <div class="r"><span class="dot" style="background:#9aa6b6"></span>Spray Bot · same offer to all<span style="color:var(--red)">−$41K</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="label">Learning objectives, as the board saw them</div>
+      <div class="lo">
+        <div class="x"><span class="b" style="background:#d2493f">1</span>Specify goal, justify exclusions<span class="st ok">shown</span></div>
+        <div class="x"><span class="b" style="background:#3570c8">2</span>Merge sources, document fixes<span class="st ok">shown</span></div>
+        <div class="x"><span class="b" style="background:#2a9466">3</span>Construct and justify features<span class="st ok">shown</span></div>
+        <div class="x"><span class="b" style="background:#8a5cc9">4</span>Compare k-means with others<span class="st part">partly</span></div>
+        <div class="x"><span class="b" style="background:#c27a10">5</span>Distinguish tiers from new<span class="st part">caught at the reveal</span></div>
+        <div class="x"><span class="b" style="background:#0e1a2b">6</span>Make and defend a plan<span class="st ok">shown</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="label">Discovery badges · 4 of 12</div>
+      <div class="badges">
+        <div class="bd"><i>⛽</i>Found the Gig Drivers</div>
+        <div class="bd"><i>✈</i>Found the Road Warriors</div>
+        <div class="bd"><i>💵</i>Caught the August dollars</div>
+        <div class="bd"><i>🛡</i>Kept attrition out</div>
+        <div class="bd off"><i>🌴</i>Found the Snowbirds</div>
+        <div class="bd off"><i>🎁</i>Found the Bonus Hunters</div>
+      </div>
+      <div class="label" style="margin-top:4px">Your takeaway, in your words</div>
+      <div class="take">"The biggest spenders weren't one group. Next time I'd profile the top cluster on every column before spending on it."</div>
+    </div>
+  </div>
+  <div class="foot"><span class="cam">📸</span><div><b>Screenshot this page and upload it to Canvas</b> for your participation point. The completion code links to your saved run.</div></div>
+  <div class="mock-tag" style="position:absolute;right:14px;bottom:4px">Mockup · sample data · fictional student</div>
+</div></body></html>

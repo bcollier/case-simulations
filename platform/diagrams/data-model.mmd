@@ -1,0 +1,52 @@
+erDiagram
+    COURSE ||--o{ SECTION : has
+    SECTION ||--o{ ENROLLMENT : lists
+    STUDENT ||--o{ ENROLLMENT : "in"
+    ASSIGNMENT ||--o{ OFFERING : "assigned as"
+    SECTION ||--o{ OFFERING : gets
+    OFFERING ||--o{ RUN : starts
+    STUDENT ||--o{ RUN : plays
+    RUN ||--o{ CALL : "persona calls"
+    RUN ||--o{ ROOM_ACTION : "rate / tag / log"
+    RUN ||--o{ ROUND : "one per round"
+    RUN ||--o{ DEBRIEF_QA : "board Q + answer"
+    RUN ||--|| COMPLETION : ends
+    RUN ||--o{ LLM_USAGE : "token ledger"
+    RUN ||--o{ EVENT : analytics
+    STUDENT {
+        uuid id
+        string canvas_user_hash
+    }
+    ASSIGNMENT {
+        string slug
+        string manifest_version
+    }
+    OFFERING {
+        datetime opens
+        datetime due
+        json options
+    }
+    RUN {
+        string variant
+        int seed
+        string phase
+        json plugin_state
+    }
+    ROUND {
+        int n
+        json decision
+        json measured
+        json truth_hidden
+        string expect_log
+    }
+    COMPLETION {
+        string code
+        json badges
+        json score_facts
+    }
+    LLM_USAGE {
+        string service
+        int tokens_in
+        int tokens_cached
+        int tokens_out
+    }

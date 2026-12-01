@@ -1,0 +1,9 @@
+flowchart LR
+    Q1["Q1 2027<br/>Bonus season<br/>Tess wants a bonus blast<br/>to every Premium customer"] --> Q2["Q2 2027<br/>Fair-lending review<br/>age or gender segments frozen<br/>+ airline partner dispute ×0.7"]
+    Q2 --> Q3["Q3 2027<br/>Rival gig-worker card<br/>Gig churn ×2 unless reached"]
+    ANY["Any round<br/>New Homeowner response<br/>decays ×0.6 per round"] -.-> Q1
+    ANY -.-> Q2
+    ANY -.-> Q3
+    style Q1 fill:#fdf1dc,stroke:#f0a530
+    style Q2 fill:#e4edfa,stroke:#3570c8
+    style Q3 fill:#fbe6e4,stroke:#d2493f

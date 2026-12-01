@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.event { background:var(--night); color:#fff; border-radius:14px; padding:10px 13px; font-size:13px; line-height:1.35; }
+.event b { color:var(--amber); }
+.cm { display:grid; grid-template-columns:62px 1fr 1fr; gap:4px; margin-top:6px; font-size:12px; }
+.cm .h { font-weight:800; color:var(--muted); text-align:center; font-size:11px; padding:2px 0; }
+.cm .r { font-weight:800; color:var(--muted); font-size:11px; display:flex; align-items:center; }
+.cell { border-radius:9px; padding:7px 8px; line-height:1.25; }
+.cell b { font-size:17px; display:block; }
+.tp { background:var(--green-soft); color:#1c6b49; } .tn { background:#f3f5f8; color:var(--muted); }
+.fp { background:var(--amber-soft); color:#8a5a00; } .fn { background:var(--red-soft); color:#9b2e26; }
+.kpis { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+.kpi { background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+.kpi .v { font-size:19px; font-weight:800; }
+.kpi .d { font-size:11px; font-weight:700; }
+.up { color:var(--green); } .down { color:var(--red); }
+.ratio { background:var(--amber-soft); border:1px solid #f3d39a; border-radius:12px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#5c3d00; }
+.ratio b { font-size:13.5px; }
+.flag { background:var(--red-soft); border:1px solid #f1c3be; border-radius:12px; padding:8px 11px; font-size:12px; color:#7d2a23; }
+</style></head>
+<body><div class="stage-phone"><div class="phone"><div class="notch"></div><div class="status"></div>
+  <div class="appbar">
+    <div class="eyebrow">Quarter 1 results</div>
+    <h1>What your thresholds did</h1>
+    <div class="sub"><span>Confluence · Vision · 140 cars</span><span>vs. class: 2nd quartile</span></div>
+  </div>
+  <div class="content">
+    <div class="event"><b>Feb 11–13 ice storm + river fog.</b> 9 fog nights this quarter, 3 more than forecast.</div>
+    <div class="card">
+      <div class="label">Fog / night: what your detector did</div>
+      <div class="cm">
+        <div></div><div class="h">Car braked</div><div class="h">Car didn't brake</div>
+        <div class="r">Real hazard</div><div class="cell tp"><b class="num">212</b>correct stops</div><div class="cell fn"><b class="num">1 ?</b>missed (FN), as logged</div>
+        <div class="r">No hazard</div><div class="cell fp"><b class="num">131</b>phantom brakes (FP)</div><div class="cell tn"><b class="num">—</b>normal driving</div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Cash</div><div class="v num">$14.2M</div><div class="d down">▼ $3.1M</div></div>
+      <div class="kpi"><div class="label">Rider rating</div><div class="v num">4.1</div><div class="d down">▼ phantom brakes</div></div>
+      <div class="kpi"><div class="label">Trust</div><div class="v num">72</div><div class="d down">▼ 6</div></div>
+    </div>
+    <div class="ratio"><b>Your judgment, in numbers:</b> your fog threshold treated <b>1 missed pedestrian as worth ≈ 15 phantom brakes</b>. The class median: 22.</div>
+    <div class="flag">⚠ Airbag-only logging: a miss is counted only if an airbag fired. The true number of missed pedestrians could be several times higher.</div>
+  </div>
+  <div class="footer"><div class="btn" style="background:var(--night);color:#fff">Next: Q2 briefing →</div></div>
+  <div class="mock-tag">Mockup · sample data</div>
+</div></div></body></html>

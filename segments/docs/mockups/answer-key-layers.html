@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1700px; padding:28px 28px 30px; }
+.head { display:flex; align-items:baseline; gap:16px; margin-bottom:16px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--red); font-weight:800; }
+.head .t { font-size:28px; font-weight:800; color:var(--ink); }
+.main { display:flex; gap:22px; }
+.layers { flex:1; display:flex; flex-direction:column; gap:10px; }
+.band { display:flex; gap:12px; border-radius:16px; padding:12px; background:var(--bg); }
+.lab { width:220px; flex:none; display:flex; flex-direction:column; gap:4px; padding:2px 4px; }
+.lab .lv { font-size:12px; font-weight:800; letter-spacing:.1em; color:var(--c); text-transform:uppercase; }
+.lab b { font-size:18px; color:var(--ink); line-height:1.2; }
+.lab small { font-size:12.5px; color:var(--muted); line-height:1.35; }
+.data { display:flex; gap:4px; margin-top:2px; }
+.data span { font-size:11px; font-weight:800; width:20px; height:20px; border-radius:6px; color:#fff; display:flex; align-items:center; justify-content:center; }
+.data span.off { background:#d9dee5 !important; color:#fff; }
+.tiles { flex:1; display:flex; gap:8px; }
+.tile { flex:1; background:#fff; border-radius:12px; padding:9px 10px 9px; border-top:5px solid var(--sc); display:flex; flex-direction:column; gap:3px; min-width:0; }
+.tile .nm { font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.2; }
+.tile .sh { font-size:24px; font-weight:800; color:var(--sc); }
+.tile .m { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; align-self:flex-start; color:#fff; }
+.tile .net { font-size:12px; font-weight:700; color:var(--muted); margin-top:auto; }
+.tile .net.neg { color:var(--red); }
+.km { background:#677385; } .gmm { background:var(--green); } .hdb { background:#1f9bb0; } .ward { background:#8a5cc9; } .trend { background:#c27a10; } .na { background:#b8c2ce; }
+.side { width:330px; flex:none; display:flex; flex-direction:column; gap:12px; }
+.panel { border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+.panel .label { margin-bottom:8px; }
+.vstack { display:flex; gap:14px; align-items:stretch; }
+.vbar { width:90px; height:300px; display:flex; flex-direction:column; border-radius:10px; overflow:hidden; flex:none; }
+.vbar span { display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:13px; }
+.vleg { display:flex; flex-direction:column; justify-content:space-around; font-size:13px; }
+.vleg div { display:flex; align-items:center; gap:7px; }
+.vleg i { width:10px; height:10px; border-radius:3px; flex:none; }
+.tiers { display:flex; height:30px; border-radius:8px; overflow:hidden; font-size:12px; font-weight:800; color:#fff; }
+.tiers span { display:flex; align-items:center; justify-content:center; }
+.legend { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; font-size:12.5px; color:var(--muted); align-items:center; }
+.legend .m { font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; color:#fff; }
+</style></head>
+<body><div class="wrap">
+  <div class="head"><span class="e">Instructor only · answer key</span><span class="t">Four layers hiding in one portfolio</span></div>
+  <div class="main">
+    <div class="layers">
+
+      <div class="band" style="--bg:#f1f3f6;--c:#677385">
+        <div class="lab"><span class="lv">Layer 0 · boring</span><b>Payment behavior</b><small>What every past group found. Source A alone.</small>
+          <div class="data"><span style="background:var(--blue)">A</span><span class="off">B</span><span class="off">C</span></div></div>
+        <div class="tiles">
+          <div class="tile" style="--sc:#2a9466"><span class="nm">Transactor</span><span class="sh num">30%</span><span class="net">FICO 790 · util 5%</span></div>
+          <div class="tile" style="--sc:#3570c8"><span class="nm">Light revolver</span><span class="sh num">24%</span><span class="net">FICO 760 · util 20%</span></div>
+          <div class="tile" style="--sc:#c27a10"><span class="nm">Heavy revolver</span><span class="sh num">30%</span><span class="net">~75% of balances</span></div>
+          <div class="tile" style="--sc:#8d96a3"><span class="nm">Dormant</span><span class="sh num">11%</span><span class="net">attrition 30%</span></div>
+          <div class="tile" style="--sc:#d2493f"><span class="nm">Distressed</span><span class="sh num">5%</span><span class="net">FICO 620 · util 85%</span></div>
+        </div>
+      </div>
+
+      <div class="band" style="--bg:#e9f0fb;--c:#3570c8">
+        <div class="lab"><span class="lv">Layer 1 · interesting</span><b>Lifestyle wallet</b><small>Share of spend across 18 categories. Needs the merge.</small>
+          <div class="data"><span style="background:var(--blue)">A</span><span style="background:var(--s-gig)">B</span><span class="off">C</span></div></div>
+        <div class="tiles">
+          <div class="tile" style="--sc:var(--s-rw)"><span class="nm">Road Warriors</span><span class="sh num">7%</span><span class="m km">k-means</span><span class="net num">+$371</span></div>
+          <div class="tile" style="--sc:var(--s-sb)"><span class="nm">Solo Business Owners</span><span class="sh num">5%</span><span class="m km">k-means</span><span class="net num">+$577</span></div>
+          <div class="tile" style="--sc:var(--s-gig)"><span class="nm">Gig Drivers</span><span class="sh num">5%</span><span class="m gmm" style="white-space:nowrap">GMM / k-means</span><span class="net num">+$302</span></div>
+          <div class="tile" style="--sc:var(--s-campus)"><span class="nm">Campus Starters</span><span class="sh num">6%</span><span class="m gmm" style="white-space:nowrap">GMM / k-means</span><span class="net num">+$99 now</span></div>
+          <div class="tile" style="--sc:var(--s-snow)"><span class="nm">Snowbirds</span><span class="sh num">2%</span><span class="m hdb">HDBSCAN</span><span class="net num">+$142</span></div>
+          <div class="tile" style="--sc:var(--s-hh)"><span class="nm">Household Anchors</span><span class="sh num">18%</span><span class="m km">k-means</span><span class="net num">+$301</span></div>
+          <div class="tile" style="--sc:var(--s-city)"><span class="nm">City Socials</span><span class="sh num">10%</span><span class="m km">k-means</span><span class="net num">+$231</span></div>
+          <div class="tile" style="--sc:var(--s-gen)"><span class="nm">Generalists</span><span class="sh num">34.5%</span><span class="m na">none</span><span class="net num">+$174</span></div>
+        </div>
+      </div>
+
+      <div class="band" style="--bg:#fdf4e4;--c:#c27a10">
+        <div class="lab"><span class="lv">Layer 2 · insightful</span><b>Life events</b><small>Overlay flags. Only in month-over-month change and Jan→Dec snapshots.</small>
+          <div class="data"><span style="background:var(--blue)">A</span><span style="background:var(--s-gig)">B</span><span style="background:var(--green)">C</span></div></div>
+        <div class="tiles">
+          <div class="tile" style="--sc:var(--s-parent)"><span class="nm">New Parent</span><span class="sh num">3.5%</span><span class="m gmm">GMM on deltas</span><span class="net">baby_kids ×8, household +1</span></div>
+          <div class="tile" style="--sc:var(--s-home)"><span class="nm">New Homeowner</span><span class="sh num">4%</span><span class="m hdb">HDBSCAN on deltas</span><span class="net">home ×6–10, mortgage N→Y</span></div>
+          <div class="tile" style="--sc:var(--s-fade)"><span class="nm">Fading Wallet</span><span class="sh num">6%</span><span class="m trend">trend features</span><span class="net">habits decay to ×0.2</span></div>
+          <div class="tile" style="--sc:var(--s-care)"><span class="nm">Sandwich Caregivers</span><span class="sh num">4%</span><span class="m ward">Ward sub-branch</span><span class="net">health ×2.5, nearby 2nd state</span></div>
+        </div>
+      </div>
+
+      <div class="band" style="--bg:#fbe6e4;--c:#d2493f">
+        <div class="lab"><span class="lv">Layer 3 · the surprise</span><b>The money-losing VIPs</b><small>Hidden inside naive "Premium".</small>
+          <div class="data"><span style="background:var(--blue)">A</span><span style="background:var(--s-gig)">B</span><span class="off">C</span></div></div>
+        <div class="tiles">
+          <div class="tile" style="--sc:var(--s-bonus);flex:0 0 260px"><span class="nm">Bonus Hunters</span><span class="sh num">1.5%</span><span class="m hdb">HDBSCAN</span><span class="net neg num">−$650 each, year 1</span></div>
+          <div class="tile" style="--sc:var(--s-bonus);background:transparent;border-top-color:transparent;justify-content:center"><span class="net" style="color:#7d2a23;font-size:14px;margin:0;line-height:1.45">Round $50 gift cards at grocery and drugstores, spend in the first 3–4 months after opening, then quiet. They answer every bonus offer: the cold open's 31% response.</span></div>
+        </div>
+      </div>
+
+      <div class="legend"><span>Method in the reference pipeline:</span><span class="m km">k-means</span><span class="m gmm">GMM (full covariance)</span><span class="m hdb">HDBSCAN / DBSCAN</span><span class="m ward">Ward hierarchical</span><span class="m trend">trend features</span><span style="margin-left:12px">Net = mean year-1 profit per customer (generator, variant A)</span></div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="label">Naive k=3 on spend + count</div>
+        <div class="tiers num"><span style="width:40%;background:#9aa6b6">Low 40%</span><span style="width:48%;background:#677385">Everyday 48%</span><span style="width:12%;background:var(--amber)">12</span></div>
+      </div>
+      <div class="panel">
+        <div class="label">Inside the naive "Premium" tier</div>
+        <div class="vstack num">
+          <div class="vbar">
+            <span style="height:45%;background:var(--s-rw)">45%</span>
+            <span style="height:25%;background:var(--s-sb)">25%</span>
+            <span style="height:11%;background:var(--s-bonus)">11%</span>
+            <span style="height:19%;background:var(--s-gen);color:var(--ink)">19%</span>
+          </div>
+          <div class="vleg">
+            <div><i style="background:var(--s-rw)"></i>Road Warriors</div>
+            <div><i style="background:var(--s-sb)"></i>Solo Business Owners</div>
+            <div><i style="background:var(--s-bonus)"></i><b style="color:var(--red)">Bonus Hunters</b></div>
+                        <div><i style="background:var(--s-gen)"></i>Other</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.4">One "segment", three businesses and a mix. One of them loses money.</div>
+      </div>
+    </div>
+  </div>
+</div></body></html>

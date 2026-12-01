@@ -1,0 +1,412 @@
+{
+ "naive": {
+  "tiers": {
+   "Low": {
+    "n": 4951,
+    "amt": 4823.775,
+    "ct": 115.632,
+    "attr": 0.186,
+    "share": 0.404
+   },
+   "Everyday": {
+    "n": 5888,
+    "amt": 15259.431,
+    "ct": 390.067,
+    "attr": 0.089,
+    "share": 0.481
+   },
+   "Premium": {
+    "n": 1401,
+    "amt": 37744.281,
+    "ct": 435.169,
+    "attr": 0.078,
+    "share": 0.114
+   }
+  },
+  "premium_composition": {
+   "Road Warriors": 0.448,
+   "Solo Business": 0.247,
+   "Other": 0.177,
+   "Bonus Hunters": 0.107,
+   "New Homeowner": 0.022
+  },
+  "ari_l0": 0.044,
+  "ari_l1": 0.165,
+  "ari_unscaled_vs_scaled": 0.581,
+  "silhouette": {
+   "2": 0.445,
+   "3": 0.463,
+   "4": 0.46,
+   "5": 0.426,
+   "6": 0.438,
+   "7": 0.432,
+   "8": 0.424
+  },
+  "segments": {
+   "RW": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.559
+   },
+   "SB": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.345
+   },
+   "GIG": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.165
+   },
+   "CAMPUS": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.163
+   },
+   "SNOW": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.056
+   },
+   "HH": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.489
+   },
+   "CITY": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.277
+   },
+   "BONUS": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.189
+   },
+   "ev_new_parent": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.091
+   },
+   "ev_new_homeowner": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.114
+   },
+   "ev_fading": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.113
+   },
+   "ev_caregiver": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.112
+   }
+  }
+ },
+ "naive_plus": {
+  "k": 5,
+  "ari_l0": 0.527,
+  "ari_l1": 0.144,
+  "l0_segments": {
+   "TRANSACTOR": {
+    "recall": 0.628,
+    "precision": 0.626,
+    "f1": 0.627
+   },
+   "LIGHT_REVOLVER": {
+    "recall": 0.506,
+    "precision": 0.516,
+    "f1": 0.511
+   },
+   "HEAVY_REVOLVER": {
+    "recall": 0.86,
+    "precision": 0.971,
+    "f1": 0.912
+   },
+   "DORMANT": {
+    "recall": 0.999,
+    "precision": 0.998,
+    "f1": 0.999
+   },
+   "DISTRESSED": {
+    "recall": 0.91,
+    "precision": 0.519,
+    "f1": 0.661
+   }
+  }
+ },
+ "intermediate": {
+  "ari_l1": 0.62,
+  "ari_l1_after_naming": 0.608,
+  "segments": {
+   "RW": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.545
+   },
+   "SB": {
+    "recall": 0.997,
+    "precision": 0.864,
+    "f1": 0.926
+   },
+   "GIG": {
+    "recall": 0.945,
+    "precision": 0.959,
+    "f1": 0.952
+   },
+   "CAMPUS": {
+    "recall": 0.906,
+    "precision": 0.953,
+    "f1": 0.929
+   },
+   "SNOW": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.158
+   },
+   "HH": {
+    "recall": 0.97,
+    "precision": 0.875,
+    "f1": 0.92
+   },
+   "CITY": {
+    "recall": 0.969,
+    "precision": 0.931,
+    "f1": 0.95
+   },
+   "BONUS": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.11
+   },
+   "ev_new_parent": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.157
+   },
+   "ev_new_homeowner": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.2
+   },
+   "ev_fading": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.123
+   },
+   "ev_caregiver": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.239
+   }
+  }
+ },
+ "advanced": {
+  "ari_l1": 0.897,
+  "ami_l1": 0.894,
+  "gmm_k_bic": 12,
+  "segments": {
+   "RW": {
+    "recall": 0.927,
+    "precision": 0.999,
+    "f1": 0.962
+   },
+   "SB": {
+    "recall": 0.995,
+    "precision": 0.637,
+    "f1": 0.777
+   },
+   "GIG": {
+    "recall": 0.948,
+    "precision": 0.99,
+    "f1": 0.969
+   },
+   "CAMPUS": {
+    "recall": 0.985,
+    "precision": 0.937,
+    "f1": 0.96
+   },
+   "SNOW": {
+    "recall": 0.963,
+    "precision": 0.996,
+    "f1": 0.979
+   },
+   "HH": {
+    "recall": 0.949,
+    "precision": 0.973,
+    "f1": 0.961
+   },
+   "CITY": {
+    "recall": 0.873,
+    "precision": 0.999,
+    "f1": 0.932
+   },
+   "BONUS": {
+    "recall": 0.994,
+    "precision": 0.994,
+    "f1": 0.994
+   },
+   "ev_new_parent": {
+    "recall": 0.857,
+    "precision": 0.667,
+    "f1": 0.75
+   },
+   "ev_new_homeowner": {
+    "recall": 0.702,
+    "precision": 1.0,
+    "f1": 0.825
+   },
+   "ev_fading": {
+    "recall": 0.926,
+    "precision": 0.938,
+    "f1": 0.932
+   },
+   "ev_caregiver": {
+    "recall": 0.642,
+    "precision": 0.981,
+    "f1": 0.776
+   }
+  }
+ },
+ "method_wins": {
+  "density_SNOW": {
+   "hdbscan": 0.963,
+   "kmeans8_same_features": 0.967,
+   "kmeans8_all_features": 0.0,
+   "pass": true
+  },
+  "density_BONUS": {
+   "hdbscan": 0.994,
+   "kmeans8_same_features": 1.0,
+   "kmeans8_all_features": 0.0,
+   "pass": true
+  },
+  "gmm_GIG": {
+   "gmm_full_f1": 0.969,
+   "kmeans_f1": 0.967,
+   "pass": false
+  },
+  "gmm_CAMPUS": {
+   "gmm_full_f1": 0.82,
+   "kmeans_f1": 0.922,
+   "pass": false
+  },
+  "ward_caregivers": {
+   "ward_f1": 0.776,
+   "kmeans_k_le_8_best_f1": 0.624,
+   "pass": false
+  },
+  "merge_matters": {
+   "best_recall_source_A_only": {
+    "RW": 0,
+    "SB": 0.22,
+    "GIG": 0,
+    "CAMPUS": 0.268,
+    "SNOW": 0,
+    "HH": 0,
+    "CITY": 0
+   },
+   "pass": true
+  },
+  "trap_cost": {
+   "skip_T4_aug_dollars": {
+    "people_kept": 12000,
+    "ari_l1_all_customers": 0.872,
+    "ari_l1_drop": 0.025,
+    "recall_drop": {
+     "RW": 0.016,
+     "SB": 0.0,
+     "GIG": -0.004,
+     "CAMPUS": 0.013,
+     "SNOW": 0.017,
+     "HH": -0.002,
+     "CITY": -0.014,
+     "BONUS": -0.006,
+     "ev_new_parent": 0.009,
+     "ev_new_homeowner": 0.0,
+     "ev_fading": 0.0,
+     "ev_caregiver": 0.105
+    }
+   },
+   "T8_inner_join": {
+    "people_kept": 9956,
+    "ari_l1_all_customers": 0.736,
+    "ari_l1_drop": 0.161,
+    "recall_drop": {
+     "RW": -0.012,
+     "SB": 0.033,
+     "GIG": 0.023,
+     "CAMPUS": 0.166,
+     "SNOW": 0.034,
+     "HH": 0.025,
+     "CITY": -0.052,
+     "BONUS": 0.994,
+     "ev_new_parent": 0.314,
+     "ev_new_homeowner": 0.033,
+     "ev_fading": 0.157,
+     "ev_caregiver": -0.093
+    }
+   }
+  }
+ },
+ "leakage": {
+  "ari_l1_vs_custid_decile": 0.0,
+  "ari_l1_vs_acct_prefix": 0.0,
+  "ari_l1_vs_custid_last_digit": 0.0,
+  "ari_l1_vs_row_order_decile": 0.0,
+  "single_column": {
+   "RW": {
+    "best_f1": 0.861,
+    "column": "B.sum.out_of_state_spend_cents"
+   },
+   "SB": {
+    "best_f1": 0.948,
+    "column": "B.sum.spend_cents_business_services"
+   },
+   "GIG": {
+    "best_f1": 0.646,
+    "column": "B.sum.spend_cents_fuel"
+   },
+   "CAMPUS": {
+    "best_f1": 0.797,
+    "column": "B.2026-08.spend_cents_education"
+   },
+   "SNOW": {
+    "best_f1": 0.706,
+    "column": "B.2026-01.top_merchant_state=FL"
+   },
+   "HH": {
+    "best_f1": 0.663,
+    "column": "B.sum.recurring_txn_ct"
+   },
+   "CITY": {
+    "best_f1": 0.535,
+    "column": "B.sum.spend_cents_rideshare_transit"
+   },
+   "BONUS": {
+    "best_f1": 0.737,
+    "column": "B.sum.round_amt_txn_ct"
+   },
+   "ev_new_parent": {
+    "best_f1": 0.561,
+    "column": "B.2026-08.spend_cents_baby_kids"
+   },
+   "ev_new_homeowner": {
+    "best_f1": 0.644,
+    "column": "C.mortgage_open_date_2026"
+   },
+   "ev_fading": {
+    "best_f1": 0.328,
+    "column": "A.attrited_flag"
+   },
+   "ev_caregiver": {
+    "best_f1": 0.458,
+    "column": "B.2026-08.spend_cents_health"
+   }
+  },
+  "gate_hidden_single_column_below_0.75": true,
+  "gate_ids_and_order_ari_below_0.01": true
+ }
+}

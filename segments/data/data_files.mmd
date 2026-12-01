@@ -1,0 +1,12 @@
+flowchart LR
+  A["<b>A. kestrel_accounts_2026.csv</b><br/>Kestrel card platform<br/>1 row per card account<br/>acct_id · cust_id"]
+  B["<b>B. parallax/parallax_2026-MM.csv</b><br/>Parallax merchant feed<br/>12 monthly files<br/>1 row per account per month<br/>acct_ref"]
+  C["<b>C. kestrel_c360_snapshots.csv</b><br/>Customer 360 + bureau append<br/>1 row per person per snapshot<br/>(Jan and Dec 2026)<br/>person_key"]
+  B -- "acct_ref = acct_id without KB-" --> A
+  A -- "person_key = C + cust_id" --> C
+  classDef a fill:#eef1f4,stroke:#0e1a2b,color:#18212e
+  classDef b fill:#fdf1dc,stroke:#f0a530,color:#18212e
+  classDef c fill:#e4edfa,stroke:#3570c8,color:#18212e
+  class A a
+  class B b
+  class C c

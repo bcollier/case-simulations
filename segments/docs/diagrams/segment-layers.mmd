@@ -1,0 +1,19 @@
+flowchart TB
+    N["Naive path<br/>Source A · spend + count · k-means k=3"] --> T["Low · Everyday · Premium<br/>the tiers every past group found"]
+    L0["Layer 0 · payment behavior · 5 types<br/>still boring: Source A only"]
+    L1["Layer 1 · lifestyle wallet · 7 lifestyles + Generalists<br/>needs A + B: 12-month share of wallet"]
+    L2["Layer 2 · life events · 4 overlay flags<br/>needs monthly B + C snapshot deltas"]
+    L3["Layer 3 · the surprise · 1 money-losing group<br/>needs B: round amounts, early-spend timing"]
+    T -- "+ utilization, limit,<br/>months revolved" --> L0
+    L0 -- "merge B" --> L1
+    L1 -- "go monthly + add C" --> L2
+    L1 -- "density method" --> L3
+    T -. "Premium hides 4 groups" .-> L3
+    classDef boring fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef l1 fill:#e4edfa,stroke:#3570c8,color:#18212e
+    classDef l2 fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef l3 fill:#fbe6e4,stroke:#d2493f,color:#18212e
+    class N,T,L0 boring
+    class L1 l1
+    class L2 l2
+    class L3 l3

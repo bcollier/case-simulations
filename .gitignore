@@ -1,0 +1,5 @@
+# Instructor-only answer keys (never commit)
+segments/instructor/
+
+# macOS
+.DS_Store

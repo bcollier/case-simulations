@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph Zoom[On a Zoom call]
+        D[Driver shares screen<br/>team dashboard]
+        P1[Growth lead<br/>own phone]
+        P2[Safety lead<br/>own phone]
+        P3[Tech lead<br/>own phone]
+    end
+    P1 -- private brief + vote --> G[(Shared run<br/>game server)]
+    P2 -- private brief + vote --> G
+    P3 -- private brief + vote --> G
+    D -- levers --> G
+    G -- results each quarter --> D
+    G --> R([Each player:<br/>own debrief answer +<br/>own final screen → Canvas])
+    style G fill:#fdf1dc,stroke:#f0a530

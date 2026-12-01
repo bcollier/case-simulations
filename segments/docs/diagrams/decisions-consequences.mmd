@@ -1,0 +1,37 @@
+flowchart LR
+    D1["Fix or skip<br/>each data issue"]
+    D2["Features: totals vs.<br/>share of wallet vs. monthly"]
+    D3["Method: k-means ·<br/>GMM · HDBSCAN · Ward"]
+    D4["Segment → offer"]
+    D5["Channel + budget"]
+    D6["Holdout share"]
+    MATCH(["Segment match score"])
+    TAG(["Renata's tag<br/>Boring · Interesting · Insightful"])
+    RESP(["Response + revenue"])
+    COMP(["Complaints + opt-outs"])
+    LIFT(["Measured lift"])
+    PNL(["Net profit + rank vs. 3 bots"])
+
+    D1 -- "Aug dollars, inner join" --> MATCH
+    D2 --> MATCH
+    D3 -- "small dense or<br/>elongated groups" --> MATCH
+    MATCH --> TAG
+    MATCH -- "right people" --> RESP
+    D4 --> RESP
+    D4 -- "mismatch: Campus offer<br/>to a 60-year-old" --> COMP
+    D4 -- "bonus to<br/>Bonus Hunters" --> PNL
+    D5 --> RESP
+    D5 -- "contact fatigue" --> COMP
+    D6 -- "≥ 5% or no lift shown" --> LIFT
+    RESP --> PNL
+    COMP --> PNL
+    LIFT -. "is the response real?" .-> PNL
+
+    classDef nb fill:#e2f3eb,stroke:#2a9466,color:#18212e
+    classDef rd fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef out fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef key fill:#0e1a2b,stroke:#f0a530,color:#fff
+    class D1,D2,D3 nb
+    class D4,D5,D6 rd
+    class MATCH,TAG,RESP,COMP,LIFT out
+    class PNL key

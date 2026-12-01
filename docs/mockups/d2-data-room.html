@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
+<style>
+.left { flex:1.7; } .right { flex:1; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+.ev { border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; background:#fff; }
+.ev .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+.ev b { font-size:14.5px; line-height:1.3; }
+.rate { display:flex; gap:6px; }
+.rate span { flex:1; text-align:center; font-size:12.5px; font-weight:700; padding:6px 0; border-radius:8px; border:1px solid var(--line); color:var(--muted); background:#fafbfc; }
+.rate .t.on { background:var(--green); color:#fff; border-color:var(--green); }
+.rate .d.on { background:var(--amber); color:#2a1b00; border-color:var(--amber); }
+.rate .r.on { background:var(--red); color:#fff; border-color:var(--red); }
+.why { font-size:12.5px; background:var(--fog); border-radius:8px; padding:7px 9px; color:var(--ink); }
+.why.empty { color:var(--muted); font-style:italic; }
+.ratio { font-size:15px; line-height:1.5; margin-top:8px; }
+.big { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:15px; }
+.big .box { border:2px solid var(--amber); border-radius:10px; padding:6px 16px; font-size:24px; font-weight:800; background:var(--amber-soft); }
+.hint { font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.45; }
+.stack { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.st { display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; }
+.st.on { border:2px solid var(--blue); background:var(--blue-soft); font-weight:700; }
+.st small { color:var(--muted); font-weight:500; }
+.prog { font-size:13px; color:var(--muted); margin-left:auto; text-transform:none; letter-spacing:0; font-weight:600; }
+</style></head>
+<body><div class="desk2">
+  <div class="topbar">
+    <div class="brand"><b>The Fog Line</b><small>Confluence Mobility · Pittsburgh</small></div>
+    <div class="stepper"><span class="done">✓ Orientation</span><span class="now">Data room</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Debrief</span><span>Final</span></div>
+    <div class="status num"><div>Stack<b>—</b></div><div>Cash<b>$20.0M</b></div><div>Trust<b>80</b></div></div>
+  </div>
+  <div class="body">
+    <div class="col left">
+      <div class="panel" style="flex:1">
+        <div class="ptitle">Rate the evidence before you decide <span class="stagebadge data">Data</span><span class="prog">4 of 6 rated</span></div>
+        <div class="grid">
+          <div class="ev"><div class="top"><b>Autopilot: 1 crash per 7.44M miles vs. 1 per 1.51M without</b><span class="pill blue">Tesla report</span></div>
+            <div class="rate"><span class="t">Trust</span><span class="d on">Discount</span><span class="r">Reject</span></div>
+            <div class="why">Airbag-only numerator; supervised highway miles.</div></div>
+          <div class="ev"><div class="top"><b>92% fewer pedestrian-injury crashes than human drivers</b><span class="pill green">Waymo · peer-reviewed</span></div>
+            <div class="rate"><span class="t">Trust</span><span class="d on">Discount</span><span class="r">Reject</span></div>
+            <div class="why">Real, but geofenced Sun Belt cities, not Pittsburgh in February.</div></div>
+          <div class="ev"><div class="top"><b>Camera performance drops 40–60% in rain and snow</b><span class="pill grey">Industry estimate</span></div>
+            <div class="rate"><span class="t on">Trust</span><span class="d">Discount</span><span class="r">Reject</span></div>
+            <div class="why">Direction is right even if the exact number is soft.</div></div>
+          <div class="ev"><div class="top"><b>"More fleet miles will fix fog on their own"</b><span class="pill amber">Vendor sales deck</span></div>
+            <div class="rate"><span class="t">Trust</span><span class="d">Discount</span><span class="r on">Reject</span></div>
+            <div class="why">Highway miles add few fog-at-night pedestrians.</div></div>
+          <div class="ev"><div class="top"><b>Winter pilot: 3 disengagements in 40 fog miles</b><span class="pill grey">Your pilot</span></div>
+            <div class="rate"><span class="t">Trust</span><span class="d">Discount</span><span class="r">Reject</span></div>
+            <div class="why empty">Not rated yet. Hint: how many miles is 40?</div></div>
+          <div class="ev"><div class="top"><b>Lidar unit prices fell to $150–4,000</b><span class="pill grey">Market report</span></div>
+            <div class="rate"><span class="t">Trust</span><span class="d">Discount</span><span class="r">Reject</span></div>
+            <div class="why empty">Not rated yet.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col right">
+      <div class="panel"><div class="ptitle">Your judgment, before Q1 <span class="stagebadge">Judgment</span></div>
+        <div class="ratio">A missed pedestrian and a phantom brake are both errors. How many phantom brakes would you accept to avoid one missed pedestrian?</div>
+        <div class="big">1 missed pedestrian = <span class="box num">30</span> phantom brakes</div>
+        <div class="hint">You can change your mind later. The game compares every threshold you set with this number, and the debrief asks you to defend it.</div></div>
+      <div class="panel"><div class="ptitle">Starting stack</div>
+        <div class="stack">
+          <div class="st on">A · Vision<small>$500 per car · 140 cars now</small></div>
+          <div class="st">C · Hybrid<small>$3K per car · retrofit first</small></div>
+          <div class="st">B · Fusion<small>$15K per car · 1 quarter offline</small></div>
+        </div></div>
+      <div style="display:flex;justify-content:flex-end"><div class="btnw">Lock in and start Q1 →</div></div>
+    </div>
+  </div>
+  <div class="desk-tag">Mockup · sample data</div>
+</div></body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="laptop.css">
+<style>
+.roster { width:290px; flex:none; }
+.ex { display:flex; gap:11px; align-items:center; padding:10px 10px; border-radius:12px; border:1px solid transparent; }
+.roster { display:flex; flex-direction:column; }
+.notes { margin-top:auto; background:var(--fog); border-radius:12px; padding:12px 14px; }
+.notes ul { margin:6px 0 0 16px; font-size:13px; line-height:1.45; }
+.ex + .ex { margin-top:4px; }
+.ex.on { background:var(--amber-soft); border-color:#f3cf92; }
+.ex .av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; flex:none; }
+.ex b { display:block; font-size:14px; }
+.ex small { display:block; font-size:12px; color:var(--muted); line-height:1.3; }
+.ex .pill { margin-left:auto; flex:none; }
+.pickh { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin:14px 0 6px; display:flex; justify-content:space-between; }
+.slots { display:flex; gap:5px; margin-top:4px; }
+.slots i { flex:1; height:6px; border-radius:3px; background:#e1e5eb; }
+.slots i.on { background:var(--amber); }
+.chat { flex:1; display:flex; flex-direction:column; padding:0; overflow:hidden; }
+.chead { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); }
+.chead .av { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#f0a530,#d2493f); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.chead b { font-size:17px; display:block; }
+.chead small { font-size:13px; color:var(--muted); }
+.chead .r { margin-left:auto; text-align:right; font-size:13px; color:var(--muted); }
+.chead .r b { font-size:15px; color:var(--ink); }
+.msgs { flex:1; padding:18px 22px; display:flex; flex-direction:column; gap:12px; }
+.m { max-width:72%; padding:11px 15px; border-radius:16px; font-size:15px; line-height:1.45; }
+.m.them { background:var(--fog); border-bottom-left-radius:5px; }
+.m.me { background:var(--blue); color:#fff; align-self:flex-end; border-bottom-right-radius:5px; }
+.m .n { font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:3px; }
+.input { margin:0 22px 18px; border:1.5px solid var(--line); border-radius:14px; padding:13px 16px; font-size:15px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+.input span { width:32px; height:32px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; }
+.hint { font-size:12.5px; color:var(--muted); margin:-8px 22px 14px; }
+.segs { display:flex; height:28px; border-radius:7px; overflow:hidden; font-size:11.5px; font-weight:800; color:#fff; margin-top:4px; }
+.segs span { display:flex; align-items:center; justify-content:center; }
+.legend { display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; font-size:12.5px; margin-top:10px; }
+.legend span { display:flex; align-items:center; gap:6px; }
+.legend i { width:10px; height:10px; border-radius:3px; flex:none; }
+.unlock { background:var(--amber-soft); border:1.5px dashed var(--amber); border-radius:16px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+.unlock .ic { width:38px; height:38px; border-radius:10px; background:var(--amber); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+.unlock b { display:block; font-size:14.5px; }
+.unlock small { display:block; font-size:13px; color:#6b4a0b; margin-top:2px; line-height:1.35; }
+</style></head>
+<body><div class="lap">
+  <div class="top">
+    <div class="brand"><span class="e">Hidden Wallets</span><b>Kestrel Bank</b></div>
+    <div class="stepper">
+      <span class="st now"><i>1</i>Orientation</span><span class="sep"></span>
+      <span class="st"><i>2</i>Data room</span><span class="sep"></span>
+      <span class="st"><i>3</i>Round 1</span><span class="sep"></span>
+      <span class="st"><i>4</i>Round 2</span><span class="sep"></span>
+      <span class="st"><i>5</i>Round 3</span><span class="sep"></span>
+      <span class="st"><i>6</i>Debrief</span><span class="sep"></span>
+      <span class="st"><i>7</i>Final</span>
+    </div>
+    <div class="who-bar"><b>Sample student</b><br>✓ Auto-saved</div>
+  </div>
+
+  <div class="ph">
+    <div><div class="e">Phase 1 · Orientation</div><h1>Expert call 1 of 4 · Renata Coyle</h1><div class="sub">She goes first. Then pick 3 of the 4 other experts. Sharp questions unlock hidden cards.</div></div>
+  </div>
+
+  <div class="body">
+    <div class="work">
+      <div class="panel roster">
+        <h3>Your calls <small>1 of 4 used</small></h3>
+        <div class="slots"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="pickh"><span>Required</span></div>
+        <div class="ex on"><div class="av" style="background:linear-gradient(135deg,#f0a530,#d2493f)">RC</div><div><b>Renata Coyle</b><small>Head of Marketing</small></div><span class="pill amber">On call</span></div>
+        <div class="pickh"><span>Pick 3 of 4</span><span>after this call</span></div>
+        <div class="ex"><div class="av" style="background:#3570c8">MO</div><div><b>Marcus Oyelaran</b><small>Chief Risk Officer</small></div></div>
+        <div class="ex"><div class="av" style="background:#c27a10">IH</div><div><b>Ines Halvorsen</b><small>Data partnerships, Parallax</small></div></div>
+        <div class="ex"><div class="av" style="background:#2a9466">DR</div><div><b>Dev Raman</b><small>Customer 360 lead</small></div></div>
+        <div class="ex"><div class="av" style="background:#8a5cc9">TA</div><div><b>Tess Albrecht</b><small>VP Rewards &amp; Partnerships</small></div></div>
+        <div class="notes"><div class="label">Your notes</div><ul><li>Spend + count only gives tiers, not segments.</li><li>Open the Parallax feed first.</li><li>Ask Ines: did anything change between batches?</li></ul></div>
+      </div>
+
+      <div class="panel chat">
+        <div class="chead"><div class="av">RC</div><div><b>Renata Coyle</b><small>Head of Marketing · Kestrel Bank</small></div><div class="r"><b>4</b> questions left</div></div>
+        <div class="msgs">
+          <div class="m them"><span class="n">Renata</span>There is no perfect spaghetti sauce, only perfect sauc<i>es</i>. Average two groups and you get lukewarm tea nobody wants.</div>
+          <div class="m me">Past analysts clustered on spend and transaction count. Why isn't that enough?</div>
+          <div class="m them"><span class="n">Renata</span>It gives you Low, Everyday and Premium. Everyone finds those. Making the clusters is one line of code. <b>Deciding what goes in is the job.</b></div>
+          <div class="m me">What data haven't we used?</div>
+          <div class="m them"><span class="n">Renata</span>We bought the Parallax merchant feed last spring. Nobody has opened it.</div>
+        </div>
+        <div class="input">Ask Renata a question…<span>↑</span></div>
+        <div class="hint">She answers as Renata. She never sees your name.</div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="label">Whiteboard · the basic card segments</div>
+        <div class="segs num" style="margin-top:10px">
+          <span style="width:30%;background:#2a9466">30%</span><span style="width:24%;background:#3570c8">24%</span><span style="width:30%;background:#c27a10">30%</span><span style="width:11%;background:#8d96a3">11</span><span style="width:5%;background:#d2493f"></span>
+        </div>
+        <div class="legend"><span><i style="background:#2a9466"></i>Transactors</span><span><i style="background:#3570c8"></i>Light revolvers</span><span><i style="background:#c27a10"></i>Heavy revolvers</span><span><i style="background:#8d96a3"></i>Dormant</span><span><i style="background:#d2493f"></i>Distressed</span></div>
+      </div>
+      <div class="unlock"><div class="ic">🔓</div><div><b>Hidden card unlocked</b><small>Parallax merchant feed → added to your data room</small></div></div>
+      <div class="panel">
+        <div class="label">Renata's ask</div>
+        <div style="font-size:14px;line-height:1.45;margin-top:6px">4–8 segments marketing can act on. Not "high-income mothers" again.</div>
+      </div>
+      <div class="panel">
+        <h3>Your run</h3>
+        <div class="kv"><span>Due</span><b>Tue Dec 8, 11:59 pm</b></div>
+        <div class="kv"><span>Time on platform</span><b class="num">6 min</b></div>
+        <div class="kv"><span>Calls used</span><b class="num">1 of 4</b></div>
+        <div class="kv"><span>Hidden cards</span><b class="num">1 unlocked</b></div>
+        <div class="kv"><span>Data room</span><b>Opens after call 4</b></div>
+      </div>
+      <div class="b ghost wide" style="margin-top:auto">End call · pick next expert →</div>
+    </div>
+  </div>
+  <div class="mock-tag">Mockup · fictional personas · sample data</div>
+</div></body></html>

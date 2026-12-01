@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.desk { width:1280px; height:620px; position:relative; background:var(--fog); display:flex; flex-direction:column; }
+.bar { height:56px; background:var(--night); color:#fff; display:flex; align-items:center; padding:0 28px; gap:14px; flex:none; }
+.bar b { font-size:17px; } .bar .e { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.bar .r { margin-left:auto; font-size:13px; color:#b8c4d4; }
+.main { flex:1; display:flex; gap:20px; padding:20px 28px; min-height:0; }
+.left { width:420px; display:flex; flex-direction:column; gap:12px; }
+.right { flex:1; background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 22px; display:flex; flex-direction:column; gap:12px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+.q { display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--fog); font-size:13.5px; align-items:flex-start; }
+.q:last-child { border-bottom:none; }
+.q .k { width:28px; font-weight:800; color:var(--muted); flex:none; }
+.q .d { flex:1; line-height:1.35; }
+.q .o { font-weight:700; flex:none; }
+.tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.tag { font-size:12px; font-weight:800; padding:4px 9px; border-radius:999px; }
+.stack { display:flex; height:34px; border-radius:8px; overflow:hidden; margin-top:10px; font-size:11.5px; font-weight:800; color:#fff; }
+.stack span { display:flex; align-items:center; justify-content:center; }
+.leg { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; margin-top:8px; font-size:12.5px; }
+.leg span { display:flex; align-items:center; gap:6px; }
+.leg i { width:10px; height:10px; border-radius:3px; flex:none; }
+.leg b { margin-left:auto; }
+.note { margin-top:8px; font-size:12.5px; color:#7d2a23; background:var(--red-soft); border-radius:8px; padding:6px 9px; }
+.board { display:flex; gap:10px; align-items:center; }
+.av { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex:none; }
+.msg { background:var(--fog); border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.45; }
+.who { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.ans { border:2px solid var(--amber); border-radius:14px; padding:12px 14px; font-size:15px; color:var(--ink); line-height:1.45; background:#fffdf8; min-height:86px; }
+.ans .ph { color:var(--muted); }
+.foot { display:flex; align-items:center; gap:14px; margin-top:auto; }
+.foot .btn { padding:12px 22px; font-size:15px; }
+.steps { font-size:13px; color:var(--muted); }
+</style></head>
+<body><div class="desk">
+  <div class="bar"><span class="e">Phase 4 · AI board debrief</span><b>Kestrel Bank · after Q3 2027</b><span class="r">Question 1 of 2 · about 5 minutes</span></div>
+  <div class="main">
+    <div class="left">
+      <div class="panel">
+        <div class="label">Your three rounds</div>
+        <div class="q"><span class="k">Q1</span><span class="d">6 segments (k-means, spend + count); bonus blast to Premium</span><span class="o" style="color:var(--red)">−$38K</span></div>
+        <div class="q"><span class="k">Q2</span><span class="d">Re-uploaded 8 segments: GMM on share of wallet; 10% holdouts</span><span class="o" style="color:var(--green)">+$141K</span></div>
+        <div class="q"><span class="k">Q3</span><span class="d">Fuel &amp; Flex to Gig Drivers before the rival card</span><span class="o" style="color:var(--green)">+$183K</span></div>
+        <div class="tags"><span class="tag" style="background:#e6e9ee;color:var(--muted)">Boring 2</span><span class="tag" style="background:var(--blue-soft);color:var(--blue)">Interesting 4</span><span class="tag" style="background:var(--green-soft);color:var(--green)">Insightful 1</span><span class="tag" style="background:var(--amber-soft);color:#8a5a00">Mixed 1</span><span class="tag" style="background:var(--red-soft);color:var(--red)">Artifact 0</span></div>
+      </div>
+      <div class="panel">
+        <div class="label">The reveal: inside your "Premium Power Spenders"</div>
+        <div class="stack num">
+          <span style="width:45%;background:var(--s-rw)">45%</span><span style="width:25%;background:var(--s-sb)">25%</span><span style="width:11%;background:var(--s-bonus)">11%</span><span style="width:19%;background:var(--s-gen);color:var(--ink)">19%</span>
+        </div>
+        <div class="leg num">
+          <span><i style="background:var(--s-rw)"></i>Road Warriors</span><span><i style="background:var(--s-sb)"></i>Solo Business Owners</span>
+          <span><i style="background:var(--s-bonus)"></i>Bonus Hunters</span>
+          <span><i style="background:var(--s-gen)"></i>Other</span>
+        </div>
+        <div class="note">Bonus Hunters lose about <b>$650 each</b> in year 1. Your Q1 bonus went straight to them.</div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="board">
+        <div class="av" style="background:linear-gradient(135deg,#f0a530,#d2493f);color:#fff;box-shadow:0 0 0 3px #fdf1dc">RC</div>
+        <div class="av" style="background:#3570c8;color:#fff">MO</div>
+        <div class="av" style="background:#0e1a2b;color:#fff">CFO</div>
+        <span class="steps">Head of Marketing · Chief Risk Officer · CFO read your segment cards and three round logs.</span>
+      </div>
+      <div>
+        <div class="who">Board summary</div>
+        <div class="msg">Your Q2 re-upload found real segments: Gig Drivers and Road Warriors paid off, and your holdouts made the lift honest. <b>But "Premium Power Spenders" was three businesses and a mix in one cluster, and one of them loses money.</b></div>
+      </div>
+      <div>
+        <div class="who">Renata Coyle asks</div>
+        <div class="msg">11% of your Premium segment are Bonus Hunters who cost us about $650 each. <b>What in your profile could have told you, and which feature or method would have pulled them out?</b></div>
+      </div>
+      <div class="ans"><span class="ph">Your answer (2–4 sentences)…</span><br>Their spend was mostly round $50 purchases at grocery and drugstores, all in the first months after opening. A density method like HDBSCAN on round-amount share and tenure</div>
+      <div class="foot"><div class="btn">Send answer</div><span class="steps">Next: one question from the CFO, then your final screen.</span></div>
+    </div>
+  </div>
+  <div class="mock-tag" style="position:absolute;right:14px;bottom:8px">Mockup · sample data</div>
+</div></body></html>

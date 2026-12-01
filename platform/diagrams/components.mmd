@@ -1,0 +1,58 @@
+flowchart LR
+    subgraph People
+        ST[Student browser<br/>phone or laptop]
+        IN[Instructor console]
+        CV[Canvas<br/>course link + roster]
+    end
+
+    subgraph Core[Platform core · written once]
+        AUTH[Auth + roster<br/>Canvas link → pseudonymous id]
+        CAT[Assignment catalog<br/>loads manifests]
+        RUN[Run service<br/>phase state machine · autosave]
+        PER[Persona chat service<br/>call slots · hidden cards]
+        DR[Data room service<br/>items · files · rate / tag / log]
+        RE{{Rounds engine<br/>seed · bots · event cards}}
+        DEB[AI debrief service<br/>questions from scorer facts]
+        CODE[Completion-code service<br/>signed code + badges]
+        SUM[Class summary<br/>+ analytics]
+    end
+
+    subgraph Plugins[Per-assignment plug-ins]
+        FL[[Fog Line<br/>quarter step function<br/>+ 3 rival bots]]
+        HW[[Hidden Wallets<br/>campaign simulator<br/>+ cluster scorer + 3 bots]]
+    end
+
+    DB[(Database<br/>runs · rounds · answers · usage)]
+    FS[(File store<br/>data room files · uploads)]
+    KEY[(Instructor-only store<br/>answer keys · variants)]
+    CL{{Claude API}}
+
+    CV --> AUTH
+    ST --> AUTH
+    IN --> AUTH
+    AUTH --> RUN
+    CAT --> RUN
+    RUN --> PER
+    RUN --> DR
+    RUN --> RE
+    RUN --> DEB
+    RUN --> CODE
+    RE --> FL
+    RE --> HW
+    HW --> KEY
+    PER <--> CL
+    DEB <--> CL
+    SUM <--> CL
+    DR --> FS
+    RUN <--> DB
+    IN --> SUM
+    SUM --> DB
+
+    classDef core fill:#eef1f4,stroke:#677385,color:#18212e
+    classDef plug fill:#fdf1dc,stroke:#f0a530,color:#18212e
+    classDef ext fill:#0e1a2b,color:#fff,stroke:#f0a530
+    classDef secret fill:#fbe6e4,stroke:#d2493f,color:#18212e
+    class AUTH,CAT,RUN,PER,DR,DEB,CODE,SUM core
+    class RE,FL,HW plug
+    class CL,CV ext
+    class KEY secret

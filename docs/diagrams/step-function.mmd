@@ -1,0 +1,10 @@
+flowchart LR
+    S0[State at Q<sub>n</sub><br/>cash · fleet · map<br/>skill · trust · lidar $] --> STEP
+    D[Team decisions] --> STEP
+    W[~90 days of<br/>Pittsburgh weather] --> STEP
+    E[Event card] --> STEP
+    STEP[[step]] --> S1[State at Q<sub>n+1</sub>]
+    STEP --> TR[True incidents]
+    STEP --> RP[Reported incidents<br/>depends on telemetry]
+    TR -. hidden until reveal .-> RV([Reveal])
+    RP --> DASH([Team dashboard])

@@ -1,0 +1,11 @@
+flowchart LR
+    A[Board summary<br/>your 6 quarters<br/>as a story] --> B[The reveal<br/>reported vs. actual]
+    B --> C{AI picks 2<br/>question types<br/>from your run}
+    C --> Q1[Question 1<br/>e.g. Measurement]
+    Q1 --> F1[Follow-up<br/>pushes on the<br/>weakest part]
+    F1 --> Q2[Question 2<br/>e.g. Stakeholder]
+    Q2 --> F2[Follow-up]
+    F2 --> T[Your takeaway<br/>+ one transfer example]
+    T --> FS([Final screen])
+    style C fill:#fdf1dc,stroke:#f0a530
+    style FS fill:#0e1a2b,color:#fff

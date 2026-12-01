@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.stage-proj { background: radial-gradient(ellipse at 70% 20%, #2b3b52 0%, #0e1a2b 60%); }
+.fog { position:absolute; inset:0; background: repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 40px, rgba(255,255,255,0) 40px 90px); }
+.video { position:absolute; left:56px; top:150px; width:640px; height:300px; border-radius:16px; overflow:hidden;
+  background: linear-gradient(180deg,#56677d 0%, #8a98a9 45%, #3a4656 46%, #222c38 100%); }
+.video .bridge { position:absolute; left:0; right:0; top:120px; height:18px; background:#2c3644; }
+.video .truss { position:absolute; top:60px; left:0; right:0; height:62px;
+  background: repeating-linear-gradient(60deg, transparent 0 34px, rgba(30,38,50,.55) 34px 40px), repeating-linear-gradient(-60deg, transparent 0 34px, rgba(30,38,50,.55) 34px 40px); }
+.video .haze { position:absolute; inset:0; background: linear-gradient(90deg, rgba(230,235,240,.65), rgba(230,235,240,.25) 60%, rgba(230,235,240,.55)); }
+.video .person { position:absolute; left:370px; top:150px; width:14px; height:40px; background:#1a2230; border-radius:7px 7px 3px 3px; opacity:.55; }
+.video .lights { position:absolute; left:120px; top:205px; }
+.video .lights span { display:inline-block; width:26px; height:12px; border-radius:6px; background:#fff6d8; box-shadow:0 0 30px 12px rgba(255,240,200,.6); margin-right:70px; }
+.video .rec { position:absolute; left:16px; top:14px; font-size:13px; font-weight:700; background:var(--red); padding:4px 8px; border-radius:6px; }
+.video .views { position:absolute; right:16px; top:14px; font-size:13px; background:rgba(0,0,0,.5); padding:4px 8px; border-radius:6px; }
+.lower { position:absolute; left:56px; top:466px; width:640px; background:#fff; color:var(--ink); border-radius:12px; padding:14px 18px; border-left:6px solid var(--red); }
+.lower b { font-size:19px; display:block; }
+.lower span { font-size:14px; color:var(--muted); }
+.ceo { position:absolute; left:740px; top:150px; width:484px; }
+.quote { font-size:24px; line-height:1.35; font-weight:600; }
+.quote em { color: var(--amber); font-style: normal; }
+.who { margin-top:10px; color:#9fb0c6; font-size:14px; }
+.paths { position:absolute; left:740px; top:330px; width:484px; display:flex; flex-direction:column; gap:10px; }
+.path { display:flex; align-items:center; gap:14px; background:var(--night-2); border:1px solid #2a3c56; border-radius:12px; padding:12px 14px; }
+.path .k { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; }
+.path b { font-size:17px; } .path small { display:block; color:#9fb0c6; font-size:13px; margin-top:2px; }
+.path .cost { margin-left:auto; text-align:right; font-size:15px; font-weight:700; }
+.path .cost small { font-weight:400; }
+.deadline { position:absolute; left:740px; top:600px; font-size:15px; color:var(--amber); font-weight:700; }
+</style></head>
+<body>
+<div class="stage-proj">
+  <div class="fog"></div>
+  <div class="proj-pad">
+    <div class="proj-eyebrow">Cold open · February 2027 · Pittsburgh</div>
+    <div class="proj-title">The Fog Line</div>
+  </div>
+  <div class="video">
+    <div class="truss"></div><div class="bridge"></div><div class="person"></div>
+    <div class="lights"><span></span><span></span></div>
+    <div class="haze"></div>
+    <div class="rec">● RIDER VIDEO</div><div class="views">2.1M views</div>
+  </div>
+  <div class="lower"><b>Confluence robotaxi brakes late for worker in fog on Hot Metal Bridge</b><span>No injuries · camera-only pilot vehicle · 6:42 AM</span></div>
+  <div class="ceo">
+    <div class="quote">"The board meets Friday. Stay on <em>vision</em>, switch to <em>fusion</em>, or give me something better. Bring a recommendation you can defend."</div>
+    <div class="who">CEO, Confluence Mobility (fictional)</div>
+  </div>
+  <div class="paths">
+    <div class="path"><div class="k" style="background:var(--vision)">A</div><div><b>Vision</b><small>The Tesla bet · cameras + neural nets</small></div><div class="cost num">~$500<small>/car sensors</small></div></div>
+    <div class="path"><div class="k" style="background:var(--fusion)">B</div><div><b>Fusion</b><small>The Waymo bet · lidar + radar + cameras + maps</small></div><div class="cost num">~$15K<small>/car sensors</small></div></div>
+    <div class="path"><div class="k" style="background:var(--hybrid)">C</div><div><b>Hybrid</b><small>Cameras + radar now, lidar later</small></div><div class="cost num">~$3K<small>/car sensors</small></div></div>
+  </div>
+  <div class="deadline">Baseline poll open on your phone →</div>
+  <div class="proj-mock">Mockup · sample content</div>
+</div>
+</body></html>

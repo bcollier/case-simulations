@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#fff; }
+.wrap { width:1800px; padding:30px 28px 34px; }
+.head .e { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); font-weight:800; }
+.head .t { font-size:30px; font-weight:800; color:var(--ink); margin:6px 0 4px; }
+.head .s { font-size:17px; color:var(--muted); margin-bottom:20px; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.q { border:1px solid var(--line); border-radius:18px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden; background:#fff; }
+.q:before { content:""; position:absolute; left:0; right:0; top:0; height:6px; background:var(--c); }
+.type { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+.type b { font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--c); }
+.lo { font-size:12px; font-weight:800; color:var(--muted); }
+.ask { font-size:16.5px; line-height:1.4; color:var(--ink); font-weight:600; }
+.fu { font-size:14.5px; line-height:1.4; color:var(--ink); background:var(--fog); border-radius:10px; padding:9px 11px; }
+.fu span { display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:800; margin-bottom:3px; }
+.rules { margin-top:18px; display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+.rule { background:var(--night); color:#fff; border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.35; }
+.rule b { color:var(--amber); display:block; font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+.data { color:var(--blue); font-weight:800; }
+</style></head>
+<body><div class="wrap">
+  <div class="head"><div class="e">Debrief design</div><div class="t">Questions that start a conversation, not a vote</div>
+  <div class="s">The AI board picks 2 types per student from their own run (blue = filled from the run), then asks one follow-up that pushes on the weakest part of the answer.</div></div>
+  <div class="grid">
+
+    <div class="q" style="--c:#3570c8">
+      <div class="type"><b>Reconstruct</b><span class="lo">LO 2 · 6</span></div>
+      <div class="ask">Pick the quarter where your "we expect…" line and the outcome split furthest apart (<span class="data">Q4</span>). What did you believe then, and what should have changed your mind sooner?</div>
+      <div class="fu"><span>Follow-up</span>Was that signal available to you at the time, or only in hindsight? How would you know the difference next time?</div>
+    </div>
+
+    <div class="q" style="--c:#d2493f">
+      <div class="type"><b>Measurement</b><span class="lo">LO 1</span></div>
+      <div class="ask">Your dashboard showed <span class="data">2</span> serious incidents; <span class="data">25</span> happened. Design the report you wish you'd had in Q1: what does it count, who collects it, and who would object to it?</div>
+      <div class="fu"><span>Follow-up</span>That report costs money and makes you look worse to investors. Why would any company adopt it without being forced?</div>
+    </div>
+
+    <div class="q" style="--c:#c27a10">
+      <div class="type"><b>Stakeholder</b><span class="lo">LO 4</span></div>
+      <div class="ask">A rider from the <span class="data">Feb 12</span> hard-braking event in fog emails you. Write the first three sentences of your reply. What can you honestly promise them?</div>
+      <div class="fu"><span>Follow-up</span>Now reply as the city council member who read your email. What do they ask for that you didn't offer?</div>
+    </div>
+
+    <div class="q" style="--c:#2a9466">
+      <div class="type"><b>Counterfactual</b><span class="lo">LO 3 · 5</span></div>
+      <div class="ask">Replay <span class="data">Q2</span> as if you'd taken the 60% lidar price cut. What gets better, what gets worse, and which change would your investors notice first?</div>
+      <div class="fu"><span>Follow-up</span>Which of those changes would a pedestrian notice first? Why are the two lists different?</div>
+    </div>
+
+    <div class="q" style="--c:#8a5cc9">
+      <div class="type"><b>Rival lens</b><span class="lo">LO 5 · 6</span></div>
+      <div class="ask"><span class="data">Steelhead AV</span> (fusion) finished with fewer incidents but <span class="data">$3.1M</span> less cash. Make the strongest case that they ran the better company.</div>
+      <div class="fu"><span>Follow-up</span>What would have to be true about the next two years for your company to come out ahead after all?</div>
+    </div>
+
+    <div class="q" style="--c:#0e1a2b">
+      <div class="type"><b>Transfer</b><span class="lo">LO 1 · 4</span></div>
+      <div class="ask">Name an AI product you use or might build where the "crash count" is probably undercounted the same way. What is its version of airbag-only logging?</div>
+      <div class="fu"><span>Follow-up</span>Who inside that company benefits from the undercount, and who would push to fix it?</div>
+    </div>
+
+    <div class="q" style="--c:#f0a530">
+      <div class="type"><b>Group only</b><span class="lo">LO 6</span></div>
+      <div class="ask">Your <span class="data">Safety lead</span> saw the fog complaints in <span class="data">Q2</span>. What made that information hard to act on as a group, and what would you change about how you decided?</div>
+      <div class="fu"><span>Follow-up</span>Each player: which private brief do you most wish you had seen, and how would it have changed your vote?</div>
+    </div>
+
+    <div class="q" style="--c:#677385">
+      <div class="type"><b>Next class</b><span class="lo">All</span></div>
+      <div class="ask"><span class="data">18 of 41</span> of you never bought full telemetry. Those who did: what tipped you? Those who didn't: what would have? What does that say about how AI companies decide what to measure?</div>
+      <div class="fu"><span>Then</span>Put two contrasting student takeaways side by side (anonymous) and ask the room which one a regulator should read first.</div>
+    </div>
+
+  </div>
+  <div class="rules">
+    <div class="rule"><b>Grounded</b>Every question names the student's own quarter, number or vote.</div>
+    <div class="rule"><b>Open</b>No yes/no, no "A or B". Ask what, why, who, design, rewrite.</div>
+    <div class="rule"><b>Another seat</b>Make them answer as someone they weren't: rider, city, rival, investor.</div>
+    <div class="rule"><b>Push once</b>One follow-up aimed at the weakest part of the answer.</div>
+    <div class="rule"><b>Carry it out</b>End with transfer to an AI product beyond cars.</div>
+  </div>
+</div></body></html>

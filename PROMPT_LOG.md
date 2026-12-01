@@ -5,6 +5,7 @@
 | Tool | Model | Used for |
 |---|---|---|
 | Claude (claude.ai, with web search and browser access) | Claude Opus 5.5 | Brainstorming project ideas, reading the Project 3 spec, surveying existing tools |
+| Claude Code (terminal, with Chrome, Google Drive and Zoom web access, and a multi-agent workflow) | Claude Opus 5.5 | Gathering my case materials, game design docs and mockups, the clustering assignment swarm |
 
 This log starts at the idea stage. Build prompts (Claude Code) will be added below as development starts.
 
@@ -17,6 +18,8 @@ This log starts at the idea stage. Build prompts (Claude Code) will be added bel
 5. Narrowed toward a teaching coach that watches me teach and gives notes on posture and delivery, prompted by a note from my acting coach.
 6. Checked what software already exists for video-based posture and speaking feedback.
 7. Added a before-and-after idea for our remodeled house and checked which apps already exist.
+8. Chose the Tesla vs Waymo simulation, gathered every version of my case and the class transcripts, and designed "The Fog Line": a solo game, later a 2–3 player Zoom version.
+9. Started a second assignment on the same platform: clustering credit card customers with synthetic multi-client data, built by a multi-agent workflow.
 
 ## Prompts (verbatim) and what came back
 
@@ -170,6 +173,285 @@ try again
 ```
 
 **What came back:** The browser connection came back, and Claude committed the updated BRAINSTORM.md and this log.
+
+## Session 3: Mon 2026-11-30, Claude Code
+
+Times are approximate, reconstructed from file timestamps.
+
+### 14. Mon 2026-11-30, about 5:35 PM: the Tesla vs Waymo materials
+
+```
+ok I'm working on the final project for this course, clone the repo locally and I want to build an interactive simulation with the Tesla vs Waymo case https://github.com/bcollier/final-project-15114 . find all of my tesla vs waymo materials from all the times I taught it and copy it to the local code folder but keep it out of github
+```
+
+**What came back:** Claude cloned this repo and found the case in four offerings (AI Methods F25, ML Foundations S26, AI Methods Su26, AI Methods F26). It copied 50 unique files into `case-materials/`, which git ignores through `.git/info/exclude`, and listed the sources in `case-materials/SOURCES.md`. It skipped the class videos (about 3 GB) and student work.
+
+### 15. Mon 2026-11-30, about 5:40 PM: a resource doc on AI case teaching
+
+```
+put together a doc of resources for AI case teaching
+
+https://www.insead.edu/news/insead-launches-immersive-ai-cases-its-ai-powered-learning-portfolio-passes-40-experiences
+
+https://www.bloomberg.com/news/articles/2026-09-22/how-ai-is-changing-business-school-case-studies-and-mba-education
+
+https://hbsp.harvard.edu/inspiring-minds/ai-case-teaching-potential
+
+https://managementconsulted.com/ai-case-interview/
+
+build a summary document that describes the best strategies and tactics for this AI case building
+```
+
+**What came back:** A Claude Doc, "AI Case Teaching: Resources and Tactics": a table of the resources, seven strategies, tactics by phase, and how they apply to my case. Three sites blocked automated reading, so Claude read them in my Chrome. Bloomberg is paywalled after the opening.
+
+### 16. Mon 2026-11-30, about 5:40 PM: class transcripts
+
+```
+copy over the trascripts from the courses for all the days I taught it
+```
+
+**What came back:** The Zoom captions for Sep 25, 2025 and Sep 30, 2026 (plus my cleaned transcript), copied into `case-materials/transcripts/`.
+
+### 17. Mon 2026-11-30, about 5:45 PM: one more source
+
+```
+anohter place https://www.cmu.edu/intelligentbusiness/collaborative-ai/index.html
+```
+
+**What came back:** Added CMU Tepper's Collaborative AI page to the doc.
+
+### 18. Mon 2026-11-30, about 5:50 PM: designing the game flow
+
+```
+ok help me design the flow of the simulation / game. I think it should flow something like this, add to my plan
+
+orientiation - > students get oriented to hte problem by talking with industry professionals in the technology space as well as the automotive space
+
+data collection -> students assemble data
+
+strategy -> students analyze the core framework
+
+students decide and defend their choice.
+
+Help me design an engaging story that involves these tesla vs. wayma technology differences. you can use the case ideas directly, or change the case to be for a more business audience rather than about regulation (see v1 of the case)
+```
+
+**What came back:** `GAME_DESIGN.md`: "The Fog Line." Students are a strategy team at a fictional Pittsburgh robotaxi startup choosing Tesla's camera-only bet, Waymo's fusion bet, or a hybrid. It has AI expert calls, a data room where every piece of evidence is rated, a sandbox model, and a board defense.
+
+### 19. Mon 2026-11-30, about 5:50 PM: getting the missing transcripts from Zoom
+
+```
+they were recorded on zoom, go get them on zoom
+```
+
+**What came back:** Claude used Zoom's transcript search in my browser and downloaded four more: ML Foundations Apr 21 and 23, 2026, and AI Methods Su26 May 29 and Jun 1, 2026.
+
+### 20. Mon 2026-11-30, about 5:55 PM: decisions over time
+
+```
+students should have to make decisions over periods of time and see the consequences of those decisions if possible
+```
+
+**What came back:** The strategy phase became six quarterly rounds with levers, carry-over state, seasonal Pittsburgh weather, event cards, and two incident counts (what happened vs. what the team's logging shows). Teams on airbag-only logging discover at the end that they undercounted their incidents.
+
+### 21. Mon 2026-11-30, about 6:00 PM: how I have used the case
+
+```
+summarize the ways I've used the case in the past, the ways it could be used, how it might be thought of for other learning objectives in AI strategy etc. what are the core learning objectives and things that make this case interesting?
+```
+
+**What came back:** A subagent read all seven class transcripts. Claude wrote `case-materials/CASE_OVERVIEW.md` (kept out of GitHub because it draws on class recordings): how each run went, three recurring problems (the before/after vote never finished, the crash-rate correction depends on who raises it, split sessions lose momentum), core objectives, and other uses in AI strategy.
+
+### 22. Mon 2026-11-30, about 6:20 PM: a visual design doc
+
+```
+I need a much more visual md. i want screen shots, user flow, data flow. learning objectives mapped to decisions, etc. much less text and much more visual
+```
+
+**What came back:** Eight screen mockups rendered to PNG and ten diagrams. The prose version moved to `docs/design-notes.md`.
+
+### 23. Mon 2026-11-30, about 6:30 PM: broken images
+
+```
+screenshots of it busted (with a screenshot of the doc in my Markdown viewer)
+```
+
+**What came back:** My viewer would not load the HTML image tags or the Mermaid diagrams. Claude switched to plain Markdown images, combined the phone screens into single strips, and rendered every diagram to PNG.
+
+### 24. Mon 2026-11-30, about 6:35 PM: finding the learning objectives
+
+```
+where are the learning objectives
+```
+
+**What came back:** Moved them to the top of the doc as six cards and a heatmap of objectives against decisions.
+
+### 25. Mon 2026-11-30, about 6:40 PM: a take-home version
+
+```
+hmm, is this design only to be done live in class? i would prefer an assignment that where small teams or prefer individuals just to make things simple make decisions outside of class and get to the end. and AI debriefs the exercise. students submit final screen for a point just to test this out. if you designed a great game for in- class, we can adapt or make two different games
+```
+
+**What came back:** A solo mode: one student plays against three rival bot companies in 30–40 minutes. An AI board debriefs at the end, and the student submits a screenshot of the final screen with a completion code. New screens: the AI debrief, the final screen and an instructor class summary.
+
+### 26. Mon 2026-11-30, about 6:50 PM: the clustering assignment swarm
+
+```
+I want you to create an agent swarm to try out another idea. the assignment where we do clustering on credit card customers. create an AI assignment with similar characteritsitc, they learn from the head fo marketing about customer segmetnation (see my slides and transcripts on clustering) and then they learn about credit card segments that exist (basic) and are asked to find more advanced clustering (hint: using techniques from the course or other clustering methods from sklearn)
+
+they get data from 2-3 clients and have to combine them. then in the data there are more interesting clusters. look the at the ones students find that are kind of boring. we will make this a synthetic dataset iwth layers of great clusters by types like traveloers, parents, homeowners, etc. or some new layers of data that allow us to make interesting clusters. youth, I dont' know you are the AI do something cool.
+
+This agent swarm is another track completely from the game design on tesla vs wayma, but there may share similar technical resources and should run in a similar way so that students who did one would find the interface familiar in another. this will all be in one cohesive ssystem of assignments assigned by an instructor to students
+```
+
+**What came back:** A multi-agent workflow (8 agents): gather my clustering materials, analyze what past students found, research industry segments and sklearn methods, specify the dataset, build and validate a synthetic data generator, design the assignment, design the shared platform (`PLATFORM.md`), then review and fix. Results below when it finishes.
+
+### 27. Mon 2026-11-30, about 6:55 PM: the revised clustering assignment
+
+```
+look at my newly revised clustering assignment that we didn't actually use for inspiration on clustering V2 stuff
+```
+
+**What came back:** Claude searched my files and Drive and found my note "Build Clustering Project V2 with AI-generated synthetic data (sensible clusters such as age and FICO; fix miscoded education and wealth brackets)" but not a finished revised assignment. It passed the search to the swarm's materials agent.
+
+### 28. Mon 2026-11-30, about 7:05 PM: dropping the live-class version
+
+```
+for the tesla thread, I think v2 is just not feasible in the next 5 months so I want to only spend effort on mkaing a really good one player version or a 2-3 player version of a small group that decides together over zoom
+```
+
+**What came back:** The live-class mode was shelved. The second mode is now a 2–3 player Zoom version: one driver shares the screen, each player has a role (Growth, Safety, Tech) with a private brief each quarter, and big decisions need a vote.
+
+### 29. Mon 2026-11-30, about 7:05 PM: proper learning objectives
+
+```
+these are not learning ojbectives. learning objecties are by the end of this exercises students should be able to: (with a screenshot of the objective cards)
+```
+
+**What came back:** Rewrote the six as "By the end of this exercise, students will be able to…" statements that start with measurable verbs (evaluate, compare and predict, distinguish and justify, assess and specify, analyze, make and defend). Each one lists where it is practiced and how it is assessed.
+
+### 30. Mon 2026-11-30, about 7:10 PM: logging prompts
+
+```
+remember to log all prompts to the prompt logi nthe github repo
+```
+
+**What came back:** This section.
+
+### 31. Mon 2026-11-30, about 7:20 PM: better debrief questions
+
+```
+the debrief questions need to spark more conversations, this is a binary conversation (with a screenshot of the reveal screen's "which failure can you live with: the visible one, or the one you couldn't see?")
+```
+
+**What came back:** A debrief design: the AI board picks two of six question types from the student's own run (reconstruct, measurement, stakeholder, counterfactual, rival lens, transfer), plus one for small groups and one for the next class. Each question gets a follow-up that pushes on the weakest part of the answer. There are five rules: grounded in the student's own numbers, open (no yes/no or A-or-B), answer from another seat, push once, carry it out to other AI products. The reveal screen's question was rewritten to match.
+
+### 32. Mon 2026-11-30, about 7:30 PM: scoping down to a single player
+
+```
+lets scope down again, v2 can be multiplayer, we really only have 48 hours left. lets make a good single player version. i can have friends, ta's and students volunteer to test it if it is single player. first be clear on the learning objectives (from the courses this exercise is from) and make sure the exercise isn't just random decision making but has a strategic framework, a core concept from class, a metric trade off (precision vs recall);
+```
+
+**What came back:** Single player only, four quarters, 25–30 minutes, with a 48-hour build plan and a cut list. Claude pulled learning objectives from the syllabi and built the game around three ideas from my courses. The pedestrian detector is a classifier whose braking threshold the student sets each quarter, so precision vs. recall becomes phantom brakes vs. missed pedestrians (90-803 Session 08). The decisions follow the Prediction Machines loop (70-445 Session 21). Paying for sensors or data raises the precision-recall curve, while changing the threshold moves along it. The decision and results screens were rebuilt around the thresholds and a confusion matrix.
+
+### 33. Mon 2026-11-30, about 7:35 PM: adding 70-445
+
+```
+same in ai for business leaders it should be relevant for them see goals
+```
+
+**What came back:** Added 70-445's syllabus objectives (assess trade-offs among performance, cost and risk; make and defend AI adoption recommendations).
+
+### 34. Mon 2026-11-30, about 7:35 PM: adding 45-851
+
+```
+data mining should be good for
+```
+
+**What came back:** Added 45-851's objectives (data mining concepts; translating findings into recommendations for executives).
+
+### 35. Mon 2026-11-30, about 7:35 PM: adding 45-887
+
+```
+and machine learing for business applications
+```
+
+**What came back:** Added 45-887's objectives (imbalanced classification; evaluating ML systems with monitoring and drift detection). The result is five exercise objectives and a course-fit grid that quotes each syllabus.
+
+### 36. Mon 2026-11-30, about 7:40 PM: inspiration from iDecision Games
+
+```
+I like I-decision games online for educational games inspiration
+
+https://idecisiongames.com/promo-education
+```
+
+**What came back:** Read in Chrome, since the page renders with JavaScript. Borrowed: results on the instructor dashboard within seconds, students benchmarking against peers, and debriefs that plot class results on a frontier. That became an instructor view showing every student's fog operating point on the precision-recall curves.
+
+### 37. Mon 2026-11-30, about 7:40 PM: inspiration from HBP simulations
+
+```
+https://hbsp.harvard.edu/simulations/
+```
+
+**What came back:** Borrowed the quick-play single-player format (about 30 minutes, like Cyber Attack!) and the point that the educational power is in the debrief.
+
+### 38. Mon 2026-11-30, about 7:55 PM: assessing learning
+
+```
+how will we assess learning? build out the triad of learnobjectives , assessment, and methods and make sure this simulation aligns
+```
+
+**What came back:** A constructive-alignment grid: each objective has the methods students use, formative feedback during play, summative scored evidence, and the data the app logs. It also produced `docs/assessment.md`:
+- A pre/post check of five transfer items set outside cars (fraud, hospital triage, chatbots) plus one written recommendation.
+- Five in-game measures auto-scored from logs, including threshold consistency against a cost ratio the student states before Q1.
+- A three-criterion debrief rubric (evidence, trade-off, change my mind).
+- An alignment audit that dropped fleet size, fare and mapping because no objective needed them.
+
+The 48-hour plan now includes building the checks.
+
+### 39. Mon 2026-11-30, about 8:05 PM: why a fraud model?
+
+```
+how did we get to a fraud model, from tesla vs waymo?
+```
+
+**What came back:** Claude explained that the pre/post items were set outside cars on purpose, to test transfer rather than memory of the game. It agreed the jump was too far, and proposed a mix: three near-transfer items still about autonomous vehicles (a Waymo school-zone detector, a sidewalk delivery robot, Tesla's airbag-only crash count) plus one or two far-transfer items such as card fraud. Awaiting my decision.
+
+### 40. Tue 2026-12-01, morning: catching up
+
+```
+ok I have two open threads, one with Tesla one iwth clustering. catch me up on what to review
+```
+
+**What came back:** A review checklist for both threads: which files to open, in order, and the decisions waiting on me.
+
+### 41. Tue 2026-12-01, morning: a two-hour push
+
+```
+I wnat to knock most of this out in the next 2 hours
+```
+
+**What came back:** A two-hour plan: about 70 minutes on The Fog Line, about 35 on clustering and 15 to commit, with a recommended answer for each open decision so they can be approved quickly.
+
+### 42. Tue 2026-12-01, morning: laptop, not phone
+
+```
+why is this always designed on a phone? we should be using the laptop and web for student simulations
+```
+
+**What came back:** The phone layout was left over from the original in-class idea (phones plus a projector). Claude redesigned The Fog Line's student screens as laptop web pages: orientation, data room, quarterly decision and results. All four share a header with the game's progress steps and the company's status. The precision-recall curve is now the centerpiece of the decision screen. A background agent converted the clustering assignment's screens and the platform's student home page to laptop layouts.
+
+### 43. Tue 2026-12-01, morning: approving the recommendations
+
+```
+all recs
+```
+
+**What came back:**
+- **The Fog Line:** approved the five learning objectives. Rewrote the pre/post check as three near-transfer items about autonomous vehicles (school-zone detector, "camera degraded" warning, night delivery robot) plus two far-transfer items (card fraud, chatbot complaints). Dropped the rank vs. rival companies from the final screen in favor of objective status and the student's fog judgment against the class. Cut the bots. Recorded that I write the detector and quarter step function by hand.
+- **Hidden Wallets:** recorded the name, the courses (45-851 and 90-803 primary, 45-887 secondary), design-only for now, and the lesson that the merge and the features matter more than the algorithm.
+- **Repo:** added a `.gitignore` for the answer key, and committed and pushed the design docs on a branch, leaving out the private materials.
 
 ## Code I wrote or substantially modified
 

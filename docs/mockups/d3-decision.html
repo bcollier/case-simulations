@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
+<style>
+.left { flex:1.65; } .right { flex:1; }
+.chartwrap { display:flex; gap:16px; align-items:flex-start; }
+.legend2 { font-size:13px; line-height:1.9; color:var(--ink); min-width:170px; padding-top:20px; }
+.legend2 i { display:inline-block; width:22px; height:4px; border-radius:2px; vertical-align:middle; margin-right:8px; }
+.thr { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.thr .panel { padding:14px 16px; }
+.thr h4 { font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+.read { font-size:13.5px; margin-top:10px; line-height:1.55; }
+.read b { font-size:15px; } .bad { color:var(--red); } .warn { color:#8a5a00; }
+.judg { background:var(--amber-soft); border:1px solid #f3d39a; border-radius:12px; padding:10px 14px; font-size:14px; color:#5c3d00; line-height:1.45; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.opt { border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:12.5px; line-height:1.35; background:#fafbfc; }
+.opt b { font-size:13.5px; display:block; } .opt.on { border:2px solid var(--blue); background:var(--blue-soft); }
+.seg { display:flex; margin-top:10px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.seg span { flex:1; text-align:center; padding:8px 0; font-size:13px; font-weight:700; color:var(--muted); background:#fafbfc; }
+.seg .on { background:var(--red); color:#fff; }
+.brief { font-size:13.5px; line-height:1.5; color:var(--ink); margin-top:8px; }
+.brief b { color:var(--ink); }
+.log { margin-top:10px; border:1.5px dashed var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted); line-height:1.45; min-height:64px; }
+.log b { color:var(--ink); }
+.sel { display:inline-block; border:1px solid var(--line); border-radius:8px; padding:3px 8px; font-size:12.5px; font-weight:700; color:#8a5a00; background:var(--amber-soft); }
+</style></head>
+<body><div class="desk2">
+  <div class="topbar">
+    <div class="brand"><b>The Fog Line</b><small>Confluence Mobility · Pittsburgh</small></div>
+    <div class="stepper"><span class="done">✓ Orientation</span><span class="done">✓ Data room</span><span class="now">Q1 Winter</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Debrief</span><span>Final</span></div>
+    <div class="status num"><div>Stack<b>Vision</b></div><div>Cash<b>$17.3M</b></div><div>Trust<b>78</b></div></div>
+  </div>
+  <div class="body">
+    <div class="col left">
+      <div class="panel">
+        <div class="ptitle">Your detector this quarter <span class="stagebadge pred">Prediction</span><span style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600">Move the dots with the thresholds below</span></div>
+        <div class="chartwrap">
+          <svg width="640" height="330" viewBox="0 0 640 330" class="num">
+            <g stroke="#e6e9ee"><line x1="50" y1="20" x2="620" y2="20"/><line x1="50" y1="110" x2="620" y2="110"/><line x1="50" y1="200" x2="620" y2="200"/><line x1="50" y1="290" x2="620" y2="290"/></g>
+            <g font-size="12" fill="#677385"><text x="14" y="24">1.0</text><text x="14" y="114">0.7</text><text x="14" y="204">0.4</text><text x="14" y="294">0.1</text>
+              <text x="44" y="314">0.6</text><text x="320" y="314">0.8</text><text x="604" y="314">1.0</text>
+              <text x="250" y="330">Recall: share of real pedestrians the car brakes for</text>
+              <text x="-10" y="0" transform="translate(8 230) rotate(-90)">Precision: brakes that were real</text></g>
+            <path d="M50,26 C330,27 460,34 520,56 S600,150 618,250" fill="none" stroke="#3570c8" stroke-width="4"/>
+            <path d="M50,40 C300,45 430,70 500,120 S590,240 615,282" fill="none" stroke="#9ec0f0" stroke-width="4" stroke-dasharray="9 6"/>
+            <circle cx="560" cy="80" r="10" fill="#f0a530" stroke="#2a1b00" stroke-width="2"/>
+            <text x="452" y="70" font-size="13" font-weight="700" fill="#18212e">clear: you</text>
+            <circle cx="510" cy="132" r="10" fill="#fff" stroke="#f0a530" stroke-width="4"/>
+            <text x="390" y="160" font-size="13" font-weight="700" fill="#18212e">fog / night: you</text>
+          </svg>
+          <div class="legend2"><div><i style="background:#3570c8"></i>Vision, clear</div><div><i style="background:#9ec0f0"></i>Vision, fog / night</div><div style="margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.45">Investing raises a curve.<br>Thresholds move you along it.</div></div>
+        </div>
+      </div>
+      <div class="thr">
+        <div class="panel"><h4>① Threshold: clear <span class="stagebadge">Judgment</span></h4>
+          <div class="slider2"><i style="width:55%"></i><b style="left:53%"></b></div><div class="ticks2"><span>Brake for anything</span><span>Brake only when sure</span></div>
+          <div class="read">Recall <b>0.97</b> · Precision <b>0.92</b><br>≈ <b class="warn">6 phantom brakes</b> and <b class="bad">0.3 missed</b> per 100K miles</div></div>
+        <div class="panel"><h4>② Threshold: fog / night <span class="stagebadge">Judgment</span></h4>
+          <div class="slider2"><i style="width:30%"></i><b style="left:28%"></b></div><div class="ticks2"><span>Brake for anything</span><span>Brake only when sure</span></div>
+          <div class="read">Recall <b class="bad">0.81</b> · Precision <b>0.62</b><br>≈ <b class="warn">31 phantom brakes</b> and <b class="bad">4.2 missed</b> per 100K miles</div></div>
+      </div>
+      <div class="judg"><b>Your judgment, in numbers:</b> this fog threshold treats <b>1 missed pedestrian as worth ≈ 15 phantom brakes</b>. Before Q1 you said <b>30</b>.</div>
+    </div>
+    <div class="col right">
+      <div class="panel"><div class="ptitle">Q1 briefing</div>
+        <div class="brief">Winter in Pittsburgh: <b>11 snow days and 6 fog nights</b> forecast. Rider complaints about phantom braking are up 20% across the industry. Budget this quarter: <b>$4.0M</b>.</div></div>
+      <div class="panel"><div class="ptitle">③ Invest (pick one) <span class="stagebadge data">Data</span></div>
+        <div class="opts">
+          <div class="opt on"><b>Rare-case fog data</b>$300K · fog curve up a little</div>
+          <div class="opt"><b>Add radar → hybrid</b>$3K per car · fog curve up</div>
+          <div class="opt"><b>Add lidar → fusion</b>$15K per car · 1 quarter offline</div>
+          <div class="opt"><b>Nothing</b>keep the cash</div>
+        </div></div>
+      <div class="panel"><div class="ptitle">④ What you measure <span class="stagebadge out">Outcome → data</span></div>
+        <div class="seg"><span class="on">Airbag-only (free)</span><span>Full telemetry (+$40K)</span></div></div>
+      <div class="panel"><div class="ptitle">We expect…</div>
+        <div class="log">Stage <span class="sel">Judgment ▾</span><br><b>Fewer missed pedestrians in fog, at the cost of more phantom brakes and some rider complaints.</b></div></div>
+      <div style="display:flex;justify-content:flex-end"><div class="btnw">Run Q1 →</div></div>
+    </div>
+  </div>
+  <div class="desk-tag">Mockup · sample data</div>
+</div></body></html>
