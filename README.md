@@ -1,4 +1,4 @@
-# The Fog Line (15-114 final project)
+# Case Simulations: The Fog Line (15-114 final project)
 
 A single-player simulation built on my Tesla vs. Waymo teaching case. Design: [GAME_DESIGN.md](GAME_DESIGN.md) · assessment: [docs/assessment.md](docs/assessment.md) · prompts: [PROMPT_LOG.md](PROMPT_LOG.md).
 

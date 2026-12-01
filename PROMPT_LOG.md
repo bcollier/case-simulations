@@ -504,6 +504,14 @@ yes
 
 **What came back:** No Vercel or Supabase CLI is installed, and my other apps deploy through Vercel's GitHub integration, so Claude followed the same path. It added `DEPLOY.md`, a step-by-step checklist (create the Supabase table, import the repo in Vercel, set six environment variables), and `scripts/smoke.py`, which plays a full run against the live URL with an optional AI debrief. The smoke test passes against a local server. The account and API-key steps are mine.
 
+### 49. Tue 2026-12-01, morning: a better repo name
+
+```
+rename this repo to something more meaningful, what should we call this?
+```
+
+**What came back:** Four options: `case-sims`, `ai-case-sims`, `fog-line` and `case-simulations`. I picked `case-simulations`, since the repo holds a system of AI case simulations (The Fog Line now, Hidden Wallets next, and the shared platform). Claude renamed the GitHub repo to bcollier/case-simulations (the old URL redirects) and updated the references in pull requests #3 and #4. The local folder keeps its old name.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
