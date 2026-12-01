@@ -512,6 +512,14 @@ rename this repo to something more meaningful, what should we call this?
 
 **What came back:** Four options: `case-sims`, `ai-case-sims`, `fog-line` and `case-simulations`. I picked `case-simulations`, since the repo holds a system of AI case simulations (The Fog Line now, Hidden Wallets next, and the shared platform). Claude renamed the GitHub repo to bcollier/case-simulations (the old URL redirects) and updated the references in pull requests #3 and #4. The local folder keeps its old name.
 
+### 50. Tue 2026-12-01: next steps
+
+```
+walk me through next steps
+```
+
+**What came back:** An ordered plan: deploy (Supabase table, Vercel import, environment variables), a smoke test and one live AI-debrief run, a personal playthrough, small polish, then volunteer testing with the pre/post check, then the course deliverables (demo video and oral-exam prep) and the v1.1 hand-written feature.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
