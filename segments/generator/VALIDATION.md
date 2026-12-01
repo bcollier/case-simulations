@@ -78,7 +78,7 @@ Recall = recall of the best cluster with precision ≥ 0.5 (SPEC §5). Full numb
 ## Reproduce
 
 ```
-cd /Users/bcollier/Code/final-project-15114/segments
+cd segments   # from the repo root
 /opt/anaconda3/bin/python generator/generate.py                 # about 10 s: data/, instructor/answer_key.csv
 /opt/anaconda3/bin/python generator/validate.py                 # about 1-5 min: figures/, validation_results.json
 /opt/anaconda3/bin/python generator/validate.py --no-figs       # metrics only
