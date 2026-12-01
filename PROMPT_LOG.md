@@ -520,6 +520,14 @@ walk me through next steps
 
 **What came back:** An ordered plan: deploy (Supabase table, Vercel import, environment variables), a smoke test and one live AI-debrief run, a personal playthrough, small polish, then volunteer testing with the pre/post check, then the course deliverables (demo video and oral-exam prep) and the v1.1 hand-written feature.
 
+### 51. Tue 2026-12-01: why "The Fog Line"?
+
+```
+why is this called the fog line
+```
+
+**What came back:** Claude explained the name it gave the game in the first design. A fog line is the solid white line at the edge of a road, painted so drivers can stay on course when they can't see. In the game, fog is where camera-only perception fails, and the "line" is the braking threshold each student sets: where the car decides it has seen enough to stop. It is also the line between what the dashboard shows and what actually happened. Claude offered to rename it.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
