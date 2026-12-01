@@ -496,6 +496,14 @@ for this project you can add code or documnetations by PR only (no editing main)
 
 **What came back:** Claude kept all work on the `design-docs` branch for pull request #1, then squash-merged it into `main`. Future changes go through new pull requests.
 
+### 48. Tue 2026-12-01, morning: deploy
+
+```
+yes
+```
+
+**What came back:** No Vercel or Supabase CLI is installed, and my other apps deploy through Vercel's GitHub integration, so Claude followed the same path. It added `DEPLOY.md`, a step-by-step checklist (create the Supabase table, import the repo in Vercel, set six environment variables), and `scripts/smoke.py`, which plays a full run against the live URL with an optional AI debrief. The smoke test passes against a local server. The account and API-key steps are mine.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
