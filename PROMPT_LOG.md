@@ -528,6 +528,16 @@ why is this called the fog line
 
 **What came back:** Claude explained the name it gave the game in the first design. A fog line is the solid white line at the edge of a road, painted so drivers can stay on course when they can't see. In the game, fog is where camera-only perception fails, and the "line" is the braking threshold each student sets: where the car decides it has seen enough to stop. It is also the line between what the dashboard shows and what actually happened. Claude offered to rename it.
 
+### 52. Tue 2026-12-01: Supabase URL and key
+
+```
+how do I get project url and service key do it for me
+```
+
+(with a screenshot of the Supabase API Keys page)
+
+**What came back:** Claude read the project URL from the dashboard address (https://<project-ref>.supabase.co). It does not copy or paste secret keys itself, so it gave the clicks to create a dedicated `fogline` secret key and paste it into Vercel. It offered to create the `fog_runs` table in the SQL editor.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
