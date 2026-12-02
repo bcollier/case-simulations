@@ -19,6 +19,14 @@
 
 ![Learning objectives](docs/img/learning-objectives.png)
 
+By the end of this exercise, students will be able to:
+
+1. **Metric trade-off:** choose a decision threshold for an AI classifier by weighing the cost of false positives (phantom brakes) against false negatives (missed pedestrians), and explain the precision and recall that result.
+2. **Strategic framework:** apply the Prediction Machines framework (data, prediction, judgment, action, outcome) to separate what the model predicts from the judgment the company must own.
+3. **Move the curve or move along it:** decide when to pay to improve the model (sensors, rare-case data) rather than retune the threshold, using cost, accuracy, explainability and scalability trade-offs between camera-only and sensor fusion.
+4. **Honest evaluation and monitoring:** evaluate a reported safety metric by checking what its numerator and denominator count, and design monitoring that would catch performance drift when conditions change.
+5. **Recommend and defend:** make and defend an AI deployment recommendation to non-technical executives, citing evidence, naming who bears the cost of each error type, and the result that would change the decision.
+
 ![Course fit](docs/img/course-fit.png)
 
 ---
