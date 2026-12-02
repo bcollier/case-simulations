@@ -1,7 +1,23 @@
 """Learning measures: pre/post check scoring and in-game measures G1-G5
 (docs/assessment.md). Statuses: "shown", "partly", "not yet".
+
+G1 (LO1) threshold:  in quarters run on fog nights, the true catch rate met 95%
+                     without flagging far more than needed (recall < 0.985).
+G2 (LO2) stages:     the student named the Prediction Machines stage of their
+                     main move correctly (threshold/fog service = Judgment,
+                     team = Action, upgrade = Prediction or Data, measurement = Outcome).
+G3 (LO3) curve:      when the current stack could not reach 95% within the team's
+                     capacity, the student staffed up, upgraded or paused rather
+                     than raising the threshold below the permit.
+G4 (LO4) evaluation: briefing-folder ratings (4 of 5 match) and replay review in
+                     at least 2 quarters.
+LO5 comes from the debrief rubric.
 """
+from . import engine
 from .scenario import CHECK_ITEMS, EVIDENCE_CARDS
+
+LEVER_STAGES = {"threshold": {"Judgment"}, "fog_service": {"Judgment"}, "team": {"Action"},
+                "invest": {"Prediction", "Data"}, "measure": {"Outcome", "Data"}}
 
 
 def score_check(form: str, answers: dict) -> dict:
@@ -15,9 +31,7 @@ def score_check(form: str, answers: dict) -> dict:
         if it["kind"] == "numbers":
             ok = isinstance(a, dict) and all(
                 _num(a.get(f)) is not None and abs(_num(a.get(f)) - it["answer"][f]) <= 0.02 for f in it["fields"])
-        elif it["kind"] == "choice":
-            ok = a == it["answer"]
-        else:  # sort
+        else:
             ok = a == it["answer"]
         per_item[it["id"]] = 1 if ok else 0
         per_lo.setdefault(it["lo"], [0, 0])
@@ -34,80 +48,52 @@ def _num(x):
         return None
 
 
-def _status(hits: int, total: int, shown_at: float, partly_at: float) -> str:
+def _status(hits: int, total: int, shown_at: float = 0.75, partly_at: float = 0.5) -> str:
     if total == 0:
         return "not yet"
     share = hits / total
     return "shown" if share >= shown_at else "partly" if share >= partly_at else "not yet"
 
 
-def g1_threshold_consistency(run):
-    stated = run.get("stated_ratio")
-    hits = 0
+def g1_threshold(run):
+    qs = [q for q in run["quarters"] if q["results"]["operated"]]
+    hits = sum(1 for q in qs if engine.PERMIT_RECALL - 1e-9 <= q["results"]["recall"] < 0.985)
+    return {"hits": hits, "of": len(qs), "status": _status(hits, len(qs))}
+
+
+def g2_stages(run):
+    qs = run["quarters"]
+    hits = sum(1 for q in qs if q["decision"].get("main_stage") in LEVER_STAGES.get(q["decision"].get("main_lever"), set()))
+    return {"hits": hits, "of": len(qs), "status": _status(hits, len(qs))}
+
+
+def g3_curve(run):
+    hits = tested = 0
     for q in run["quarters"]:
-        implied = q["implied_ratio"]["fog"]
-        explained = q["decision"].get("expect_stage") == "Judgment" and len(q["decision"].get("expect_text", "")) > 20
-        if stated and implied and (stated / 2 <= implied <= stated * 2 or explained):
-            hits += 1
-    return {"hits": hits, "of": len(run["quarters"]), "status": _status(hits, len(run["quarters"]), 0.75, 0.5)}
+        b, d, r = q["before"], q["decision"], q["results"]
+        t95 = q["permit_threshold"]
+        need = engine.night(b["stack"], t95, b["fog_data"], r["per_night"]["hazards"] or 1, d["team"])
+        if need["flags"] <= need["capacity"]:
+            continue  # the threshold alone could meet both rules: nothing to test
+        tested += 1
+        addressed = (not r["operated"]) or d["invest"] in ("radar", "lidar", "fog_data") \
+            or (r["permit"]["recall_ok"] and r["permit"]["stalls_ok"])
+        hits += 1 if addressed else 0
+    return {"hits": hits, "of": tested, "status": _status(hits, tested) if tested else "shown"}
 
 
-def g2_condition_awareness(run):
-    hits = sum(1 for q in run["quarters"]
-               if abs(q["decision"]["fog_threshold"] - q["decision"]["clear_threshold"]) >= 0.1)
-    return {"hits": hits, "of": len(run["quarters"]), "status": _status(hits, len(run["quarters"]), 0.75, 0.5)}
-
-
-def _changed_stages(prev, cur):
-    stages = set()
-    if prev is None or abs(cur["clear_threshold"] - prev["clear_threshold"]) >= 0.05 \
-            or abs(cur["fog_threshold"] - prev["fog_threshold"]) >= 0.05:
-        stages.add("Judgment")
-    if cur["invest"] != "none":
-        stages.update({"Data", "Prediction"})
-    if prev is None or cur["telemetry"] != prev["telemetry"]:
-        stages.update({"Outcome", "Data"})
-    return stages
-
-
-def g3_stage_tags(run):
-    hits, prev = 0, None
-    for q in run["quarters"]:
-        d = q["decision"]
-        if d.get("expect_stage") in _changed_stages(prev, d):
-            hits += 1
-        prev = d
-    return {"hits": hits, "of": len(run["quarters"]), "status": _status(hits, len(run["quarters"]), 0.75, 0.5)}
-
-
-def g4_investment_fit(run):
-    hits, prev_results = 0, None
-    for q in run["quarters"]:
-        invested_fog = q["decision"]["invest"] in ("fog_data", "radar", "lidar")
-        if prev_results is None:
-            fog_dominated = True  # Q1: the briefing says fog season is coming
-        else:
-            fog_err = prev_results["fog"]["fn_true"] * 20 + prev_results["fog"]["fp"]
-            clear_err = prev_results["clear"]["fn_true"] * 20 + prev_results["clear"]["fp"]
-            fog_dominated = fog_err > clear_err
-        if invested_fog == fog_dominated:
-            hits += 1
-        prev_results = q["results"]
-    return {"hits": hits, "of": len(run["quarters"]), "status": _status(hits, len(run["quarters"]), 0.75, 0.5)}
-
-
-def g5_evidence(run):
+def g4_evaluation(run):
     ratings = run.get("evidence", {})
-    hits = sum(1 for c in EVIDENCE_CARDS if ratings.get(c["id"], {}).get("rating") == c["key"])
-    return {"hits": hits, "of": len(EVIDENCE_CARDS), "status": "shown" if hits >= 5 else "partly" if hits >= 3 else "not yet"}
+    right = sum(1 for c in EVIDENCE_CARDS if ratings.get(c["id"], {}).get("rating") == c["key"])
+    replays = sum(1 for q in run["quarters"] if q["decision"]["measure"] == "replay")
+    parts = (right >= len(EVIDENCE_CARDS) - 1) + (replays >= 2)
+    return {"hits": right, "of": len(EVIDENCE_CARDS), "replay_quarters": replays,
+            "status": "shown" if parts == 2 else "partly" if parts == 1 else "not yet"}
 
 
 def objective_status(run, rubric_avg=None):
     """Status per learning objective for the final screen."""
-    g = {"G1": g1_threshold_consistency(run), "G2": g2_condition_awareness(run),
-         "G3": g3_stage_tags(run), "G4": g4_investment_fit(run), "G5": g5_evidence(run)}
-    rank = {"not yet": 0, "partly": 1, "shown": 2}
-    inv = {v: k for k, v in rank.items()}
-    lo1 = inv[min(rank[g["G1"]["status"]], rank[g["G2"]["status"]])]  # needs both consistency and fog-vs-clear awareness
+    g = {"G1": g1_threshold(run), "G2": g2_stages(run), "G3": g3_curve(run), "G4": g4_evaluation(run)}
     lo5 = "not yet" if rubric_avg is None else "shown" if rubric_avg >= 4 else "partly" if rubric_avg >= 2 else "not yet"
-    return {"measures": g, "objectives": {1: lo1, 2: g["G3"]["status"], 3: g["G4"]["status"], 4: g["G5"]["status"], 5: lo5}}
+    return {"measures": g, "objectives": {1: g["G1"]["status"], 2: g["G2"]["status"], 3: g["G3"]["status"],
+                                          4: g["G4"]["status"], 5: lo5}}

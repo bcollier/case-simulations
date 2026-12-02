@@ -570,6 +570,115 @@ where are the learning objectives in github
 
 **What came back:** They were in `GAME_DESIGN.md` under "Learning objectives", but only as an image, which makes them hard to find, search or copy. Claude added the five objectives as plain text under the image.
 
+### 57. Wed 2026-12-02: launch screen is boring
+
+```
+first issue, the launch screen is basic and boring, my guess is the overall esthetic is boring. I don't want it to look like an AI generated app. It should look inviting, like an educational game. clean, polished, with visuals (generated images of logos and robotaxi's etc) in the app
+```
+
+(with a screenshot of the live launch screen)
+
+**What came back:** I told Claude to collect playtest notes without changing code until I asked for a summary. Claude saved this as note 1 in a local notes file and also flagged two bugs in my screenshot: the header title was cut off, and the progress bar said "Pre-check" on the welcome screen.
+
+### 58. Wed 2026-12-02: ask for Andrew ID
+
+```
+this screen should ask for andrew id
+```
+
+**What came back:** Saved as note 2. Claude planned to put the Andrew ID on the final screen and in the CSV export, and to keep it out of anything sent to the AI.
+
+### 59. Wed 2026-12-02: no orientation, confusing evidence screen
+
+```
+there is really no orientation it just drops you in and asks totally unprompted questions 
+
+I don't understand this "rate the evidence screen" so far this simulation is awful
+```
+
+(with a screenshot of the rate-the-evidence screen)
+
+**What came back:** Saved as notes 3 and 4. Claude agreed: Start jumped straight into a quiz with no story, and the evidence screen was a form with six identical button rows that never said why you were rating claims or what the ratings did.
+
+### 60. Wed 2026-12-02: buttons don't respond
+
+```
+I can't lcick the trust, discount, or reject buttons on any of those
+```
+
+**What came back:** Saved as note 5. Claude found the bug: clicks were recorded, but there was no style for the selected state, so nothing visibly changed. It gave me a workaround to keep playing.
+
+### 61. Wed 2026-12-02: stop the playthrough and redesign
+
+```
+how are students supposed to answer this question? I don't even like this tradeoff, students are asked to reason about acceptable deaths as a trade off to "conveniance" or something, I don't understand the goal. if the goal is about tradeoff of metrics pick something that makes more sense. fix this bug before I continue. actually I'm not going to do a playthrough, make this better now. the orietnation is awful, I'm asked to make decisions about stuff seemingly randomly with no data or reason to justify the decision, this simulation is so far hot garbage. make significant improvements. decisions should be meaningful, this is AI slop
+[Request interrupted by user] this question
+```
+
+(with a screenshot of the "1 missed pedestrian = __ phantom brakes" question)
+
+**What came back:** I stopped playtesting and asked for a redesign. Claude replaced the trade-off: the city permit now requires flagging 95% of real hazards on fog nights (a recall floor), and every flag goes to a remote-assist team with limited capacity, so false alarms become stalled cars. Students choose the threshold, team size, upgrades, fog-night service and how they measure misses, and every number they need is on screen or held by a character. Claude also rebuilt the engine, scoring, debrief and every screen, and fixed the button bug.
+
+### 62. Wed 2026-12-02: interviewable characters with voices
+
+```
+there should be characters that students interview to get information, either by text or over audio. give each character a different elevenlabs voice. make a diversity of gender and nationality, and the voices should match. students should be able to engage either typing and receiving text, typing text and hearing responses through audio + text, or a fully audio conversation (with it transcribed in front of them)
+```
+
+**What came back:** Claude added five characters played by Claude (Ingrid, Marco, Dana, Priya, Kenji) with different genders and backgrounds, and three modes: type, type and listen, and talk with a live transcript. Speech uses ElevenLabs text-to-speech and speech-to-text. Voices stay off until an ElevenLabs key is set; `scripts/pick_voices.py` finds matching voices by gender and accent.
+
+### 63. Wed 2026-12-02: generated avatars
+
+```
+the characters should have avatars generated from chatgpt tools, and look as professional and clean as possible
+```
+
+**What came back:** Claude wrote `scripts/make_avatars.py`, which asks OpenAI's image API for studio-headshot portraits of fictional people. The first try failed because my OpenAI key had no credits; until the photos exist, the game shows initials.
+
+### 64. Wed 2026-12-02: text me
+
+```
+text me when your ready
+```
+
+**What came back:** Claude said it would text me once the redesign was deployed.
+
+### 65. Wed 2026-12-02: private information and leads
+
+```
+students should have real information to make decisions, and should understand (roughly) what the consequences of their decisions are. The interview with characters for information should have private information that the student needs to get when possible, but it shouldn't be dumped on them as soon as they say hello. say something like "your boss told you to talk to martha and ask about getting safety date to help with X decision" etc
+```
+
+**What came back:** Claude gave each character facts they share freely and secrets they share only when asked about that topic. Ingrid, the board chair, hands out leads such as "Ask Marco how many flags one operator can answer". Until a secret is found, the matching number shows as unknown on the decision screen, with a link to the person who knows it.
+
+### 66. Wed 2026-12-02: clearer title, fun orientation, mentor, cost logging
+
+```
+the name should contain more information about what it is "The fog line" at the top tells me literally nothing. say something like "The Fog Line: An AI Strategy Simulation" or whatever this is . studetns should have the background of the company. maybe a short generated 30 second video? don't make them read a huge block of text, tell them about the game in a fun way. the way you would do a fun orientiation in a videogame. a practice round. animations. buttons and arrows that pop out and help guide you as to what is next, and how to think about the decision.
+
+actually, maybe that's a good mechanic. an "ask my mentor" button where students can ask for help. it will be an AI with full knowledge of how the game works and what the student needs to do so it can coach them through the next steps.
+
+if we have not already done so I want all calls to anthropic logged and costs logged and visible on the instructor screen.
+```
+
+**What came back:** Claude renamed the header to "The Fog Line: An AI Strategy Simulation" and replaced the text intro with a six-scene animated opening that auto-advances. It added a guided practice night with pop-out coach marks, and an "Ask my mentor" button (Sam, an AI coach who knows the game and the student's progress but points to characters instead of giving away their facts). Every Anthropic and ElevenLabs call is now logged on the run with tokens, time and estimated cost, and a new instructor dashboard at `/instructor.html` sums them.
+
+### 67. Wed 2026-12-02: which OpenAI key?
+
+```
+how do I know what API key you are using for openAI? I have a few
+```
+
+**What came back:** Claude showed a masked fingerprint: a service-account key set in `~/.zshrc`, with a second project key commented out below it. It never printed the full key.
+
+### 68. Wed 2026-12-02: OpenAI credits added
+
+```
+I added OPenAI money credits
+```
+
+**What came back:** Claude reran the avatar script. `gpt-image-1` no longer exists for my key, so Claude listed the available image models and switched to `gpt-image-2`.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

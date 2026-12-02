@@ -1,0 +1,60 @@
+"""Generate character avatars with OpenAI's image API (the model behind ChatGPT images).
+
+    OPENAI_API_KEY=... python3 scripts/make_avatars.py [character_id ...]
+
+Writes public/img/avatar-<id>.png (1024px), then the caller converts to 512px JPEG.
+Fictional people only; prompts describe a consistent studio-headshot style.
+"""
+import base64
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "img")
+MODELS = [os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")]
+
+STYLE = ("Professional corporate headshot photograph of a fictional person. Head and shoulders, centered, facing the camera "
+         "with a slight turn, warm confident expression, natural skin texture, soft diffused studio key light, "
+         "plain seamless background in muted blue-gray (#DCE3EA), shallow depth of field, 85mm lens, "
+         "clean high-end editorial look, no text, no logos, no jewelry glare.")
+
+PEOPLE = {
+    "dana": "A Ghanaian-British woman in her late 30s, head of perception at a robotaxi company. Short natural coily hair, "
+            "thin dark-rimmed glasses, charcoal crew-neck sweater over a white collar.",
+    "marco": "A Mexican man in his early 40s, remote-assist operations lead. Short dark hair with a little gray at the temples, "
+             "trimmed beard, navy work shirt with sleeves rolled, a slim headset resting around his neck.",
+    "priya": "An Indian-American woman in her mid 40s, a city government permit officer. Shoulder-length dark hair, "
+             "navy blazer over a light blouse, a simple city ID badge on a lanyard.",
+    "kenji": "A Japanese man in his mid 30s, a sensor-company sales engineer. Neat short black hair, "
+             "light gray suit jacket, open-collar white shirt, no tie.",
+    "ingrid": "A Norwegian woman in her late 50s, board chair of a startup. Silver-blond hair in a neat bob, "
+              "black tailored blazer, small pearl earrings.",
+}
+
+
+def generate(cid: str) -> str:
+    prompt = f"{STYLE} Subject: {PEOPLE[cid]}"
+    last = None
+    for model in MODELS:
+        body = json.dumps({"model": model, "prompt": prompt, "size": "1024x1024", "quality": "high", "n": 1}).encode()
+        req = urllib.request.Request("https://api.openai.com/v1/images/generations", data=body, method="POST",
+                                     headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
+                                              "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.loads(r.read())
+            path = os.path.join(OUT, f"avatar-{cid}.png")
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(data["data"][0]["b64_json"]))
+            return f"{cid}: {model} -> {path}"
+        except urllib.error.HTTPError as e:
+            last = f"{model}: HTTP {e.code} {e.read()[:200]!r}"
+    return f"{cid}: FAILED {last}"
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for cid in sys.argv[1:] or PEOPLE:
+        print(generate(cid), flush=True)

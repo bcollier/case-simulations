@@ -1,8 +1,8 @@
 # Case Simulations: The Fog Line (15-114 final project)
 
-A single-player simulation built on my Tesla vs. Waymo teaching case. Design: [GAME_DESIGN.md](GAME_DESIGN.md) · assessment: [docs/assessment.md](docs/assessment.md) · prompts: [PROMPT_LOG.md](PROMPT_LOG.md).
+**The Fog Line: An AI Strategy Simulation.** A single-player simulation built on my Tesla vs. Waymo teaching case. Design: [GAME_DESIGN.md](GAME_DESIGN.md) · assessment: [docs/assessment.md](docs/assessment.md) · prompts: [PROMPT_LOG.md](PROMPT_LOG.md).
 
-**Stack** (same as Slide Finder and Faculty Twin): Python + FastAPI on Vercel, plain HTML/JS in `public/`, Supabase (REST) for runs, Claude via plain `httpx` for the AI board debrief.
+**Stack** (same as Slide Finder and Faculty Twin): Python + FastAPI on Vercel, plain HTML/JS in `public/`, Supabase (REST) for runs, Claude via plain `httpx` for the board debrief, character interviews and the mentor, and ElevenLabs for voices.
 
 **Versions:** v1.0 is built with Claude Code, including `fogline/engine.py` (detector precision-recall curves + quarter step function). Ben's hand-written contribution is a **v1.1 feature**, added after v1.0 works.
 
@@ -16,10 +16,37 @@ uv run --no-project --with-requirements requirements-dev.txt uvicorn main:app --
 # open http://localhost:8000  (runs are stored in local/fogline.db)
 ```
 
+## Environment variables
+
+| Name | Needed for |
+|---|---|
+| `ANTHROPIC_API_KEY` | Board debrief, character interviews, mentor (offline fallbacks without it) |
+| `FOG_MODEL` | Debrief model, default `claude-opus-5-5` |
+| `FOG_CHAT_MODEL` | Interviews and mentor, default `claude-sonnet-5-5` (faster replies for voice) |
+| `ELEVENLABS_API_KEY` | Character voices and speech-to-text. Voices stay off without it |
+| `ELEVENLABS_TTS_MODEL` / `ELEVENLABS_STT_MODEL` | Defaults `eleven_flash_v2_5` and `scribe_v2` |
+| `ELEVENLABS_TTS_PER_1K_CHARS` / `ELEVENLABS_STT_PER_HOUR` | Cost estimates for the log, defaults `0.10` and `0.40` (US dollars) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Run storage (local SQLite without them) |
+| `FOG_CODE_SECRET`, `FOG_ADMIN_KEY` | Completion codes; instructor dashboard and CSV |
+
+## Instructor dashboard
+
+Open `/instructor.html` and sign in with `FOG_ADMIN_KEY`. It shows every run (Andrew ID, phase, permit outcome, facts found), every Anthropic and ElevenLabs call with tokens, time and estimated cost, totals by purpose, and a class CSV download.
+
+## Asset scripts
+
+```bash
+python3 scripts/make_avatars.py            # character portraits via OpenAI (OPENAI_API_KEY, model gpt-image-2)
+python3 scripts/pick_voices.py             # list matching ElevenLabs voices (ELEVENLABS_API_KEY)
+python3 scripts/pick_voices.py --add       # add the best match per character to your ElevenLabs library
+```
+
+Put the voice IDs it prints into `voice_id` for each character in `fogline/scenario.py`.
+
 ## Test
 
 ```bash
 uv run --no-project --with-requirements requirements-dev.txt python -m pytest -q tests
 ```
 
-`tests/test_engine.py` checks the engine's contract (thresholds trade recall for precision, fog is harder than clear, fusion beats vision in fog, logging and cost rules).
+`tests/test_engine.py` checks the engine's contract (the threshold trades recall for precision, sensors raise the curve, more operators mean fewer stalls, incident reports undercount, upgrades take effect next quarter). `tests/test_game.py` plays a full run through the API, including an interview that unlocks a number.

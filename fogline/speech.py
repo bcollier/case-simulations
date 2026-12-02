@@ -1,0 +1,70 @@
+"""ElevenLabs text-to-speech (each character's voice) and speech-to-text (the
+student's spoken question). Plain httpx, same endpoints as Faculty Twin.
+
+TTS: POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128
+     header xi-api-key, body {"text", "model_id"}; returns audio/mpeg.
+STT: POST https://api.elevenlabs.io/v1/speech-to-text, multipart: file, model_id
+     (scribe_v2; checked against elevenlabs.io/docs Dec 2026); JSON with "text".
+The student's audio goes to ElevenLabs for transcription only; nothing else about them is sent.
+"""
+import time
+
+import httpx
+
+from . import config, usage
+
+TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
+TIMEOUT = httpx.Timeout(45.0, connect=5.0)
+MAX_TTS_CHARS = 600
+MAX_AUDIO_BYTES = 4_000_000   # Vercel request limit is 4.5MB; ~2 minutes of opus audio
+
+
+class SpeechError(RuntimeError):
+    pass
+
+
+def available() -> bool:
+    return bool(config.ELEVENLABS_API_KEY)
+
+
+def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> bytes:
+    if not available() or not voice_id:
+        raise SpeechError("Voice is not configured")
+    started, text = time.time(), text[:MAX_TTS_CHARS]
+    try:
+        r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": "mp3_44100_128"},
+                       headers={"xi-api-key": config.ELEVENLABS_API_KEY, "content-type": "application/json"},
+                       json={"text": text, "model_id": config.ELEVENLABS_TTS_MODEL}, timeout=TIMEOUT)
+    except httpx.HTTPError as exc:
+        usage.record(run, "elevenlabs", purpose, config.ELEVENLABS_TTS_MODEL, started, f"error {type(exc).__name__}")
+        raise SpeechError("Voice service unreachable") from exc
+    ok = r.status_code == 200
+    usage.record(run, "elevenlabs", purpose, config.ELEVENLABS_TTS_MODEL, started, "ok" if ok else f"error {r.status_code}",
+                 len(text) / 1000 * usage.TTS_PER_1K_CHARS if ok else 0.0, characters=len(text))
+    if not ok:
+        raise SpeechError(f"ElevenLabs TTS failed ({r.status_code})")
+    return r.content
+
+
+def stt(audio: bytes, content_type: str, run: dict = None) -> str:
+    if not available():
+        raise SpeechError("Voice is not configured")
+    started = time.time()
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise SpeechError("Recording too long; keep questions under a minute")
+    ext = "webm" if "webm" in content_type else "mp4" if "mp4" in content_type else "ogg" if "ogg" in content_type else "wav"
+    try:
+        r = httpx.post(STT_URL, headers={"xi-api-key": config.ELEVENLABS_API_KEY},
+                       data={"model_id": config.ELEVENLABS_STT_MODEL, "language_code": "en"},
+                       files={"file": (f"question.{ext}", audio, content_type or "application/octet-stream")}, timeout=TIMEOUT)
+    except httpx.HTTPError as exc:
+        usage.record(run, "elevenlabs", "stt", config.ELEVENLABS_STT_MODEL, started, f"error {type(exc).__name__}")
+        raise SpeechError("Voice service unreachable") from exc
+    ok = r.status_code == 200
+    seconds = len(audio) / 4000   # ~32 kbps opus; an estimate for the cost log
+    usage.record(run, "elevenlabs", "stt", config.ELEVENLABS_STT_MODEL, started, "ok" if ok else f"error {r.status_code}",
+                 seconds / 3600 * usage.STT_PER_HOUR if ok else 0.0, audio_seconds=round(seconds, 1))
+    if not ok:
+        raise SpeechError(f"ElevenLabs transcription failed ({r.status_code})")
+    return (r.json().get("text") or "").strip()

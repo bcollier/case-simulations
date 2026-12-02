@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Line Instructor</title>
+<link rel="icon" href="/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/instructor.html"><img src="/img/logo-mark.svg" alt=""><span>The Fog Line: instructor view</span></a></header>
+<main class="page" id="main">
+  <form class="card" id="login" style="max-width:520px">
+    <h2>Instructor sign-in</h2>
+    <label class="field" for="key">Admin key (FOG_ADMIN_KEY)</label>
+    <input id="key" type="password" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit">Open the dashboard</button>
+  </form>
+  <div id="dash" hidden></div>
+</main>
+<script src="/instructor.js"></script>
+</body>
+</html>

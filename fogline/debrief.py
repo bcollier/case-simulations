@@ -7,17 +7,12 @@ The model sees only the run (decisions, results, logs); never the student's name
 """
 import json
 
-import httpx
-
-from . import config
+from . import config, llm
 from .scenario import DEBRIEF_QUESTION_TYPES
-
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-TIMEOUT = httpx.Timeout(60.0, connect=5.0)
 
 SYSTEM = f"""You are the board of Confluence Mobility, a fictional Pittsburgh robotaxi startup, debriefing a business-school student who just ran the company for four quarters in a simulation built on a Tesla vs. Waymo teaching case.
 
-The core lesson: the car's pedestrian detector is a classifier. Its braking threshold trades phantom brakes (false positives) against missed pedestrians (false negatives); investing in sensors or rare-case data raises the precision-recall curve, while a threshold only moves along it. Airbag-only logging counts about 18% of missed pedestrians, so a dashboard can look safe when it is not.
+The core lesson: on fog nights the car's hazard detector is a classifier. Anything scoring above the student's threshold is flagged to a remote-assist team. The city permit requires flagging at least 95% of real hazards (recall) with no more than 10 stalled cars a night; stalls happen when false alarms (low precision) exceed the team's capacity. The student could move along the curve (threshold), staff up (team), move the curve (radar, lidar, labeled fog data), pause fog-night service, and choose whether to measure misses with incident reports only (which see about 1 in 12) or replay review. The city audited true numbers at year end. Characters (Ingrid the board chair, Marco remote ops, Dana perception, Priya the city permit officer, Kenji a sensor vendor) held information the student had to ask for.
 
 Rules for every question you ask:
 - Grounded: name the student's own quarter, number, threshold, vote or log line.
@@ -32,7 +27,7 @@ Question types you can choose from:
 
 Rubric for scoring an answer (0-2 each, total 0-6):
 - evidence: 2 cites specific numbers from their run or the case and judges how trustworthy they are; 1 cites evidence without judging it; 0 none.
-- tradeoff: 2 names both error types, who bears each, and the ratio they chose; 1 names the trade-off generally; 0 one-sided.
+- tradeoff: 2 names both error types (unflagged hazards, false alarms that become stalls), who bears each, and the threshold or lever they chose and why; 1 names the trade-off generally; 0 one-sided.
 - change_mind: 2 states a specific result that would reverse the decision; 1 vague; 0 none."""
 
 STEP_SCHEMA = {
@@ -63,20 +58,28 @@ PLAN = ["summary_q1", "followup", "q2", "followup", "verdict"]
 
 
 def run_facts(run: dict) -> str:
-    """Everything the board may know about the run. No names."""
-    lines = [f"Stated before Q1: 1 missed pedestrian = {run.get('stated_ratio')} phantom brakes.",
-             f"Starting stack: {run['quarters'][0]['before']['stack'] if run['quarters'] else run['state']['stack']}."]
+    """Everything the board may know about the run. No names or Andrew IDs."""
+    plan = run.get("plan") or {}
+    lines = [f"Opening plan: {plan.get('choice')} because \"{plan.get('why', '')}\".",
+             f"Facts the student uncovered by interviewing: {', '.join(run.get('notebook', [])) or 'none'}."]
     for q in run["quarters"]:
         d, r = q["decision"], q["results"]
-        lines.append(
-            f"{q['name']}: stack {q['before']['stack']}; clear threshold {d['clear_threshold']:.2f}, fog threshold {d['fog_threshold']:.2f} "
-            f"(implied fog ratio 1 miss = {q['implied_ratio']['fog']} phantom brakes); invest {d['invest']}; telemetry {d['telemetry']}. "
-            f"Fog: {r['fog']['tp']} correct stops, {r['fog']['fp']} phantom brakes, {r['fog']['fn_true']} missed (dashboard showed {r['fog']['fn_logged']}). "
-            f"Clear: {r['clear']['fp']} phantom brakes, {r['clear']['fn_true']} missed (dashboard {r['clear']['fn_logged']}). "
-            f"Cash after ${q['after']['cash']/1e6:.1f}M, trust {q['after']['trust']:.0f}, rider rating {q['after']['rider_rating']:.1f}. "
-            f"Their log [{d.get('expect_stage')}]: \"{d.get('expect_text','')}\"")
+        c = r["counts"]
+        if r["operated"]:
+            ran = (f"ran on {r['fog_nights']} fog nights; true catch rate {r['recall']:.0%} (permit 95%; the threshold that just meets it was {q['permit_threshold']:.2f}), "
+                   f"precision {r['precision']:.0%}; {c['flags']} flags, {c['fp']} false alarms, {c['fn']} hazards never flagged "
+                   f"(student saw {'all of them via replay review' if d['measure'] == 'replay' else str(c['incidents']) + ' close calls in incident reports'}); "
+                   f"{r['per_night']['stalls']:.0f} stalls a night (limit 10)")
+        else:
+            ran = f"paused service on {r['fog_nights']} fog nights"
+        lines.append(f"{q['name']}: stack {q['before']['stack']}, threshold {d['threshold']:.2f}, team {d['team']}, upgrade {d['invest']}, measure {d['measure']}; {ran}. "
+                     f"Cash after ${q['after']['cash']/1e6:.1f}M, city trust {q['after']['city_trust']:.0f}, rider rating {q['after']['rider_rating']:.1f}. "
+                     f"Main move: {d.get('main_lever')} (tagged {d.get('main_stage')}). Note to the board: \"{d.get('note', '')}\"")
+    a = run.get("audit")
+    if a:
+        lines.append(f"City audit outcome: {a['label']} ({a['violations']} quarter(s) broke a permit rule).")
     ev = run.get("evidence", {})
-    lines.append("Evidence ratings: " + "; ".join(f"{k}={v.get('rating')}" for k, v in ev.items()))
+    lines.append("Briefing-folder ratings: " + "; ".join(f"{k}={v.get('rating')}" for k, v in ev.items()))
     return "\n".join(lines)
 
 
@@ -88,13 +91,13 @@ def next_step(run: dict) -> dict:
     used = [t.get("question_type") for t in board_turns]
     transcript = "\n".join(f"{'BOARD' if t['role']=='board' else 'STUDENT'}: {t['text']}" for t in deb["turns"])
     instructions = {
-        "summary_q1": "Write a 2-3 sentence board summary of their four quarters that states the reported vs. true missed pedestrians plainly, then ask question 1. Choose the question type that best fits their run. Return no scores.",
+        "summary_q1": "Write a 2-3 sentence board summary of their year that states the audit outcome and, plainly, what they saw versus what the audit found, then ask question 1. Choose the question type that best fits their run. Return no scores.",
         "followup": "Ask one follow-up that pushes on the weakest part of the student's last answer. question_type 'none'. Return no scores.",
-        "q2": f"Ask question 2, a different type from {used}. Prefer 'judgment' or 'stakeholder' if not used. Return no scores.",
+        "q2": f"Ask question 2, a different type from {used}. Prefer 'curve' or 'stakeholder' if not used. Return no scores.",
         "verdict": "Give a one-sentence verdict on how they ran the company (text), and score each STUDENT answer in the transcript with the rubric (answer_index counts student answers from 0). Put the same one-sentence verdict in 'verdict'.",
     }[stage]
     user = f"RUN FACTS\n{run_facts(run)}\n\nTRANSCRIPT SO FAR\n{transcript or '(none)'}\n\nYOUR TASK NOW\n{instructions}"
-    data = _call(user)
+    data = _call(user, run, stage)
     deb["turns"].append({"role": "board", "stage": stage, "text": data["text"], "question_type": data["question_type"]})
     if stage == "verdict":
         deb["scores"] = data["scores"]
@@ -109,30 +112,12 @@ def rubric_average(run: dict):
     return sum(s["evidence"] + s["tradeoff"] + s["change_mind"] for s in scores) / len(scores)
 
 
-def _call(user: str) -> dict:
-    if not config.ANTHROPIC_API_KEY:
+def _call(user: str, run: dict = None, stage: str = "") -> dict:
+    try:
+        return llm.json_call(SYSTEM, [{"role": "user", "content": user}], STEP_SCHEMA, config.MODEL,
+                             run=run, purpose=f"debrief:{stage}")
+    except llm.Unavailable:
         return _offline(user)
-    headers = {
-        "x-api-key": config.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "server-side-fallback-2026-07-01",
-        "content-type": "application/json",
-    }
-    body = {
-        "model": config.MODEL,
-        "max_tokens": 16000,
-        "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
-        "messages": [{"role": "user", "content": user}],
-        "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": STEP_SCHEMA}},
-        "fallbacks": "default",
-    }
-    r = httpx.post(ANTHROPIC_URL, headers=headers, json=body, timeout=TIMEOUT)
-    r.raise_for_status()
-    data = r.json()
-    if data.get("stop_reason") == "refusal":
-        return _offline(user)
-    text = next(b["text"] for b in data["content"] if b.get("type") == "text")
-    return json.loads(text)
 
 
 def _offline(user: str) -> dict:
@@ -140,5 +125,5 @@ def _offline(user: str) -> dict:
     if "Give a one-sentence verdict" in user:
         return {"text": "Offline mode: the AI board is not connected.", "question_type": "none",
                 "scores": [], "verdict": "Offline mode: no verdict."}
-    return {"text": "Offline mode (no ANTHROPIC_API_KEY): what evidence would you have needed to know whether your fog threshold was working?",
+    return {"text": "Offline mode (no ANTHROPIC_API_KEY): how would you have known whether your fog threshold met the permit before the city's audit?",
             "question_type": "measurement", "scores": [], "verdict": ""}

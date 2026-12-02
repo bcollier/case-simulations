@@ -16,15 +16,21 @@ Same setup as Faculty Twin and Slide Finder: Vercel imports the GitHub repo and 
 
 | Name | Value |
 |---|---|
-| `ANTHROPIC_API_KEY` | your Anthropic key (the AI board debrief) |
+| `ANTHROPIC_API_KEY` | your Anthropic key (board debrief, character interviews, mentor) |
 | `SUPABASE_URL` | Project URL from step 1 |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key from step 1 |
 | `FOG_CODE_SECRET` | any long random string (signs completion codes) |
-| `FOG_ADMIN_KEY` | any long random string (unlocks the CSV export) |
+| `FOG_ADMIN_KEY` | any long random string (unlocks the instructor dashboard and CSV) |
 | `FOG_MODEL` | `claude-opus-5-5` |
+| `ELEVENLABS_API_KEY` | your ElevenLabs key (character voices and speech-to-text) |
+| `FOG_CHAT_MODEL` | optional, default `claude-sonnet-5-5` (interviews and mentor) |
+| `ELEVENLABS_TTS_MODEL`, `ELEVENLABS_STT_MODEL` | optional, defaults `eleven_flash_v2_5` and `scribe_v2` |
+| `ELEVENLABS_TTS_PER_1K_CHARS`, `ELEVENLABS_STT_PER_HOUR` | optional cost-log rates, defaults `0.10` and `0.40` |
 
    For the two random strings, run `openssl rand -hex 24` in a terminal twice.
 4. Click **Deploy**.
+
+**Voices stay off** until `ELEVENLABS_API_KEY` is set in Vercel **and** each character's `voice_id` is filled in `fogline/scenario.py`. To pick voices, run `ELEVENLABS_API_KEY=... python3 scripts/pick_voices.py --add` locally and put the printed IDs in `scenario.py` through a pull request. Until then, students can still type with every character.
 
 ## 3. Check it
 
@@ -33,5 +39,6 @@ python3 scripts/smoke.py https://YOUR-DEPLOYMENT.vercel.app            # plays 4
 python3 scripts/smoke.py https://YOUR-DEPLOYMENT.vercel.app --debrief  # also runs the AI debrief (~$0.30)
 ```
 
-Then play once yourself in a browser. The CSV export for your class is at
-`https://YOUR-DEPLOYMENT.vercel.app/api/admin/export.csv?key=FOG_ADMIN_KEY`.
+Then play once yourself in a browser.
+
+**Instructor dashboard:** `https://YOUR-DEPLOYMENT.vercel.app/instructor.html`. Sign in with `FOG_ADMIN_KEY` to see runs, every Anthropic and ElevenLabs call with estimated cost, and the class CSV download.

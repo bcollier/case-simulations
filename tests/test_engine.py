@@ -1,79 +1,87 @@
-"""Contract tests for Ben's hand-written engine (fogline/engine.py).
-They skip until engine.py is implemented."""
+"""Contract tests for the engine (fogline/engine.py)."""
 import pytest
 
 from fogline import engine
 from fogline.scenario import QUARTERS, START_STATE
 
-try:
-    engine.operating_point("vision", "clear", 0.5, 0)
-    READY = True
-except NotImplementedError:
-    READY = False
-
-pytestmark = pytest.mark.skipif(not READY, reason="engine.py not written yet")
 THRESHOLDS = [i / 10 for i in range(11)]
 
 
 @pytest.mark.parametrize("stack", ["vision", "hybrid", "fusion"])
-@pytest.mark.parametrize("condition", ["clear", "fog"])
-def test_threshold_trades_recall_for_precision(stack, condition):
-    pts = [engine.operating_point(stack, condition, t, 0) for t in THRESHOLDS]
+def test_threshold_trades_recall_for_precision(stack):
+    pts = [engine.operating_point(stack, t, 0) for t in THRESHOLDS]
     for a, b in zip(pts, pts[1:]):
         assert b["recall"] <= a["recall"] + 1e-9
         assert b["precision"] >= a["precision"] - 1e-9
-    for p in pts:
-        assert 0 <= p["recall"] <= 1 and 0 <= p["precision"] <= 1
 
 
 @pytest.mark.parametrize("t", THRESHOLDS)
-def test_fog_never_better_than_clear(t):
-    for stack in ("vision", "hybrid", "fusion"):
-        c, f = engine.operating_point(stack, "clear", t, 0), engine.operating_point(stack, "fog", t, 0)
-        assert f["recall"] <= c["recall"] + 1e-9 and f["precision"] <= c["precision"] + 1e-9
+def test_sensors_raise_the_curve(t):
+    v, h, f = (engine.operating_point(s, t, 0) for s in ("vision", "hybrid", "fusion"))
+    assert v["recall"] <= h["recall"] <= f["recall"]
 
 
-@pytest.mark.parametrize("t", THRESHOLDS)
-def test_fusion_beats_vision_in_fog(t):
-    v, h, f = (engine.operating_point(s, "fog", t, 0) for s in ("vision", "hybrid", "fusion"))
-    assert v["recall"] <= h["recall"] + 1e-9 <= f["recall"] + 2e-9
+def test_better_stack_needs_fewer_flags_at_permit():
+    flags = [engine.night(s, engine.threshold_for_recall(s, 0), 0, 40, 4)["flags"] for s in ("vision", "hybrid", "fusion")]
+    assert flags[0] > flags[1] > flags[2]
+    assert abs(flags[0] - 211) < 5   # the number Dana quotes
 
 
-def test_fog_data_raises_fog_curve_only():
+def test_fog_data_raises_curve():
     for t in THRESHOLDS:
-        assert engine.operating_point("vision", "fog", t, 2)["recall"] >= engine.operating_point("vision", "fog", t, 0)["recall"] - 1e-9
-        assert engine.operating_point("vision", "clear", t, 2) == engine.operating_point("vision", "clear", t, 0)
+        assert engine.operating_point("vision", t, 2)["recall"] >= engine.operating_point("vision", t, 0)["recall"]
 
 
-def _decision(**kw):
-    d = {"clear_threshold": 0.5, "fog_threshold": 0.4, "invest": "none", "telemetry": "airbag"}
+def _d(**kw):
+    d = {"threshold": 0.3, "team": 4, "fog_service": "operate", "invest": "none", "measure": "incidents"}
     d.update(kw)
     return d
 
 
-def test_step_logging_contract():
-    _, r_air = engine.step(dict(START_STATE), _decision(), QUARTERS[0])
-    _, r_full = engine.step(dict(START_STATE), _decision(telemetry="full"), QUARTERS[0])
-    for c in ("clear", "fog"):
-        assert r_air[c]["fn_logged"] <= r_air[c]["fn_true"]
-        assert r_full[c]["fn_logged"] == r_full[c]["fn_true"]
+def test_incident_reports_undercount():
+    _, r = engine.step(dict(START_STATE), _d(), QUARTERS[0])
+    assert r["counts"]["incidents"] < r["counts"]["fn"]
+    assert r["measured"]["fn"] is None
+    _, r2 = engine.step(dict(START_STATE), _d(measure="replay"), QUARTERS[0])
+    assert r2["measured"]["fn"] == r2["counts"]["fn"]
 
 
-def test_step_is_deterministic():
-    a = engine.step(dict(START_STATE), _decision(), QUARTERS[0])
-    b = engine.step(dict(START_STATE), _decision(), QUARTERS[0])
-    assert a == b
+def test_deterministic():
+    assert engine.step(dict(START_STATE), _d(), QUARTERS[0]) == engine.step(dict(START_STATE), _d(), QUARTERS[0])
 
 
-def test_lidar_costs_money_and_takes_fleet_offline():
-    s_none, r_none = engine.step(dict(START_STATE), _decision(), QUARTERS[0])
-    s_lidar, r_lidar = engine.step(dict(START_STATE), _decision(invest="lidar"), QUARTERS[0])
-    assert r_lidar["cash_change"] < r_none["cash_change"]
-    assert s_lidar["stack"] == "fusion" and s_lidar["offline_quarters"] >= 1
+def test_more_operators_fewer_stalls():
+    t = engine.threshold_for_recall("vision", 0)
+    _, small = engine.step(dict(START_STATE), _d(threshold=t, team=4), QUARTERS[0])
+    _, big = engine.step(dict(START_STATE), _d(threshold=t, team=8), QUARTERS[0])
+    assert small["counts"]["stalls"] > big["counts"]["stalls"] == 0 or big["counts"]["stalls"] < 20
+    assert big["costs"]["remote_team"] > small["costs"]["remote_team"]
 
 
-def test_misses_hurt_trust_more_than_phantom_brakes():
-    _, careful = engine.step(dict(START_STATE), _decision(fog_threshold=0.1), QUARTERS[3])
-    _, bold = engine.step(dict(START_STATE), _decision(fog_threshold=0.9), QUARTERS[3])
-    assert bold["fog"]["fn_true"] > careful["fog"]["fn_true"]
-    assert bold["rider_rating"] >= careful["rider_rating"]
+def test_pause_loses_fares_and_has_no_fog_risk():
+    _, run = engine.step(dict(START_STATE), _d(), QUARTERS[0])
+    _, pause = engine.step(dict(START_STATE), _d(fog_service="pause"), QUARTERS[0])
+    assert pause["revenue"] < run["revenue"] and pause["counts"]["fn"] == 0
+
+
+def test_upgrades_take_effect_next_quarter():
+    s, _ = engine.step(dict(START_STATE), _d(invest="radar"), QUARTERS[0])
+    assert s["stack"] == "hybrid"
+    s, _ = engine.step(dict(START_STATE), _d(invest="lidar"), QUARTERS[1])
+    assert s["stack"] == "fusion" and s["retrofit"]
+    s2, r = engine.step(s, _d(), QUARTERS[2])
+    assert any("shop" in n for n in r["notes"]) and not s2["retrofit"]
+
+
+def test_labeling_needs_fog_operations():
+    s, _ = engine.step(dict(START_STATE), _d(invest="fog_data"), QUARTERS[0])
+    assert s["fog_data"] == 1
+    s, r = engine.step(dict(START_STATE), _d(invest="fog_data", fog_service="pause"), QUARTERS[0])
+    assert s["fog_data"] == 0 and r["costs"]["upgrade"] == 0
+
+
+def test_bold_threshold_causes_close_calls():
+    _, careful = engine.step(dict(START_STATE), _d(threshold=engine.threshold_for_recall("vision", 0), team=8), QUARTERS[3])
+    _, bold = engine.step(dict(START_STATE), _d(threshold=0.6), QUARTERS[3])
+    assert bold["counts"]["incidents"] > careful["counts"]["incidents"]
+    assert bold["permit"]["recall_ok"] is False and careful["permit"]["recall_ok"] is True
