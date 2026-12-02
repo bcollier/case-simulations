@@ -554,6 +554,14 @@ ok vercel is deployed what is next
 
 **What came back:** Claude found the live site at https://case-simulations.vercel.app and ran the smoke test. The API worked, and runs saved to Supabase, but the home page returned a server error: Vercel serves `public/` from its CDN, so the Python function could not find `index.html`. The fix sends `/` to `/index.html` when the file is not bundled.
 
+### 55. Wed 2026-12-02: test the live AI debrief
+
+```
+yes
+```
+
+**What came back:** Claude ran the full smoke test on the live site, this time including the AI board debrief. All five board turns and the verdict came back from the real Claude API. They cited the run's own numbers (thresholds, telemetry, an implied fog ratio of 7.3 against a stated 20, trust sliding from 69 to 59) and pushed back on the smoke test's throwaway answers. The final screen showed a completion code, and the rubric scored the throwaway answers "not yet", as it should.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
