@@ -538,6 +538,14 @@ how do I get project url and service key do it for me
 
 **What came back:** Claude read the project URL from the dashboard address (https://<project-ref>.supabase.co). It does not copy or paste secret keys itself, so it gave the clicks to create a dedicated `fogline` secret key and paste it into Vercel. It offered to create the `fog_runs` table in the SQL editor.
 
+### 53. Wed 2026-12-02: which environment variables
+
+```
+what environmnetal variables
+```
+
+**What came back:** The six Vercel environment variables with what goes in each: the Anthropic key, the Supabase project URL and a dedicated `fogline` secret key, two random strings (completion-code signing and the CSV export key), and the model name.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
