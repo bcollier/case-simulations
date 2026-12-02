@@ -1,99 +1,228 @@
-"""Scenario content for The Fog Line: start state, quarters, costs, evidence
-cards, expert briefings and the pre/post check. Numbers are illustrative and
-anchored loosely on the case exhibits (sensor costs, ~18% airbag-only capture).
+"""Scenario content for The Fog Line: start state, quarters, levers, briefing
+folder, interviewable characters and the pre/post check. Numbers are
+illustrative and anchored loosely on the case exhibits.
 """
+from . import engine
 
 START_STATE = {
     "stack": "vision",
-    "cars": 140,
-    "cash": 20_000_000,
-    "trust": 80.0,
+    "cars": engine.FLEET,
+    "cash": 10_000_000,
+    "city_trust": 70.0,
     "rider_rating": 4.6,
     "fog_data": 0,
-    "offline_quarters": 0,
+    "retrofit": False,
+    "team": 4,
+}
+
+PERMIT = {
+    "recall": engine.PERMIT_RECALL,
+    "stalls_per_night": engine.PERMIT_STALLS_PER_NIGHT,
+    "rules": [
+        {"id": "safety", "title": "Flag at least 95% of real hazards on fog nights",
+         "why": "A hazard the car never flags is one only its default driving can handle."},
+        {"id": "traffic", "title": "No more than 10 stalled cars a fog night",
+         "why": "A flag nobody answers leaves the car stopped in its lane, blocking buses and ambulances."},
+    ],
 }
 
 STACKS = {
-    "vision": {"label": "A · Vision", "sensor_cost": 500, "note": "Tesla's bet: cameras + neural nets"},
-    "hybrid": {"label": "C · Hybrid", "sensor_cost": 3_000, "note": "cameras + radar"},
-    "fusion": {"label": "B · Fusion", "sensor_cost": 15_000, "note": "Waymo's bet: + lidar + maps"},
+    "vision": {"label": "Cameras only", "image": "car-vision.svg", "note": "Tesla's bet: cameras and neural nets, cheap to scale"},
+    "hybrid": {"label": "Cameras + radar", "image": "car-hybrid.svg", "note": "Radar sees through fog that blinds cameras"},
+    "fusion": {"label": "Cameras + radar + lidar", "image": "car-fusion.svg", "note": "Waymo's bet: every sensor, highest cost"},
+}
+
+# The five decisions each quarter, each tied to a Prediction Machines stage.
+LEVERS = {
+    "threshold": {"label": "Flag threshold", "stage": "Judgment", "icon": "icon-threshold.svg",
+                  "help": "How sure the car must be that a shape is a hazard before it flags it to remote assist."},
+    "team": {"label": "Remote-assist team", "stage": "Action", "icon": "icon-team.svg",
+             "help": "Operators answer the car's flags on fog nights. A flag nobody answers becomes a stall."},
+    "fog_service": {"label": "Fog-night service", "stage": "Judgment", "icon": "icon-fog.svg",
+                    "help": "Run the fleet on fog nights, or pause and lose the fares."},
+    "invest": {"label": "Upgrade", "stage": "Prediction", "icon": "icon-invest.svg",
+               "help": "Better sensors or labeled fog footage raise the whole curve from next quarter."},
+    "measure": {"label": "How you measure misses", "stage": "Outcome", "icon": "icon-measure.svg",
+                "help": "Incident reports only show the misses that turned into close calls."},
 }
 
 INVESTMENTS = {
-    "none": {"label": "Nothing", "note": "keep the cash"},
-    "fog_data": {"label": "Rare-case fog data", "note": "$300K · fog curve up a little"},
-    "radar": {"label": "Add radar → hybrid", "note": "$3K per car · fog curve up"},
-    "lidar": {"label": "Add lidar → fusion", "note": "per-car price varies by quarter · 1 quarter offline"},
+    "none": {"label": "No upgrade", "note": "Keep the cash"},
+    "fog_data": {"label": "Label this quarter's fog footage", "note": f"${engine.LABEL_COST // 1000}K. Teaches the cameras from your own fog nights."},
+    "radar": {"label": "Add radar to every car", "note": "Radar sees through fog that blinds cameras."},
+    "lidar": {"label": "Add lidar to every car", "note": "The sensor Waymo bets on."},
+}
+
+MEASURES = {
+    "incidents": {"label": "Incident reports only", "note": "Free. You see close calls, not the hazards the car never flagged."},
+    "replay": {"label": "Review replays of every fog night", "note": f"${engine.REPLAY_COST // 1000}K. Shows every unflagged hazard, so you know your real catch rate."},
 }
 
 STAGES = ["Data", "Prediction", "Judgment", "Action", "Outcome"]
 
 QUARTERS = [
-    {"n": 1, "name": "Q1 Winter", "fog_nights": 9,
-     "briefing": "Winter in Pittsburgh: 11 snow days and 6 fog nights forecast. Rider complaints about phantom braking are up 20% across the industry.",
-     "event": "Feb 11–13 ice storm + river fog: 9 fog nights, 3 more than forecast.",
-     "clear_miles_per_car": 14_000, "fog_miles_per_car": 2_600,
-     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 15_000, "seed": 1101},
-    {"n": 2, "name": "Q2 Spring", "fog_nights": 4,
-     "briefing": "Lidar unit prices just fell about 60%. Your camera-stack vendor offers a new model that is better in fog, but cannot explain why.",
-     "event": "Spring rain; fewer fog nights. The lidar price drop holds.",
-     "clear_miles_per_car": 15_500, "fog_miles_per_car": 1_400,
-     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1102},
-    {"n": 3, "name": "Q3 Summer–fall", "fog_nights": 3,
-     "briefing": "Sun-glare season on the Parkway. Your insurer asks what you measure before it renews.",
-     "event": "Glare at sunrise and sunset; low fog. The insurer wants your logging policy in writing.",
-     "clear_miles_per_car": 16_000, "fog_miles_per_car": 1_100,
-     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1103},
-    {"n": 4, "name": "Q4 Winter", "fog_nights": 11,
-     "briefing": "Dense river-fog season. This is the last quarter before the board reviews your plan.",
-     "event": "11 fog nights along the rivers, the most of the year.",
-     "clear_miles_per_car": 13_500, "fog_miles_per_car": 3_000,
-     "hazards_per_100k": {"clear": 10, "fog": 18}, "lidar_price_per_car": 6_000, "seed": 1104},
+    {"n": 1, "name": "Q1 Winter", "season": "Winter", "image": "q1.svg", "fog_nights": 9, "hazards_per_night": 40,
+     "lidar_price_per_car": 15_000,
+     "briefing": "Nine fog nights are forecast on the rivers. On cameras alone, flagging 95% of hazards means a low threshold, and that floods a four-person remote team.",
+     "event": "The ice-storm week brought all nine fog nights, three of them back to back."},
+    {"n": 2, "name": "Q2 Spring", "season": "Spring", "image": "q2.svg", "fog_nights": 4, "hazards_per_night": 40,
+     "lidar_price_per_car": 6_000,
+     "briefing": "Lidar prices fell about 60%: a retrofit now costs $6,000 a car instead of $15,000. Spring rain, but only four fog nights.",
+     "event": "Rain most weeks and four fog nights. The lidar price cut held."},
+    {"n": 3, "name": "Q3 Summer–fall", "season": "Summer–fall", "image": "q3.svg", "fog_nights": 3, "hazards_per_night": 60,
+     "lidar_price_per_car": 6_000,
+     "briefing": "Game nights and river festivals: about 50% more people walk near the rivers on fog nights. Your insurer asks how you know your real catch rate.",
+     "event": "Three fog nights, two of them during the river festival."},
+    {"n": 4, "name": "Q4 Winter", "season": "Winter", "image": "q4.svg", "fog_nights": 11, "hazards_per_night": 40,
+     "lidar_price_per_car": 6_000,
+     "briefing": "Dense river-fog season: eleven fog nights forecast. The city audits your permit at the end of this quarter.",
+     "event": "Eleven fog nights, the most of the year. The city's auditors pulled your fog-night records."},
 ]
 
+# Briefing folder: one card at a time. Ratings: rely / caution / set_aside.
 EVIDENCE_CARDS = [
-    {"id": "tesla_rate", "title": "Autopilot: 1 crash per 7.44M miles vs. 1 per 1.51M without", "source": "Tesla report",
-     "key": "discount", "why": "Airbag-only numerator (~18% of crashes) over supervised, mostly highway miles."},
-    {"id": "waymo_92", "title": "92% fewer pedestrian-injury crashes than human drivers", "source": "Waymo · peer-reviewed",
-     "key": "discount", "why": "Real, but from geofenced Sun Belt cities, not Pittsburgh in February."},
-    {"id": "camera_drop", "title": "Camera performance drops 40–60% in rain and snow", "source": "Industry estimate",
-     "key": "trust", "why": "The direction is well established even if the exact number is soft."},
-    {"id": "more_miles", "title": "\"More fleet miles will fix fog on their own\"", "source": "Vendor sales deck",
-     "key": "reject", "why": "Ordinary highway miles add very few fog-at-night pedestrians."},
-    {"id": "pilot_40", "title": "Winter pilot: 3 disengagements in 40 fog miles", "source": "Your pilot",
-     "key": "discount", "why": "40 miles is far too small a sample to estimate a rate."},
-    {"id": "lidar_price", "title": "Lidar unit prices fell to $150–4,000", "source": "Market report",
-     "key": "trust", "why": "A documented price trend; it changes the cost of raising the curve."},
+    {"id": "ops_pilot", "title": "Remote-assist pilot: the team answered every flag on 11 of 12 fog nights",
+     "source": "Your 12-night operations pilot", "key": "rely", "advisor": "marco",
+     "note": "Measured on your own fog nights, with your own cars and people. It's solid evidence. Ask Marco what it means per operator before you size the team."},
+    {"id": "vendor_99", "title": "\"Our camera model catches 99% of pedestrians\"",
+     "source": "Camera vendor sales deck", "key": "set_aside", "advisor": "dana",
+     "note": "Measured on daytime highway video. It says nothing about river fog at night, where your own pilot shows cameras struggle."},
+    {"id": "incident_reports", "title": "Incident reports: 1 close call in 40 fog nights",
+     "source": "Your winter pilot", "key": "caution", "advisor": "priya",
+     "note": "Incident reports only catch misses that turned into a close call, roughly 1 in 12. The car may have missed many more hazards that nobody saw."},
+    {"id": "tesla_rate", "title": "Autopilot: 1 crash per 7.44M miles vs. 1 per 1.51M for humans",
+     "source": "Tesla safety report", "key": "caution", "advisor": "dana",
+     "note": "The crash count includes only crashes where an airbag fired (about 18% of crashes), and the miles are mostly supervised highway driving. Top and bottom of the ratio count different things."},
+    {"id": "lidar_price", "title": "Lidar unit prices are falling fast",
+     "source": "Industry market report", "key": "rely", "advisor": "kenji",
+     "note": "A well-documented price trend. It changes when raising the curve becomes cheaper than staffing around it."},
 ]
 
-EXPERTS = [
-    {"id": "dana", "name": "Dana Osei", "role": "Safety validation engineer", "card": "tesla_rate",
-     "dialogue": [
-         ("you", "Tesla says 1 crash per 7.44M miles on Autopilot, and humans are about 1 per 1.5M. Isn't vision already 5x safer?"),
-         ("them", "Before you compare, ask what each number counts. What triggers a crash report in that dataset?"),
-         ("you", "Is it every crash, or only some?"),
-         ("them", "Only crashes where an airbag fires: about 18% of police-reported crashes. The miles count everything, so the top and bottom of the ratio come from different populations."),
-     ]},
-    {"id": "marco", "name": "Marco Ruiz", "role": "Fleet operations manager", "card": "camera_drop",
-     "dialogue": [
-         ("you", "What actually goes wrong for the cars in winter?"),
-         ("them", "Salt spray and fog. On a clear night the cameras are great. On the rivers in February the detector is guessing, so you either brake for shadows or miss people."),
-         ("you", "Can't we just tune it to brake more?"),
-         ("them", "You can. Then riders get thrown forward for nothing and the rating drops. Every threshold trades one kind of mistake for the other. Better sensors change the trade; a threshold only picks a point on it."),
-     ]},
+OPENING_PLAN = {
+    "prompt": "On cameras alone, flagging 95% of fog hazards takes about 210 flags a night. Your team of 4 can answer about 120. What will you try first?",
+    "options": {
+        "threshold": "Raise the threshold so the team can keep up",
+        "team": "Hire more remote-assist operators",
+        "invest": "Upgrade sensors or label fog footage",
+        "fog_service": "Pause service on fog nights",
+    },
+}
+
+# Interviewable characters. Voices: ElevenLabs voice IDs chosen by
+# scripts/pick_voices.py to match each character's gender and accent.
+# "facts" the character shares freely; "secrets" only when the student asks
+# about that topic specifically. Secret ids unlock numbers on the decision screen.
+CHARACTERS = [
+    {"id": "ingrid", "name": "Ingrid Larsen", "role": "Board chair, your boss", "org": "Confluence Mobility",
+     "avatar": "avatar-ingrid.jpg", "gender": "female", "accent": "scandinavian", "origin": "Norwegian, former shipping-logistics CFO from Bergen",
+     "voice_id": "",
+     "persona": "Direct, numbers-first, calm. Asks for the payback of every spend. Wants year-round service and sees pausing fog nights as a last resort.",
+     "facts": [
+         "You hired the student as Head of Autonomy after the Hot Metal Bridge near-miss.",
+         "The company has $10M in cash and 140 cars. The city permit comes up for renewal after Q4.",
+         "She expects the student to talk to Marco, Dana, Priya and Kenji before deciding anything.",
+     ],
+     "secrets": {
+         "pause_cost": "Fog nights are peak demand. Pausing service costs about $600 in fares per car per fog night: roughly $756K in Q1 and $924K in Q4.",
+         "board_criteria": "The board will judge the year on three things, in order: the permit outcome (all-weather renewal is the goal), cash at year end, and rider rating.",
+     }},
+    {"id": "marco", "name": "Marco Ruiz", "role": "Remote-assist operations lead", "org": "Confluence Mobility",
+     "avatar": "avatar-marco.jpg", "gender": "male", "accent": "latin american", "origin": "Mexican, from Monterrey, in Pittsburgh for six years",
+     "voice_id": "",
+     "persona": "Practical, protective of his team, dry humor. Thinks in shifts and queues. Says plainly when a plan will burn his people out.",
+     "facts": [
+         "His team watches flags from the cars on fog nights and tells each car what to do.",
+         "The team today is 4 operators.",
+         "When flags come in faster than the team can answer, a car stops in its lane and waits. That is a stall.",
+     ],
+     "secrets": {
+         "op_capacity": f"One operator can answer about {engine.FLAGS_PER_OPERATOR_NIGHT} flags on a fog night. With 4 operators that is about 120 flags a night.",
+         "op_cost": f"Each operator costs about ${engine.OPERATOR_COST:,} a quarter (night shifts, standby pay, training). New hires can start the same quarter.",
+         "stall_harm": "A stalled car strands its rider and can block buses and ambulances. Riders rate stalled trips badly and the city counts every stall.",
+     }},
+    {"id": "dana", "name": "Dana Osei", "role": "Head of perception", "org": "Confluence Mobility",
+     "avatar": "avatar-dana.jpg", "gender": "female", "accent": "british", "origin": "Ghanaian-British, raised in London",
+     "voice_id": "",
+     "persona": "Precise, warm, impatient with hype. Explains with examples from real fog nights. Pushes the student to ask what a number counts.",
+     "facts": [
+         "The detector gives every shape a hazard score. Above the threshold, the car slows and flags it to remote assist.",
+         "In river fog there are about 12 harmless shapes (steam, signs, shadows, bags) for every real hazard.",
+         "Lowering the threshold catches more hazards but flags many more harmless shapes. That is moving along the curve.",
+     ],
+     "secrets": {
+         "sensor_effect": "To flag 95% of fog hazards: cameras alone need about 210 flags a night (only about 18% are real hazards); with radar about 108 (35% real); with lidar about 57 (67% real). Better sensors move the whole curve.",
+         "label_data": "Labeling a quarter's fog footage improves the cameras a little each time, a few percent fewer false alarms, but only if the fleet drove on fog nights that quarter.",
+         "stat_traps": "The vendor's 99% claim came from daytime highway video. Tesla's crash rate counts only airbag crashes over mostly supervised highway miles.",
+     }},
+    {"id": "priya", "name": "Priya Raman", "role": "Autonomous vehicle permit officer", "org": "City of Pittsburgh, Department of Mobility",
+     "avatar": "avatar-priya.jpg", "gender": "female", "accent": "indian", "origin": "Indian-American, grew up in Chennai and Cleveland",
+     "voice_id": "",
+     "persona": "Fair, firm, careful with words. Represents residents, not the company. Never tells the student what to choose, but explains exactly what the city checks.",
+     "facts": [
+         "Permit rule 1: on fog nights the car must flag at least 95% of real hazards.",
+         "Permit rule 2: no more than 10 stalled cars a fog night.",
+         "Close calls and stalls both lower the city's trust in the company.",
+     ],
+     "secrets": {
+         "audit_method": "At the end of Q4 the city reviews replays of every fog night and counts every hazard the car never flagged, not just reported incidents.",
+         "incident_undercount": "Incident reports catch only the misses that became a close call, roughly 1 in 12. A clean incident log can hide a catch rate below 95%.",
+         "pause_rule": "If the company pauses fog-night service in Q4, the city can only renew the permit for clear weather.",
+     }},
+    {"id": "kenji", "name": "Kenji Watanabe", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
+     "avatar": "avatar-kenji.jpg", "gender": "male", "accent": "japanese", "origin": "Japanese, based in Tokyo, often in Detroit",
+     "voice_id": "",
+     "persona": "Polite, enthusiastic about his products, honest when pressed. Steers toward lidar, which pays him commission; admits radar is the better value for some fleets if asked directly.",
+     "facts": [
+         "Hikari sells radar and lidar retrofits for robotaxi fleets.",
+         "Upgrades take effect the quarter after purchase.",
+     ],
+     "secrets": {
+         "radar_price": f"Radar retrofit: ${engine.RETROFIT_PER_CAR['radar']:,} per car, about $420K for 140 cars, installed overnight with no downtime.",
+         "lidar_price_drop": "Lidar costs $15,000 per car this quarter ($2.1M for the fleet). The new unit ships in Q2 at about $6,000 per car ($840K).",
+         "lidar_downtime": "A lidar retrofit puts a quarter of the fleet in the shop for the following quarter.",
+     }},
+]
+
+# Leads: who to talk to, what to ask, and which decision it informs.
+# "quarter" 0 = before Q1 (the investigation); n = shown in that quarter's briefing.
+LEADS = [
+    {"id": "capacity", "quarter": 0, "to": "marco", "informs": "team",
+     "ask": "Ask Marco how many flags one operator can answer on a fog night, and what an operator costs. You need it to size your team.",
+     "secrets": ["op_capacity", "op_cost"]},
+    {"id": "sensors", "quarter": 0, "to": "dana", "informs": "threshold",
+     "ask": "Ask Dana how many false alarms the cameras raise at the permit's 95%, and what radar or lidar would change. You need it to set your threshold and judge upgrades.",
+     "secrets": ["sensor_effect"]},
+    {"id": "board", "quarter": 0, "to": "ingrid", "informs": "fog_service",
+     "ask": "Ask me what pausing fog nights would cost us and how the board will judge your year.",
+     "secrets": ["pause_cost", "board_criteria"]},
+    {"id": "prices", "quarter": 1, "to": "kenji", "informs": "invest",
+     "ask": "Ask Kenji what radar and lidar retrofits cost, and whether prices are moving. You need it before you buy any upgrade.",
+     "secrets": ["radar_price", "lidar_price_drop"]},
+    {"id": "audit", "quarter": 2, "to": "priya", "informs": "measure",
+     "ask": "Our insurer wants our real catch rate. Ask Priya exactly how the city will check the 95% rule. You need it to decide how you measure misses.",
+     "secrets": ["audit_method", "incident_undercount"]},
+    {"id": "retrofit", "quarter": 2, "to": "kenji", "informs": "invest",
+     "ask": "Lidar just got cheaper. Ask Kenji what a retrofit does to the fleet while it happens.",
+     "secrets": ["lidar_downtime"]},
+    {"id": "data", "quarter": 3, "to": "dana", "informs": "invest",
+     "ask": "Ask Dana whether labeling our fog footage is worth it, and when it works.",
+     "secrets": ["label_data"]},
+    {"id": "finale", "quarter": 4, "to": "priya", "informs": "fog_service",
+     "ask": "The audit is this quarter. Ask Priya what happens to the permit if we pause fog nights.",
+     "secrets": ["pause_rule"]},
 ]
 
 # Pre/post check. Form A is the pre-check, Form B the post-check (same skills, new numbers).
 CHECK_ITEMS = {
     "A": [
         {"id": "q1", "lo": 1, "kind": "numbers",
-         "prompt": "In one week a robotaxi's school-zone detector triggered 100 hard brakes: 40 for real children and 60 for shadows, bags or signs. It also failed to brake for 10 children (a safety driver took over). What are its precision and recall?",
+         "prompt": "In one week a robotaxi's school-zone detector flagged 100 objects: 40 real children and 60 shadows, bags or signs. It failed to flag 10 children. What are its precision and recall?",
          "fields": ["precision", "recall"], "answer": {"precision": 0.40, "recall": 0.80}},
         {"id": "q2", "lo": 1, "kind": "choice",
-         "prompt": "Missing a fraudulent charge costs a bank 50x more than wrongly blocking a card. Compared with the default 0.5 threshold, what should the bank do?",
-         "options": ["Raise the threshold; precision falls", "Raise the threshold; precision rises",
-                     "Lower the threshold; precision falls", "Lower the threshold; precision rises"],
-         "answer": 2},
+         "prompt": "A bank's fraud team can review 200 flagged charges a day. Its model flags 500 a day at the current threshold. Leaving the model as it is, what is the most direct fix?",
+         "options": ["Lower the threshold; precision falls", "Raise the threshold; recall falls",
+                     "Lower the threshold; recall falls", "Raise the threshold; precision falls"],
+         "answer": 1},
         {"id": "q3", "lo": 2, "kind": "sort",
          "prompt": "A car's \"camera degraded\" warning. Match each statement to its stage.",
          "statements": ["Visibility score 0.31: the cameras are probably impaired by glare",
@@ -122,10 +251,10 @@ CHECK_ITEMS = {
          "prompt": "A bus-lane camera flagged 120 cars in a month: 90 were really in the bus lane and 30 were not. It missed 30 other cars that were in the lane. What are its precision and recall?",
          "fields": ["precision", "recall"], "answer": {"precision": 0.75, "recall": 0.75}},
         {"id": "q2", "lo": 1, "kind": "choice",
-         "prompt": "A lender's default model: wrongly rejecting a good borrower costs 5x more than approving one who later defaults. Compared with the default 0.5 threshold for \"reject\", what should the lender do?",
-         "options": ["Raise the reject threshold; precision of rejections rises", "Raise the reject threshold; precision falls",
-                     "Lower the reject threshold; precision rises", "Lower the reject threshold; precision falls"],
-         "answer": 0},
+         "prompt": "A hospital's sepsis alert must catch at least 90% of sepsis cases. Nurses can check 40 alerts a shift; the model sends 90. Leaving the model as it is, what happens if you raise the threshold until nurses can keep up?",
+         "options": ["Recall rises above 90%", "Recall falls, possibly below the 90% the hospital requires",
+                     "Precision falls", "Nothing changes except the number of alerts"],
+         "answer": 1},
         {"id": "q3", "lo": 2, "kind": "sort",
          "prompt": "A lane-keeping assistant. Match each statement to its stage.",
          "statements": ["Add a second camera behind the windshield",
@@ -151,10 +280,10 @@ CHECK_ITEMS = {
 }
 
 DEBRIEF_QUESTION_TYPES = {
-    "reconstruct": "Pick the quarter where the student's 'we expect' line and the outcome split furthest apart; ask what they believed then and what should have changed their mind sooner.",
-    "measurement": "Use their reported vs. true missed pedestrians; ask them to design the report they wish they had: what it counts, who collects it, who would object.",
-    "stakeholder": "Ask them to write the first sentences of a reply to a rider or city council member affected by a specific quarter's errors.",
-    "counterfactual": "Ask them to replay a specific quarter with a different investment or threshold: what gets better, what gets worse, who notices first.",
-    "judgment": "Quote their implied fog ratio (1 missed pedestrian = N phantom brakes) and ask them to defend that number to a city council member, then to a rider.",
-    "transfer": "Ask them to name an AI product where errors are probably undercounted the same way (its version of airbag-only logging).",
+    "reconstruct": "Pick the quarter where the student's note to the board and the outcome split furthest apart; ask what they believed then and what should have changed their mind sooner.",
+    "measurement": "Use their measured vs. true unflagged hazards; ask them to design the monitoring they wish they had: what it counts, who collects it, what it costs, who would object.",
+    "stakeholder": "Ask them to write the first sentences of a reply to someone affected by a specific quarter: a rider stranded in a stall, a remote-assist operator, a resident near a close call, the permit officer.",
+    "counterfactual": "Ask them to replay a specific quarter with a different lever (threshold, team, upgrade, pausing): what gets better, what gets worse, who notices first.",
+    "curve": "Ask them to explain, with their own numbers, when they moved along the curve (threshold) versus moved the curve (sensors, labeled data), and whether that was the right call.",
+    "transfer": "Ask them to name another AI product with a review team and a required catch rate (fraud, content moderation, medical alerts) and how the same trade-off shows up there.",
 }

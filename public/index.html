@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Fog Line</title>
+<link rel="icon" href="/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<div class="desk2">
-  <div class="topbar">
-    <div class="brand"><b>The Fog Line</b><small>Confluence Mobility · Pittsburgh</small></div>
-    <div class="stepper" id="stepper"></div>
-    <div class="status num" id="status"></div>
-  </div>
-  <div class="wrap"><div class="body" id="main"></div></div>
-</div>
+<header class="bar" id="bar" hidden>
+  <a class="brand" href="/index.html" aria-label="The Fog Line"><img src="/img/logo-mark.svg" alt=""><span>The Fog Line</span></a>
+  <ol class="road" id="road" aria-label="Progress"></ol>
+  <div class="gauges" id="gauges"></div>
+  <button class="people-btn" id="peopleBtn" hidden>People</button>
+</header>
+<main id="main"></main>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="scrim" id="scrim" hidden></div>
 <script src="/app.js"></script>
 </body>
 </html>

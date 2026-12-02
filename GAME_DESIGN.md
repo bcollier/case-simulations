@@ -1,4 +1,4 @@
-# The Fog Line
+# The Fog Line: An AI Strategy Simulation
 
 **A single-player simulation built on my Tesla vs. Waymo case.** A student runs a fictional Pittsburgh robotaxi startup for four quarters. Each quarter they set how cautious the car's pedestrian detector is, decide whether to pay for better sensors or data, and choose what to measure, then live with the consequences.
 
@@ -8,6 +8,42 @@
 | Build | 48 hours, then testing by friends, TAs and student volunteers |
 | Submit | Screenshot of the final screen → Canvas, 1 point |
 | Later (v2) | Multiplayer: small groups over Zoom ([parked design](docs/design-notes.md)) |
+
+## v1.0 redesign (Dec 2)
+
+**Why:** my first playtest found the old game confusing. It asked students to price a missed pedestrian against phantom brakes, with no data to reason from. The new core trade-off has a rule, a constraint and numbers:
+
+| | Old | New |
+|---|---|---|
+| Safety | Student picks a cost ratio (1 miss = N phantom brakes) | **City permit:** flag at least 95% of real hazards on fog nights (a recall floor) |
+| False alarms | "Phantom brakes" annoy riders | Every flag goes to a **remote-assist operator**. Flags beyond the team's capacity become **stalled cars** (permit: at most 10 a night) |
+| Information | Six claims to rate, all at once | Numbers are **held by characters**; ask the right person and they unlock on the decision screen |
+
+**The levers each quarter** (each tied to a Prediction Machines stage): flag threshold (Judgment), remote-assist team (Action), fog-night service (Judgment), upgrade: radar, lidar or labeled fog footage (Prediction), and how you measure misses: incident reports or replay review (Outcome).
+
+**Flow:**
+
+Andrew ID sign-in → animated intro (six scenes, skippable) → warm-up check → **guided practice night** with pop-out coach marks → **investigation**: leads from Ingrid, interviews, a one-card-at-a-time briefing folder with expert feedback, an opening plan → **Q1–Q4** decisions → results each quarter → **city audit reveal** (what you saw vs. the true catch rate) → board debrief → post-check → final screen with completion code.
+
+**Characters** (played by Claude; each has facts they share freely and secrets they share only when asked):
+
+| Character | Role | Background | Knows (secrets) |
+|---|---|---|---|
+| Ingrid Larsen | Board chair, your boss | Norwegian, ex-shipping CFO | What pausing fog nights costs; how the board judges the year |
+| Marco Ruiz | Remote-assist operations lead | Mexican, from Monterrey | Flags one operator can answer; operator cost; what a stall does |
+| Dana Osei | Head of perception | Ghanaian-British, London | False alarms at 95% for cameras, radar and lidar; when labeled fog data helps; statistic traps |
+| Priya Raman | City permit officer | Indian-American | How the audit counts misses; how much incident reports undercount; what pausing in Q4 means |
+| Kenji Watanabe | Sensor sales engineer (Hikari) | Japanese, Tokyo | Radar price; lidar price drop in Q2; lidar retrofit downtime; earns commission on lidar |
+
+**Ways to talk:** type; type and listen (ElevenLabs voice per character); or talk, with a live transcript (ElevenLabs speech-to-text). Avatars are generated with OpenAI's image API.
+
+**Ask my mentor:** Sam, an AI coach on every screen. Sam knows the rules and where the student is, explains concepts with their numbers, and says who to ask, but never gives away a character's facts or makes the decision.
+
+**Instructor dashboard** (`/instructor.html`, admin key): runs by Andrew ID, phase and permit outcome, plus every Anthropic and ElevenLabs call with tokens, time and estimated cost, and a CSV download.
+
+> The screen mockups and diagrams further down predate this redesign and will be refreshed.
+
+---
 
 ![Cold open](docs/img/01-cold-open.png)
 
@@ -21,7 +57,7 @@
 
 By the end of this exercise, students will be able to:
 
-1. **Metric trade-off:** choose a decision threshold for an AI classifier by weighing the cost of false positives (phantom brakes) against false negatives (missed pedestrians), and explain the precision and recall that result.
+1. **Metric trade-off:** choose a decision threshold for an AI classifier that meets a required recall (the city's 95% safety floor) at the lowest false-alarm workload, and explain the resulting precision, recall and confusion matrix.
 2. **Strategic framework:** apply the Prediction Machines framework (data, prediction, judgment, action, outcome) to separate what the model predicts from the judgment the company must own.
 3. **Move the curve or move along it:** decide when to pay to improve the model (sensors, rare-case data) rather than retune the threshold, using cost, accuracy, explainability and scalability trade-offs between camera-only and sensor fusion.
 4. **Honest evaluation and monitoring:** evaluate a reported safety metric by checking what its numerator and denominator count, and design monitoring that would catch performance drift when conditions change.
