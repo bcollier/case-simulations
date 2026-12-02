@@ -23,7 +23,7 @@ def call(path, body=None):
 def main():
     sc = call("/api/scenario")
     print(f"scenario ok: {len(sc['quarters'])} quarters, engine ready = {sc['engine_ready']}")
-    html = urllib.request.urlopen(BASE + "/", timeout=30).read().decode()
+    html = urllib.request.urlopen(BASE + "/", timeout=30).read().decode()  # follows the redirect on Vercel
     assert "The Fog Line" in html, "index.html not served"
     print("index page ok")
     rid = call("/api/runs", {"name": "Smoke Test", "course": "smoke"})["id"]

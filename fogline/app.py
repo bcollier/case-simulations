@@ -8,7 +8,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -204,7 +204,11 @@ def export(key: str):
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(PUBLIC, "index.html"))
+    page = os.path.join(PUBLIC, "index.html")
+    if os.path.exists(page):
+        return FileResponse(page)
+    # On Vercel, public/ is served by the CDN, not bundled with this function.
+    return RedirectResponse("/index.html")
 
 
 if os.path.isdir(PUBLIC):
