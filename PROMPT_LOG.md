@@ -679,6 +679,14 @@ I added OPenAI money credits
 
 **What came back:** Claude reran the avatar script. `gpt-image-1` no longer exists for my key, so Claude listed the available image models and switched to `gpt-image-2`.
 
+### 69. Wed 2026-12-02: put the link where you mention it
+
+```
+not for claude. whenever you said something like "play it start to finish at the live linke" I want to see the live link. i don't wnat to scroll through 45 minutes of notes to find the linik
+```
+
+**What came back:** Claude saved this as a standing rule: any mention of a site, doc or pull request includes the full URL in the same sentence. The game is at https://case-simulations.vercel.app.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
