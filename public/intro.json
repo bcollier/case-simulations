@@ -1,7 +1,7 @@
 {
   "speaker": "ingrid",
   "scenes": [
-    {"chip": "Who you are", "art": "logo.svg", "contain": true,
+    {"chip": "Who you are", "art": "logo-light.svg", "contain": true,
      "line": "Hi, I'm Ingrid Larsen. I chair the board here at Confluence Mobility. Welcome aboard. You're our new Head of Autonomy, which means you decide how our self-driving cars behave on the road."},
     {"chip": "The company", "art": "car-vision.svg", "contain": true,
      "line": "We run a hundred and forty driverless taxis here in Pittsburgh. Like Tesla, we bet on cameras instead of expensive sensors, because cameras are cheap and they scale."},
