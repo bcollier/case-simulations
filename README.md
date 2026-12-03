@@ -16,6 +16,22 @@ A 40-minute, single-player business simulation that teaches the hardest idea in 
 
 ---
 
+## Human Written text
+
+I have run written and run a case on the Tesla "vision only" approach to self driving vs. the Waymo multli-sensor approach to self driving. Inspired by that case, I wanted to create an AI driven simiulation that got across the core learning objectives in a more interactive way.
+
+The first piece was going to be data collection, so I built a series of characters with their own private information, voice, and background. After gathering information students run through 4 quarters of the business, managing the technology investments and operations.
+
+The game begins with a pre-simulation set of questions as well as one after so we can better measure learning. 
+
+The app is hosted on Vercel and Supabase, voices are from Elevenlabs, and the models are largely Anthropic Haiku.
+
+At the end students are given a certificate with their scores and I can see all of the runs on an instructor screen that can then also be used in class for a debrief of the experience.
+
+---
+
+## AI assisted documentation
+
 ## Why this game exists
 
 Students in AI strategy courses can recite precision and recall. Far fewer can tell you what a 95% recall target costs a company, who absorbs the false alarms, or whether to retune a model or pay to make it better. Those are judgment calls, and lectures don't build judgment.
