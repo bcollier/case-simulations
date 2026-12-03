@@ -37,6 +37,7 @@ function closeDrawer() {
   stopHandsfree();
   if (audioEl) audioEl.pause();
   drawerState = null;
+  $("#notespane").hidden = true;
   $("#drawer").classList.remove("open");
   $("#drawer").setAttribute("aria-hidden", "true");
   $("#scrim").hidden = true;
@@ -51,6 +52,7 @@ function renderDrawer() {
 }
 
 function renderPeople() {
+  $("#notespane").hidden = true;
   const openLeads = V.leads.filter((l) => !l.done).map((l) => `<p class="small">${avatar(l.to, 36)} ${esc(l.ask)}</p>`).join("");
   $("#drawer").innerHTML = `<div class="dhead"><span></span><div><b>People</b><small>Who knows what you need?</small></div>
       <button class="x" id="dx" aria-label="Close">×</button></div>
@@ -66,12 +68,48 @@ function renderConversation(cid) {
   const mode = speaks(cid) ? voiceMode : "text";
   const turns = conversation(cid);
   $("#drawer").innerHTML = `<div class="dhead">${avatar(cid, 72)}<div><b style="font-family:var(--display);font-size:20px">${esc(person.name)}</b>
-      <small>${esc(person.role)}${person.org ? " · " + esc(person.org) : ""}</small></div><button class="x" id="dx" aria-label="Close">×</button></div>
+      <small>${esc(person.role)}${person.org ? " · " + esc(person.org) : ""}</small>
+      <button class="notes-toggle" id="dnotes">${notesShown() ? "Hide my notes" : "Show my notes"}</button></div>
+      <button class="x" id="dx" aria-label="Close">×</button></div>
     ${modeSwitch(mode, speaks(cid))}
     <div class="dbody"><div class="dhint">${conversationHint(cid, person)}</div>
       <div class="chat" id="dchat">${turns.map((t, i) => turnHtml(t, cid, i)).join("")}</div></div>
     <div class="dfoot">${mode === "handsfree" ? handsfreeHtml() + orType(cid, person) : mode === "talk" ? micHtml() + orType(cid, person) : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
   bindConversation(cid, mode);
+  renderNotesPane();
+}
+
+/* ---------------------------------------------------------------- notes beside the chat */
+
+/** Notes sit open beside the chat unless the student hid them (on narrow screens they start hidden). */
+function notesShown() {
+  const saved = loadSetting("fog_notes");
+  return saved ? saved === "show" : window.innerWidth >= 1100;
+}
+
+/** "What I know" in a pane next to the conversation, so the student can read numbers while talking. */
+function renderNotesPane() {
+  const pane = $("#notespane");
+  const show = Boolean(drawerState) && drawerState.kind !== "people" && notesShown() && typeof notebookHtml === "function";
+  pane.hidden = !show;
+  if (!show) return;
+  pane.innerHTML = `<div class="np-head"><h3>What I know</h3><button class="linkish" id="nphide">Hide</button></div>${notebookHtml()}`;
+  $("#nphide").onclick = () => toggleNotes(false);
+  $$("[data-talk]", pane).forEach((b) => b.onclick = () => { stopHandsfree(); openDrawer({ kind: "character", id: b.dataset.talk }); });
+}
+
+/** Open the notes if needed and make the facts a character mentioned glow, so the student can find them. */
+function highlightNotes(ids) {
+  if (!notesShown()) toggleNotes(true);
+  const items = ids.map((id) => $(`#notespane [data-fact="${id}"]`)).filter(Boolean);
+  if (!items.length) return;
+  items[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  items.forEach((li) => { li.classList.remove("glow"); void li.offsetWidth; li.classList.add("glow"); });
+}
+
+function toggleNotes(show) {
+  saveSetting("fog_notes", show ? "show" : "hide");
+  renderDrawer();
 }
 
 const modeSwitch = (mode, voiceOK) => `<div class="modes" role="tablist">${MODES.map(([key, label]) =>
@@ -82,7 +120,7 @@ function conversationHint(cid, person) {
   const lead = V.leads.find((l) => l.to === cid && !l.done);
   const first = person.name.split(" ")[0];
   return `${lead ? `<b>Ingrid's note:</b> ${esc(lead.ask)}<br>` : ""}Talk to ${esc(first)} the way you would a colleague: say what you're trying to decide. `
-    + "When you learn something useful, it goes in your notebook and shows up on your decision screen.";
+    + "When you learn something useful, it goes in <b>What I know</b> (your notes, beside this chat) and shows up on your decision screen.";
 }
 
 const micHtml = () => `<button class="mic" id="mic">Click to talk</button>
@@ -97,6 +135,7 @@ const textInputHtml = (cid, person) => `<div class="row"><textarea id="dmsg" pla
 
 function bindConversation(cid, mode) {
   $("#dx").onclick = closeDrawer;
+  $("#dnotes").onclick = () => toggleNotes(!notesShown());
   $$("[data-mode]", $("#drawer")).forEach((b) => b.onclick = () => {
     if (b.disabled) return;
     voiceMode = b.dataset.mode;
@@ -105,6 +144,7 @@ function bindConversation(cid, mode) {
     renderDrawer();
   });
   $$("[data-play]", $("#drawer")).forEach((b) => b.onclick = () => playTurn(cid, Number(b.dataset.play)));
+  $$("[data-point]", $("#drawer")).forEach((b) => b.onclick = () => highlightNotes(b.dataset.point.split(",")));
   $("#dchat").scrollTop = 1e6;
   $(".dbody", $("#drawer")).scrollTop = 1e6;
   if (mode === "talk") $("#mic").onclick = toggleRecording;
@@ -139,9 +179,11 @@ function bindTyping(mode) {
 function turnHtml(t, cid, i) {
   if (t.role === "student") return `<div class="msg me"><div class="bubble">${esc(t.text)}</div></div>`;
   const labels = (t.revealed || []).map((id) => V.notes.find((n) => n.id === id)?.label || id);
-  const found = labels.length ? `<span class="found">Added to your notebook: ${esc(labels.join(", "))}. You'll see it on your decision screen.</span>` : "";
+  const found = labels.length ? `<span class="found">Added to What I know: ${esc(labels.join(", "))}. You'll see it on your decision screen.</span>` : "";
+  const pointed = (t.points_to || []).map((id) => V.notes.find((n) => n.id === id)).filter(Boolean);
+  const inNotes = pointed.length ? `<button class="in-notes" data-point="${pointed.map((n) => n.id).join(",")}">📌 In your notes: ${esc(pointed.map((n) => n.label).join(", "))}</button>` : "";
   const play = speaks(cid) ? `<button class="play" data-play="${i}">▶ Play</button>` : "";
-  return `<div class="msg">${avatar(cid, 36)}<div class="bubble">${esc(t.text)}${play}${found}</div></div>`;
+  return `<div class="msg">${avatar(cid, 36)}<div class="bubble">${esc(t.text)}${play}${found}${inNotes}</div></div>`;
 }
 
 /* ---------------------------------------------------------------- sending */
@@ -181,7 +223,8 @@ async function askCharacter(cid, message) {
   renderDrawer();
   const audio = voiceMode !== "text" && speaks(cid) ? playTurn(cid, r.index) : null;
   afterReply(audio);
-  if (r.revealed.length) toast(`Added to your notebook: ${r.revealed_labels.join(", ")}`);
+  if (r.revealed.length) toast(`Added to What I know: ${r.revealed_labels.join(", ")}`);
+  if (r.points_to?.length) highlightNotes(r.points_to);
 }
 
 /** A one-line description of where the student is, so Sam can coach the next step. */
