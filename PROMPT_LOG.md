@@ -1155,6 +1155,14 @@ this doesn't haev a voice response for yuki
 
 **What came back:** The interview's live game had already finished, so Claude fetched the spoken version of Yuki's exact on-screen reply from the deployed game, found the frame where her reply appears, and placed her voice there (the first two sentences, ending at a natural pause). The interview now plays at normal speed and holds until she finishes. The voiceover script's times moved to match, with a second quiet stretch while Yuki talks.
 
+### 126. Wed 2026-12-02: document how the trailer was made
+
+```
+for the trailer explain the step by step process you went through to build it in the documentation, what tools etc
+```
+
+**What came back:** docs/demo-video.md: the finished video's sections, the tools (Claude Code, Playwright driving Chrome off screen, the Chrome DevTools screencast, an injected cursor and caption overlay, the local server and the live site, ElevenLabs voices, ffmpeg from imageio-ffmpeg, a recreated jingle), the seven steps from planning to the voiceover, a table of every problem hit and its fix, rebuild commands, and honest notes on what was sped up or played off camera. The README links to it from a new "Demo video" section.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
