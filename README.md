@@ -125,6 +125,12 @@ At year end the city audits the true check rate quarter by quarter, and students
 
 ---
 
+## Demo video
+
+A 2:18 trailer walks through the beginning, middle and end of a game, with Ingrid's, Sam's and Yuki's voices. It was recorded and edited entirely by a script. [How the demo video was made](docs/demo-video.md) explains each step, the tools, what went wrong and how to rebuild it.
+
+---
+
 ## Built for instructors
 
 ### Class analytics
