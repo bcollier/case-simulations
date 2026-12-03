@@ -54,33 +54,51 @@ STEP_SCHEMA = {
     "additionalProperties": False,
 }
 
-PLAN = ["summary_q1", "followup", "q2", "followup", "verdict"]
+PLAN = ["summary_q1", "followup", "q2", "followup", "verdict"]   # the board's turns, in order (code-controlled)
+
+STAGE_INSTRUCTIONS = {
+    "summary_q1": ("Write a 2-3 sentence board summary of their year that states the audit outcome and, plainly, "
+                   "what they saw versus what the audit found, then ask question 1. Choose the question type that "
+                   "best fits their run. Return no scores."),
+    "followup": ("Ask one follow-up that pushes on the weakest part of the student's last answer. "
+                 "question_type 'none'. Return no scores."),
+    "q2": "Ask question 2, a different type from {used}. Prefer 'curve' or 'stakeholder' if not used. Return no scores.",
+    "verdict": ("Give a one-sentence verdict on how they ran the company (text), and score each STUDENT answer in the "
+                "transcript with the rubric (answer_index counts student answers from 0). Put the same one-sentence "
+                "verdict in 'verdict'."),
+}
 
 
 def run_facts(run: dict) -> str:
-    """Everything the board may know about the run. No names or Andrew IDs."""
+    """Everything the board may know about the run, as plain lines. No names or Andrew IDs."""
     plan = run.get("plan") or {}
     lines = [f"Opening plan: {plan.get('choice')} because \"{plan.get('why', '')}\".",
              f"Facts the student uncovered by interviewing: {', '.join(run.get('notebook', [])) or 'none'}."]
-    for q in run["quarters"]:
-        d, r = q["decision"], q["results"]
-        c = r["counts"]
-        if r["operated"]:
-            ran = (f"ran on {r['fog_nights']} fog nights; true catch rate {r['recall']:.0%} (permit 95%; the threshold that just meets it was {q['permit_threshold']:.2f}), "
-                   f"precision {r['precision']:.0%}; {c['flags']} flags, {c['fp']} false alarms, {c['fn']} hazards never flagged "
-                   f"(student saw {'all of them via replay review' if d['measure'] == 'replay' else str(c['incidents']) + ' close calls in incident reports'}); "
-                   f"{r['per_night']['stalls']:.0f} stalls a night (limit 10)")
-        else:
-            ran = f"paused service on {r['fog_nights']} fog nights"
-        lines.append(f"{q['name']}: stack {q['before']['stack']}, threshold {d['threshold']:.2f}, team {d['team']}, upgrade {d['invest']}, measure {d['measure']}; {ran}. "
-                     f"Cash after ${q['after']['cash']/1e6:.1f}M, city trust {q['after']['city_trust']:.0f}, rider rating {q['after']['rider_rating']:.1f}. "
-                     f"Main move: {d.get('main_lever')} (tagged {d.get('main_stage')}). Note to the board: \"{d.get('note', '')}\"")
+    lines += [_quarter_line(q) for q in run["quarters"]]
     a = run.get("audit")
     if a:
         lines.append(f"City audit outcome: {a['label']} ({a['violations']} quarter(s) broke a permit rule).")
     ev = run.get("evidence", {})
     lines.append("Briefing-folder ratings: " + "; ".join(f"{k}={v.get('rating')}" for k, v in ev.items()))
     return "\n".join(lines)
+
+
+def _quarter_line(q: dict) -> str:
+    """One quarter for the board: decisions, true outcomes, what the student saw, and their note."""
+    d, r = q["decision"], q["results"]
+    c = r["counts"]
+    if r["operated"]:
+        saw = "all of them via replay review" if d["measure"] == "replay" else f"{c['incidents']} close calls in incident reports"
+        ran = (f"ran on {r['fog_nights']} fog nights; true catch rate {r['recall']:.0%} (permit 95%; the threshold that just "
+               f"meets it was {q['permit_threshold']:.2f}), precision {r['precision']:.0%}; {c['flags']} flags, {c['fp']} false "
+               f"alarms, {c['fn']} hazards never flagged (student saw {saw}); {r['per_night']['stalls']:.0f} stalls a night (limit 10)")
+    else:
+        ran = f"paused service on {r['fog_nights']} fog nights"
+    after = q["after"]
+    return (f"{q['name']}: stack {q['before']['stack']}, threshold {d['threshold']:.2f}, team {d['team']}, upgrade {d['invest']}, "
+            f"measure {d['measure']}; {ran}. Cash after ${after['cash']/1e6:.1f}M, city trust {after['city_trust']:.0f}, "
+            f"rider rating {after['rider_rating']:.1f}. Main move: {d.get('main_lever')} (tagged {d.get('main_stage')}). "
+            f"Note to the board: \"{d.get('note', '')}\"")
 
 
 def next_step(run: dict) -> dict:
@@ -90,12 +108,7 @@ def next_step(run: dict) -> dict:
     stage = PLAN[min(len(board_turns), len(PLAN) - 1)]
     used = [t.get("question_type") for t in board_turns]
     transcript = "\n".join(f"{'BOARD' if t['role']=='board' else 'STUDENT'}: {t['text']}" for t in deb["turns"])
-    instructions = {
-        "summary_q1": "Write a 2-3 sentence board summary of their year that states the audit outcome and, plainly, what they saw versus what the audit found, then ask question 1. Choose the question type that best fits their run. Return no scores.",
-        "followup": "Ask one follow-up that pushes on the weakest part of the student's last answer. question_type 'none'. Return no scores.",
-        "q2": f"Ask question 2, a different type from {used}. Prefer 'curve' or 'stakeholder' if not used. Return no scores.",
-        "verdict": "Give a one-sentence verdict on how they ran the company (text), and score each STUDENT answer in the transcript with the rubric (answer_index counts student answers from 0). Put the same one-sentence verdict in 'verdict'.",
-    }[stage]
+    instructions = STAGE_INSTRUCTIONS[stage].format(used=used)
     user = f"RUN FACTS\n{run_facts(run)}\n\nTRANSCRIPT SO FAR\n{transcript or '(none)'}\n\nYOUR TASK NOW\n{instructions}"
     data = _call(user, run, stage)
     deb["turns"].append({"role": "board", "stage": stage, "text": data["text"], "question_type": data["question_type"]})
@@ -106,6 +119,7 @@ def next_step(run: dict) -> dict:
 
 
 def rubric_average(run: dict):
+    """Average rubric total (0-6) across the student's scored answers, or None before the verdict."""
     scores = run.get("debrief", {}).get("scores") or []
     if not scores:
         return None
@@ -113,6 +127,7 @@ def rubric_average(run: dict):
 
 
 def _call(user: str, run: dict = None, stage: str = "") -> dict:
+    """One board turn from the model, or the offline stand-in."""
     try:
         return llm.json_call(SYSTEM, [{"role": "user", "content": user}], STEP_SCHEMA, config.MODEL,
                              run=run, purpose=f"debrief:{stage}")
@@ -125,5 +140,6 @@ def _offline(user: str) -> dict:
     if "Give a one-sentence verdict" in user:
         return {"text": "Offline mode: the AI board is not connected.", "question_type": "none",
                 "scores": [], "verdict": "Offline mode: no verdict."}
-    return {"text": "Offline mode (no ANTHROPIC_API_KEY): how would you have known whether your fog threshold met the permit before the city's audit?",
+    return {"text": ("Offline mode (no ANTHROPIC_API_KEY): how would you have known whether your fog threshold "
+                     "met the permit before the city's audit?"),
             "question_type": "measurement", "scores": [], "verdict": ""}

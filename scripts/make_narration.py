@@ -22,7 +22,8 @@ from fogline.scenario import CHARACTERS  # noqa: E402
 MODEL = os.environ.get("ELEVENLABS_TTS_MODEL_NARRATION", "eleven_multilingual_v2")
 
 
-def words_from_alignment(text, al):
+def words_from_alignment(al: dict) -> list:
+    """Group ElevenLabs character timings into words: [{"w": word, "s": start, "e": end}] in seconds."""
     chars, starts, ends = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
     words, cur, t0, t1 = [], "", None, None
     for ch, s, e in zip(chars, starts, ends):
@@ -40,6 +41,7 @@ def words_from_alignment(text, al):
 
 
 def main():
+    """Record every intro scene and write the audio, caption timings and manifest."""
     intro = json.load(open(os.path.join(ROOT, "public", "intro.json")))
     voice = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else \
         next(c["voice_id"] for c in CHARACTERS if c["id"] == intro["speaker"])
@@ -57,7 +59,7 @@ def main():
         with urllib.request.urlopen(req, timeout=120) as r:
             data = json.loads(r.read())
         open(os.path.join(out, f"intro-{n}.mp3"), "wb").write(base64.b64decode(data["audio_base64"]))
-        words = words_from_alignment(sc["line"], data["alignment"])
+        words = words_from_alignment(data["alignment"])
         json.dump({"words": words}, open(os.path.join(out, f"intro-{n}.json"), "w"))
         manifest.append({"n": n, "chars": len(sc["line"]), "seconds": words[-1]["e"] if words else 0})
         print(f"scene {n}: {len(sc['line'])} chars, {manifest[-1]['seconds']:.1f}s")

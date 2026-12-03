@@ -2,13 +2,13 @@
 student is, and coaches the next step without making decisions for them or
 giving away facts the characters hold (it says who to ask instead).
 """
-import json
-
-from . import config, engine, llm
+from . import config, llm
 from .scenario import CHARACTERS, LEADS, LEVERS, PERMIT, QUARTERS
 
 SCHEMA = {"type": "object", "properties": {"reply": {"type": "string"}}, "required": ["reply"], "additionalProperties": False}
-MAX_TURNS = 40
+MAX_TURNS = 40           # student questions per run (bounds cost)
+HISTORY_TURNS = 12       # recent turns sent with each question
+MAX_SCREEN_CHARS = 400
 
 SYSTEM = f"""You are Sam Whitaker, a retired transportation-safety director and the student's mentor in "The Fog Line: An AI Strategy Simulation", a single-player game in a business-school course on AI strategy, built on a Tesla vs. Waymo teaching case. You coach; you never play for them.
 
@@ -33,36 +33,52 @@ How to coach:
 
 
 def context(run: dict, screen: str) -> str:
+    """Where the student is right now: phase, company, facts found, open leads and last quarter."""
     st, qn = run["state"], len(run["quarters"])
-    lines = [f"Phase: {run['phase']}. Screen: {screen[:400]}.",
+    lines = [f"Phase: {run['phase']}. Screen: {screen[:MAX_SCREEN_CHARS]}.",
              f"Quarters played: {qn} of {len(QUARTERS)}. Stack: {st['stack']}. Team: {st['team']} operators. Cash ${st['cash']/1e6:.1f}M. "
              f"City trust {st['city_trust']:.0f}. Rider rating {st['rider_rating']:.1f}. Labeled fog data quarters: {st['fog_data']}.",
              f"Facts uncovered: {', '.join(run.get('notebook', [])) or 'none'}.",
              f"Briefing folder cards rated: {len(run.get('evidence', {}))} of 4. Opening plan: {(run.get('plan') or {}).get('choice', 'not yet')}."]
     known = set(run.get("notebook", []))
-    open_ = [l for l in LEADS if l["quarter"] <= max(qn + 1, 0 if run["phase"] in ("investigate",) else qn + 1) and not all(s in known for s in l["secrets"])]
-    if open_:
-        lines.append("Open leads: " + " | ".join(l["ask"] for l in open_))
+    open_leads = [lead for lead in LEADS if lead["quarter"] <= qn + 1 and not all(s in known for s in lead["secrets"])]
+    if open_leads:
+        lines.append("Open leads: " + " | ".join(lead["ask"] for lead in open_leads))
     if qn:
-        q = run["quarters"][-1]
-        r = q["results"]
-        seen = (f"{r['counts']['incidents']} close calls reported" if q["decision"]["measure"] == "incidents" else f"true catch rate {r['recall']:.0%}") if r["operated"] else "paused fog nights"
-        lines.append(f"Last quarter {q['name']}: threshold {q['decision']['threshold']:.2f}, team {q['decision']['team']}, "
-                     f"{r['per_night']['flags']:.0f} flags a night, {r['per_night']['stalls']:.0f} stalls a night, {seen}.")
+        lines.append(_last_quarter(run["quarters"][-1]))
     return "\n".join(lines)
 
 
+def _last_quarter(q: dict) -> str:
+    """One line on the last quarter, using only what the student could see."""
+    r, d = q["results"], q["decision"]
+    if not r["operated"]:
+        seen = "paused fog nights"
+    elif d["measure"] == "incidents":
+        seen = f"{r['counts']['incidents']} close calls reported"
+    else:
+        seen = f"true catch rate {r['recall']:.0%}"
+    return (f"Last quarter {q['name']}: threshold {d['threshold']:.2f}, team {d['team']}, "
+            f"{r['per_night']['flags']:.0f} flags a night, {r['per_night']['stalls']:.0f} stalls a night, {seen}.")
+
+
+OFFLINE_REPLY = ("Your mentor is offline right now. Next step: check the arrow on the screen, "
+                 "and if a number shows as unknown, the person next to it knows it.")
+
+
 def ask(run: dict, message: str, screen: str) -> str:
-    hist = run.setdefault("mentor", [])
-    if sum(1 for t in hist if t["role"] == "student") >= MAX_TURNS:
+    """Answer the student's question as Sam, with their current situation attached. Records both turns."""
+    history = run.setdefault("mentor", [])
+    if sum(1 for t in history if t["role"] == "student") >= MAX_TURNS:
         return "We've talked a lot. Trust your read of the numbers and make the call; you can defend it in the debrief."
-    hist.append({"role": "student", "text": message})
-    msgs = [{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in hist[-12:]]
-    msgs[-1] = {"role": "user", "content": f"WHERE THE STUDENT IS NOW\n{context(run, screen)}\n\nSTUDENT\n{message}"}
-    msgs = llm.student_first(msgs)
+    history.append({"role": "student", "text": message})
+    messages = [{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]}
+                for t in history[-HISTORY_TURNS:]]
+    messages[-1] = {"role": "user", "content": f"WHERE THE STUDENT IS NOW\n{context(run, screen)}\n\nSTUDENT\n{message}"}
     try:
-        reply = llm.json_call(SYSTEM, msgs, SCHEMA, config.CHAT_MODEL, effort="low", max_tokens=2000, run=run, purpose="mentor")["reply"].strip()
+        reply = llm.json_call(SYSTEM, llm.student_first(messages), SCHEMA, config.CHAT_MODEL, effort="low",
+                              max_tokens=2000, run=run, purpose="mentor")["reply"].strip()
     except llm.Unavailable:
-        reply = "Your mentor is offline right now. Next step: check the arrow on the screen, and if a number shows as unknown, the person next to it knows it."
-    hist.append({"role": "mentor", "text": reply})
+        reply = OFFLINE_REPLY
+    history.append({"role": "mentor", "text": reply})
     return reply

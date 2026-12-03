@@ -10,6 +10,8 @@ from .scenario import CHARACTERS, FACT_LABELS, LEADS
 
 BY_ID = {c["id"]: c for c in CHARACTERS}
 MAX_TURNS = 24          # student messages per character per run (bounds cost)
+MAX_REVEALS_PER_REPLY = 1
+OFFLINE_MATCH_WORDS = 2  # offline mode: words a question must share with a secret to unlock it
 DIRECTORY = "; ".join(f"{c['name']} ({c['role']}, {c['org']})" for c in CHARACTERS)
 
 SCHEMA = {
@@ -24,6 +26,7 @@ SCHEMA = {
 
 
 def system_prompt(c: dict) -> str:
+    """The character's instructions: persona, free facts, gated secrets (with ids) and how to talk."""
     secrets = "\n".join(f"- [{k}] {v}" for k, v in c["secrets"].items())
     facts = "\n".join(f"- {f}" for f in c["facts"])
     return f"""You are {c['name']}, {c['role']} at {c['org']}. Background: {c['origin']}.
@@ -52,42 +55,56 @@ Return JSON: "reply" is what you say; "revealed" lists the ids of secrets whose 
 
 
 def chat(run: dict, cid: str, message: str) -> dict:
-    """Send the student's message to character `cid`; returns {"reply", "revealed", "turns_left"}."""
-    c = BY_ID[cid]
-    chats = run.setdefault("chats", {})
-    history = chats.setdefault(cid, [])
+    """Send the student's message to character `cid` and record the reply on the run.
+
+    Returns {"reply", "revealed", "revealed_labels", "turns_left"}. Revealed facts go
+    into the run's notebook (once each), which unlocks numbers on the decision screen.
+    """
+    character = BY_ID[cid]
+    history = run.setdefault("chats", {}).setdefault(cid, [])
     asked = sum(1 for t in history if t["role"] == "student")
     if asked >= MAX_TURNS:
-        reply = f"I need to get back to work. You have what I know. Try someone else if you need more."
-        return {"reply": reply, "revealed": [], "turns_left": 0}
+        return {"reply": "I need to get back to work. You have what I know. Try someone else if you need more.",
+                "revealed": [], "turns_left": 0}
+
     history.append({"role": "student", "text": message})
-    msgs = llm.student_first([{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in history])
-    try:
-        data = llm.json_call(system_prompt(c), msgs, SCHEMA, config.CHAT_MODEL, effort="low", max_tokens=2000,
-                             run=run, purpose=f"interview:{cid}")
-        reply, revealed = data["reply"].strip(), [r for r in data["revealed"] if r in c["secrets"]][:1]
-    except llm.Unavailable:
-        reply, revealed = _offline(c, message)
+    reply, revealed = _reply(run, character, history, message)
     history.append({"role": "character", "text": reply, "revealed": revealed})
-    notebook = run.setdefault("notebook", [])
-    for r in revealed:
-        if r not in notebook:
-            notebook.append(r)
+    _add_to_notebook(run, revealed)
     return {"reply": reply, "revealed": revealed, "revealed_labels": [FACT_LABELS.get(r, r) for r in revealed],
             "turns_left": MAX_TURNS - asked - 1}
 
 
-def _offline(c: dict, message: str):
+def _reply(run: dict, character: dict, history: list, message: str) -> tuple:
+    """Ask the model for the character's next line; offline, fall back to keyword matching."""
+    messages = llm.student_first([{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]}
+                                  for t in history])
+    try:
+        data = llm.json_call(system_prompt(character), messages, SCHEMA, config.CHAT_MODEL, effort="low",
+                             max_tokens=2000, run=run, purpose=f"interview:{character['id']}")
+    except llm.Unavailable:
+        return _offline(character, message)
+    # Trust the model only for this character's own secrets, one at a time.
+    revealed = [r for r in data["revealed"] if r in character["secrets"]][:MAX_REVEALS_PER_REPLY]
+    return data["reply"].strip(), revealed
+
+
+def _add_to_notebook(run: dict, revealed: list) -> None:
+    notebook = run.setdefault("notebook", [])
+    notebook.extend(r for r in revealed if r not in notebook)
+
+
+def _offline(character: dict, message: str) -> tuple:
     """Without an API key (local development): reveal the secret whose words best match the question."""
     words = {w.strip("?.,!").lower() for w in message.split() if len(w) > 3}
     best, score = None, 0
-    for k, v in c["secrets"].items():
-        hit = len(words & {w.strip("?.,()$").lower() for w in v.split() + k.split("_")})
+    for key, text in character["secrets"].items():
+        hit = len(words & {w.strip("?.,()$").lower() for w in text.split() + key.split("_")})
         if hit > score:
-            best, score = k, hit
-    if best and score >= 2:
-        return c["secrets"][best], [best]
-    return f"I'm {c['name']}, {c['role']}. What do you need to know?", []
+            best, score = key, hit
+    if best and score >= OFFLINE_MATCH_WORDS:
+        return character["secrets"][best], [best]
+    return f"I'm {character['name']}, {character['role']}. What do you need to know?", []
 
 
 def notebook_entries(run: dict) -> list:
@@ -101,6 +118,6 @@ def notebook_entries(run: dict) -> list:
 
 
 def open_leads(run: dict, quarter: int) -> list:
-    """Leads visible now (released by this quarter) and not yet fully answered."""
+    """Leads released by `quarter` (0 = before Q1), each marked done once all its facts are in the notebook."""
     known = set(run.get("notebook", []))
-    return [{**l, "done": all(s in known for s in l["secrets"])} for l in LEADS if l["quarter"] <= quarter]
+    return [{**lead, "done": all(s in known for s in lead["secrets"])} for lead in LEADS if lead["quarter"] <= quarter]

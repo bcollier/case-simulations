@@ -1,28 +1,49 @@
-"""Game flow around the engine: live readouts for the decision screen,
-applying a quarter, and the city's end-of-year permit audit.
+"""Game flow around the engine: live readouts for the decision screen, applying a
+quarter to a run, what the student may see before the audit, and the city's
+end-of-year permit audit. Pure functions over plain dicts; no I/O.
 """
 import copy
+import math
 
 from . import engine as ENGINE
 from .scenario import QUARTERS, START_STATE
 
-ENGINE_READY = True
+ENGINE_READY = True        # reported by /api/scenario; the v1.0 engine is always ready
+
+SUSPEND_BELOW_TRUST = 30   # the city suspends the permit when its trust falls below this
+SUSPEND_BELOW_RECALL = 0.85  # ...or when any fog quarter's true catch rate falls below this
+
+
+# ---------------------------------------------------------------------------
+# Readouts for the decision screen
+# ---------------------------------------------------------------------------
+
+def permit_threshold(stack: str, fog_data: int) -> float:
+    """The threshold to show students as "just meets the 95% floor", rounded DOWN to 3 decimals.
+
+    Rounding down matters: a lower threshold flags more, so setting exactly this value always
+    meets the floor. Rounding to nearest could round up and land just under 95%.
+    """
+    return math.floor(ENGINE.threshold_for_recall(stack, fog_data) * 1000) / 1000
 
 
 def preview(stack: str, threshold: float, fog_data: int, team: int, quarter: int) -> dict:
-    """What one fog night looks like at this threshold and team size."""
-    q = QUARTERS[max(1, min(quarter, len(QUARTERS))) - 1]
-    n = ENGINE.night(stack, threshold, fog_data, q["hazards_per_night"], team)
+    """What one fog night looks like at this threshold and team size, in quarter `quarter` (1-4).
+
+    Adds the threshold that just meets the permit and how many operators that threshold would need.
+    """
+    hazards = QUARTERS[max(1, min(quarter, len(QUARTERS))) - 1]["hazards_per_night"]
+    n = ENGINE.night(stack, threshold, fog_data, hazards, team)
+    at_permit = permit_threshold(stack, fog_data)
+    flags_at_permit = ENGINE.night(stack, at_permit, fog_data, hazards, team)["flags"]
     return {k: round(v, 3) for k, v in n.items()} | {
-        "permit_threshold": round(ENGINE.threshold_for_recall(stack, fog_data), 3),
-        "operators_needed_at_permit": round(
-            ENGINE.night(stack, ENGINE.threshold_for_recall(stack, fog_data), fog_data, q["hazards_per_night"], team)["flags"]
-            / ENGINE.FLAGS_PER_OPERATOR_NIGHT, 1),
+        "permit_threshold": at_permit,
+        "operators_needed_at_permit": round(flags_at_permit / ENGINE.FLAGS_PER_OPERATOR_NIGHT, 1),
     }
 
 
 def curve(stack: str, fog_data: int, points: int = 41) -> list:
-    """Sampled precision-recall curve in fog for the chart."""
+    """The fog precision-recall curve, sampled at evenly spaced thresholds, for the chart."""
     out = []
     for i in range(points):
         t = i / (points - 1)
@@ -31,77 +52,99 @@ def curve(stack: str, fog_data: int, points: int = 41) -> list:
     return out
 
 
+def _normal_pdf(z: float) -> float:
+    return math.exp(-z * z / 2) / math.sqrt(2 * math.pi)
+
+
 def distributions(stack: str, fog_data: int, bins: int = 60) -> dict:
-    """Score densities of real hazards and look-alikes, on the threshold axis (0..1), for the explainer."""
-    import math
+    """Score densities of real hazards and look-alikes on the threshold axis (0..1).
+
+    Look-alikes are scaled by how many there are per hazard, so the chart shows true proportions.
+    """
     d = ENGINE.separation(stack, fog_data)
     xs = [i / (bins - 1) for i in range(bins)]
-    pdf = lambda z: math.exp(-z * z / 2) / math.sqrt(2 * math.pi)
     return {"x": xs,
-            "hazard": [round(pdf(ENGINE.cutoff(x) - d), 4) for x in xs],
-            "lookalike": [round(pdf(ENGINE.cutoff(x)) * ENGINE.LOOKALIKES_PER_HAZARD, 4) for x in xs]}
+            "hazard": [round(_normal_pdf(ENGINE.cutoff(x) - d), 4) for x in xs],
+            "lookalike": [round(_normal_pdf(ENGINE.cutoff(x)) * ENGINE.LOOKALIKES_PER_HAZARD, 4) for x in xs]}
 
+
+# ---------------------------------------------------------------------------
+# Playing a quarter
+# ---------------------------------------------------------------------------
 
 def new_run_state() -> dict:
+    """A fresh copy of the company at the start of the game."""
     return copy.deepcopy(START_STATE)
 
 
 def play_quarter(run: dict, decision: dict) -> dict:
-    """Apply one quarter to a run dict (mutates and returns the quarter record)."""
-    qi = len(run["quarters"])
-    quarter = QUARTERS[qi]
+    """Apply the next quarter to `run` (mutates it) and return the quarter record."""
+    quarter = QUARTERS[len(run["quarters"])]
     before = copy.deepcopy(run["state"])
     new_state, results = ENGINE.step(copy.deepcopy(before), decision, quarter)
     record = {"n": quarter["n"], "name": quarter["name"], "decision": decision, "before": before,
               "after": new_state, "results": results,
-              "permit_threshold": round(ENGINE.threshold_for_recall(before["stack"], before["fog_data"]), 3)}
+              "permit_threshold": permit_threshold(before["stack"], before["fog_data"])}
     run["quarters"].append(record)
     run["state"] = new_state
     return record
 
 
 def visible(record: dict) -> dict:
-    """The quarter as the student sees it before the audit: unflagged hazards only if they paid for replay review."""
+    """The quarter as the student sees it before the audit.
+
+    Without replay review, the hazards the car never flagged (and so the true catch rate)
+    stay hidden. Precision stays visible: an operator reviews every flag.
+    """
     r = copy.deepcopy(record)
-    replay = r["decision"]["measure"] == "replay"
-    if not replay:
-        r["results"]["counts"]["fn"] = None
-        r["results"]["recall"] = None
-        r["results"]["permit"]["recall_ok"] = None if r["results"]["operated"] else r["results"]["permit"]["recall_ok"]
-        r["results"]["precision"] = r["results"]["precision"]  # precision is visible: every flag is reviewed by an operator
+    if r["decision"]["measure"] != "replay":
+        results = r["results"]
+        results["counts"]["fn"] = None
+        results["recall"] = None
+        if results["operated"]:
+            results["permit"]["recall_ok"] = None
     return r
 
 
+# ---------------------------------------------------------------------------
+# The city's audit
+# ---------------------------------------------------------------------------
+
+def _audit_row(q: dict) -> dict:
+    """One quarter of the audit table: true numbers next to what the student measured."""
+    r, p = q["results"], q["results"]["permit"]
+    ok = (not r["operated"]) or (p["recall_ok"] and p["stalls_ok"])
+    return {"name": q["name"], "operated": r["operated"], "recall": r["recall"],
+            "measured_recall": r["measured"]["recall"], "fn_true": r["counts"]["fn"],
+            "incidents": r["counts"]["incidents"], "stalls_per_night": r["per_night"]["stalls"] if r["operated"] else 0,
+            "recall_ok": p["recall_ok"], "stalls_ok": p["stalls_ok"], "ok": ok,
+            "measure": q["decision"]["measure"]}
+
+
+def _audit_outcome(rows: list, violations: int, worst_recall: float, trust: float, paused_last: bool) -> tuple:
+    """The permit decision, checked in order of severity. Returns (outcome, label, why)."""
+    if trust < SUSPEND_BELOW_TRUST or worst_recall < SUSPEND_BELOW_RECALL:
+        return ("suspended", "Permit suspended",
+                "The city found fog nights where the car missed far too many hazards, or lost confidence in the company.")
+    if paused_last:
+        return ("clear_only", "Renewed for clear weather only",
+                "You paused fog-night service in the audit quarter, so the city could not approve fog operations.")
+    if violations == 0:
+        return ("all_weather", "Renewed for all weather",
+                "Every quarter you ran on fog nights met both permit rules.")
+    if rows and rows[-1]["ok"] and violations == 1:
+        return ("all_weather", "Renewed for all weather, with a warning",
+                "One quarter broke a permit rule, but you fixed it by the audit quarter.")
+    return ("conditions", "Renewed with conditions",
+            "More than one quarter broke a permit rule, or the audit quarter did. The city will monitor you monthly.")
+
+
 def audit(run: dict) -> dict:
-    """The city's end-of-year audit from fog-night replays (true numbers)."""
-    rows, violations, worst = [], 0, 1.0
-    for q in run["quarters"]:
-        r = q["results"]
-        p = r["permit"]
-        ok = (not r["operated"]) or (p["recall_ok"] and p["stalls_ok"])
-        violations += 0 if ok else 1
-        if r["operated"]:
-            worst = min(worst, r["recall"])
-        rows.append({"name": q["name"], "operated": r["operated"], "recall": r["recall"],
-                     "measured_recall": r["measured"]["recall"], "fn_true": r["counts"]["fn"],
-                     "incidents": r["counts"]["incidents"], "stalls_per_night": r["per_night"]["stalls"] if r["operated"] else 0,
-                     "recall_ok": p["recall_ok"], "stalls_ok": p["stalls_ok"], "ok": ok,
-                     "measure": q["decision"]["measure"]})
+    """The city's end-of-year audit from fog-night replays (true numbers, whatever the student measured)."""
+    rows = [_audit_row(q) for q in run["quarters"]]
+    violations = sum(1 for row in rows if not row["ok"])
+    worst_recall = min([row["recall"] for row in rows if row["operated"]] + [1.0])
     last = run["quarters"][-1] if run["quarters"] else None
-    trust = run["state"]["city_trust"]
-    if trust < 30 or worst < 0.85:
-        outcome, label = "suspended", "Permit suspended"
-        why = "The city found fog nights where the car missed far too many hazards, or lost confidence in the company."
-    elif last and not last["results"]["operated"]:
-        outcome, label = "clear_only", "Renewed for clear weather only"
-        why = "You paused fog-night service in the audit quarter, so the city could not approve fog operations."
-    elif violations == 0:
-        outcome, label = "all_weather", "Renewed for all weather"
-        why = "Every quarter you ran on fog nights met both permit rules."
-    elif last and rows[-1]["ok"] and violations == 1:
-        outcome, label = "all_weather", "Renewed for all weather, with a warning"
-        why = "One quarter broke a permit rule, but you fixed it by the audit quarter."
-    else:
-        outcome, label = "conditions", "Renewed with conditions"
-        why = "More than one quarter broke a permit rule, or the audit quarter did. The city will monitor you monthly."
+    paused_last = bool(last) and not last["results"]["operated"]
+    outcome, label, why = _audit_outcome(rows, violations, worst_recall, run["state"]["city_trust"], paused_last)
     return {"rows": rows, "violations": violations, "outcome": outcome, "label": label, "why": why}

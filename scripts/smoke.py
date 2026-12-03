@@ -14,7 +14,8 @@ BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8000"
 AI = "--ai" in sys.argv
 
 
-def call(path, body=None):
+def call(path: str, body: dict = None) -> dict:
+    """GET (no body) or POST JSON to the deployment; returns the parsed JSON."""
     req = urllib.request.Request(BASE + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
@@ -23,6 +24,7 @@ def call(path, body=None):
 
 
 def main():
+    """Play one full run against the deployment and print what happened at each step."""
     sc = call("/api/scenario")
     print(f"scenario ok: {len(sc['quarters'])} quarters, {len(sc['characters'])} characters, voice {'on' if sc['voice_enabled'] else 'off'}")
     html = urllib.request.urlopen(BASE + "/", timeout=30).read().decode()

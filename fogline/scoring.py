@@ -2,7 +2,9 @@
 (docs/assessment.md). Statuses: "shown", "partly", "not yet".
 
 G1 (LO1) threshold:  in quarters run on fog nights, the true catch rate met 95%
-                     without flagging far more than needed (recall < 0.985).
+                     (judged at the 3-decimal precision students see) without flagging
+                     far more than needed (recall < OVERFLAG_RECALL), AND the team kept
+                     stalls within the permit limit (the false-alarm side of the trade-off).
 G2 (LO2) stages:     the student named the Prediction Machines stage of their
                      main move correctly (threshold/fog service = Judgment,
                      team = Action, upgrade = Prediction or Data, measurement = Outcome).
@@ -15,6 +17,9 @@ LO5 comes from the debrief rubric.
 """
 from . import engine
 from .scenario import CHECK_ITEMS, EVIDENCE_CARDS
+
+OVERFLAG_RECALL = 0.985   # catching more than this means the threshold was set far lower than the floor needed
+NUMBER_TOLERANCE = 0.02   # pre/post numeric answers within this of the key count as right
 
 LEVER_STAGES = {"threshold": {"Judgment"}, "fog_service": {"Judgment"}, "team": {"Action"},
                 "invest": {"Prediction", "Data"}, "measure": {"Outcome", "Data"}}
@@ -30,7 +35,7 @@ def score_check(form: str, answers: dict) -> dict:
         a = answers.get(it["id"])
         if it["kind"] == "numbers":
             ok = isinstance(a, dict) and all(
-                _num(a.get(f)) is not None and abs(_num(a.get(f)) - it["answer"][f]) <= 0.02 for f in it["fields"])
+                _num(a.get(f)) is not None and abs(_num(a.get(f)) - it["answer"][f]) <= NUMBER_TOLERANCE for f in it["fields"])
         else:
             ok = a == it["answer"]
         per_item[it["id"]] = 1 if ok else 0
@@ -41,6 +46,7 @@ def score_check(form: str, answers: dict) -> dict:
 
 
 def _num(x):
+    """A typed answer as a 0..1 number ("40" and "0.40" both mean 0.40), or None."""
     try:
         v = float(x)
         return v / 100 if v > 1 else v  # accept 40 or 0.40
@@ -49,25 +55,36 @@ def _num(x):
 
 
 def _status(hits: int, total: int, shown_at: float = 0.75, partly_at: float = 0.5) -> str:
+    """Map the share of hits to "shown", "partly" or "not yet"."""
     if total == 0:
         return "not yet"
     share = hits / total
     return "shown" if share >= shown_at else "partly" if share >= partly_at else "not yet"
 
 
-def g1_threshold(run):
+def g1_threshold(run: dict) -> dict:
+    """LO1: in each quarter run on fog nights, met the 95% floor without over-flagging AND kept
+    stalls within the permit limit. Both sides of the trade-off have to hold."""
     qs = [q for q in run["quarters"] if q["results"]["operated"]]
-    hits = sum(1 for q in qs if engine.PERMIT_RECALL - 1e-9 <= q["results"]["recall"] < 0.985)
+    hits = sum(1 for q in qs if _met_floor_efficiently(q["results"]))
     return {"hits": hits, "of": len(qs), "status": _status(hits, len(qs))}
 
 
-def g2_stages(run):
+def _met_floor_efficiently(results: dict) -> bool:
+    recall = round(results["recall"], 3)   # the precision students see, same as the permit check
+    return engine.PERMIT_RECALL <= recall < OVERFLAG_RECALL and bool(results["permit"]["stalls_ok"])
+
+
+def g2_stages(run: dict) -> dict:
+    """LO2: named the Prediction Machines stage of their main move correctly."""
     qs = run["quarters"]
     hits = sum(1 for q in qs if q["decision"].get("main_stage") in LEVER_STAGES.get(q["decision"].get("main_lever"), set()))
     return {"hits": hits, "of": len(qs), "status": _status(hits, len(qs))}
 
 
-def g3_curve(run):
+def g3_curve(run: dict) -> dict:
+    """LO3: when the threshold alone couldn't satisfy both rules, staffed up, upgraded or paused
+    instead of dropping below the floor. Quarters where the threshold alone could work aren't tested."""
     hits = tested = 0
     for q in run["quarters"]:
         b, d, r = q["before"], q["decision"], q["results"]
@@ -82,7 +99,8 @@ def g3_curve(run):
     return {"hits": hits, "of": tested, "status": _status(hits, tested) if tested else "shown"}
 
 
-def g4_evaluation(run):
+def g4_evaluation(run: dict) -> dict:
+    """LO4: judged the briefing folder like an expert and paid for replay review at least twice."""
     ratings = run.get("evidence", {})
     right = sum(1 for c in EVIDENCE_CARDS if ratings.get(c["id"], {}).get("rating") == c["key"])
     replays = sum(1 for q in run["quarters"] if q["decision"]["measure"] == "replay")
@@ -91,7 +109,7 @@ def g4_evaluation(run):
             "status": "shown" if parts == 2 else "partly" if parts == 1 else "not yet"}
 
 
-def objective_status(run, rubric_avg=None):
+def objective_status(run: dict, rubric_avg: float = None) -> dict:
     """Status per learning objective for the final screen."""
     g = {"G1": g1_threshold(run), "G2": g2_stages(run), "G3": g3_curve(run), "G4": g4_evaluation(run)}
     lo5 = "not yet" if rubric_avg is None else "shown" if rubric_avg >= 4 else "partly" if rubric_avg >= 2 else "not yet"

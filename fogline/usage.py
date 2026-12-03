@@ -12,22 +12,26 @@ ANTHROPIC_PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+FALLBACK_PRICE = (4.00, 20.00)   # unknown model: price it like the most expensive one
+CACHE_WRITE_MULTIPLIER, CACHE_READ_MULTIPLIER = 1.25, 0.1
 TTS_PER_1K_CHARS = float(os.environ.get("ELEVENLABS_TTS_PER_1K_CHARS", "0.10"))
 STT_PER_HOUR = float(os.environ.get("ELEVENLABS_STT_PER_HOUR", "0.40"))
 MAX_LOG = 400
 
 
 def anthropic_cost(model: str, usage: dict) -> float:
-    pin, pout = ANTHROPIC_PRICES.get(model, (4.00, 20.00))
-    i = usage.get("input_tokens", 0) or 0
-    o = usage.get("output_tokens", 0) or 0
-    cw = usage.get("cache_creation_input_tokens", 0) or 0
-    cr = usage.get("cache_read_input_tokens", 0) or 0
-    return round((i * pin + cw * pin * 1.25 + cr * pin * 0.1 + o * pout) / 1e6, 6)
+    """Estimated dollars for one call from its `usage` block (input, output and cache tokens)."""
+    price_in, price_out = ANTHROPIC_PRICES.get(model, FALLBACK_PRICE)
+    tokens = lambda k: usage.get(k, 0) or 0  # noqa: E731
+    dollars_per_million = (tokens("input_tokens") * price_in
+                           + tokens("cache_creation_input_tokens") * price_in * CACHE_WRITE_MULTIPLIER
+                           + tokens("cache_read_input_tokens") * price_in * CACHE_READ_MULTIPLIER
+                           + tokens("output_tokens") * price_out)
+    return round(dollars_per_million / 1e6, 6)
 
 
-def record(run, vendor: str, purpose: str, model: str, started: float, status: str, cost: float = 0.0, **detail):
-    """Append one call to run['api_log'] (no student text, no identifiers)."""
+def record(run, vendor: str, purpose: str, model: str, started: float, status: str, cost: float = 0.0, **detail) -> None:
+    """Append one call to run['api_log'], keeping the newest MAX_LOG. No student text, no identifiers."""
     if run is None:
         return
     log = run.setdefault("api_log", [])

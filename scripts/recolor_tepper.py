@@ -21,6 +21,7 @@ RED_FILES = ("car-", "logo")
 
 
 def neutral(hexc: str) -> str:
+    """Blue-grays become a neutral gray of the same lightness; saturated accent colors are left alone."""
     r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     if s > 0.45 and not (0.5 < h < 0.75):      # a real accent color, not a blue-gray

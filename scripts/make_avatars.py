@@ -37,6 +37,7 @@ PEOPLE = {
 
 
 def generate(cid: str) -> str:
+    """Generate one portrait (trying each model in MODELS) and save it; returns a status line."""
     prompt = f"{STYLE} Subject: {PEOPLE[cid]}"
     last = None
     for model in MODELS:

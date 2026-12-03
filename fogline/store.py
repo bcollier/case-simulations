@@ -13,16 +13,18 @@ from . import config
 TABLE = "fog_runs"
 
 
-def _supabase():
+def _supabase() -> bool:
+    """Use Supabase when it's configured (production); otherwise SQLite (local development and tests)."""
     return bool(config.SUPABASE_URL and config.SUPABASE_KEY)
 
 
-def _headers():
+def _headers() -> dict:
     return {"apikey": config.SUPABASE_KEY, "Authorization": f"Bearer {config.SUPABASE_KEY}",
             "Content-Type": "application/json"}
 
 
-def _db():
+def _db() -> sqlite3.Connection:
+    """Open the local SQLite file, creating the folder and table on first use."""
     os.makedirs(os.path.dirname(config.SQLITE_PATH), exist_ok=True)
     con = sqlite3.connect(config.SQLITE_PATH)
     con.execute(f"create table if not exists {TABLE} (id text primary key, data text, updated real)")
@@ -30,6 +32,7 @@ def _db():
 
 
 def save(run: dict) -> None:
+    """Insert or update a run (stamps `updated`)."""
     run["updated"] = time.time()
     if _supabase():
         r = httpx.post(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"on_conflict": "id"},
@@ -42,6 +45,7 @@ def save(run: dict) -> None:
 
 
 def load(run_id: str):
+    """The run with this id, or None."""
     if _supabase():
         r = httpx.get(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"id": f"eq.{run_id}", "select": "data"},
                       headers=_headers(), timeout=20)
@@ -54,6 +58,7 @@ def load(run_id: str):
 
 
 def all_runs() -> list:
+    """Every run, for the instructor dashboard and the class CSV."""
     if _supabase():
         r = httpx.get(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"select": "data"}, headers=_headers(), timeout=30)
         r.raise_for_status()

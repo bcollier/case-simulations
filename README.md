@@ -46,7 +46,14 @@ Put the voice IDs it prints into `voice_id` for each character in `fogline/scena
 ## Test
 
 ```bash
+# Python: engine, game rules, scoring, interviews, mentor, debrief, API, cost logging (no network calls)
 uv run --no-project --with-requirements requirements-dev.txt python -m pytest -q tests
+
+# JavaScript: the practice round's detector math (public/js/sim.js)
+node --test tests/js/*.test.mjs
+
+# Play 20 complete games through a running server and check every results screen adds up
+python3 scripts/playtest.py http://localhost:8000 --games 20
 ```
 
-`tests/test_engine.py` checks the engine's contract (the threshold trades recall for precision, sensors raise the curve, more operators mean fewer stalls, incident reports undercount, upgrades take effect next quarter). `tests/test_game.py` plays a full run through the API, including an interview that unlocks a number.
+The Python tests never call Anthropic, ElevenLabs or Supabase; those calls are mocked. `scripts/playtest.py` plays varied strategies (thresholds above and below the permit line, team sizes, upgrades, pausing, incident reports vs. replay review) and checks the final screen against the quarter records: hazards missed and seen, stalls, cash, audit counts, objectives, completion code.
