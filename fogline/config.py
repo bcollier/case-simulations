@@ -2,6 +2,7 @@
 environment variables in production. Real environment variables always win
 over .env (setdefault), so tests can blank keys before importing."""
 import os
+import secrets
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(__file__))
 
@@ -28,7 +29,11 @@ MODEL = os.environ.get("FOG_MODEL", "claude-opus-5-5")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 # Completion codes are an HMAC of the run id; the admin key unlocks the instructor dashboard.
-CODE_SECRET = os.environ.get("FOG_CODE_SECRET", "dev-secret-change-me")
+_configured_secret = os.environ.get("FOG_CODE_SECRET", "")
+HOSTED = bool(os.environ.get("VERCEL_ENV") in {"production", "preview"} or SUPABASE_URL)
+if HOSTED and len(_configured_secret) < 32:
+    raise RuntimeError("Set a random FOG_CODE_SECRET of at least 32 characters for hosted deployments.")
+CODE_SECRET = _configured_secret if len(_configured_secret) >= 32 else secrets.token_hex(32)
 ADMIN_KEY = os.environ.get("FOG_ADMIN_KEY", "")
 CODES_ONLY = os.environ.get("FOG_CODES_ONLY", "1") == "1"          # default: only class codes can start a game
 DAILY_BUDGET = float(os.environ.get("FOG_DAILY_BUDGET", "50"))      # default cap on AI spending per day, US$

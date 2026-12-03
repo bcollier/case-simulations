@@ -318,7 +318,7 @@ CHECK_ITEMS = {
                      "Police reports are always wrong", "Miles driven should not be in the denominator"],
          "answer": 1},
         {"id": "q6", "lo": 5, "kind": "text",
-         "prompt": "A city asks whether to let delivery robots on sidewalks at night. In 3–4 sentences: recommend yes, no, or yes-with-conditions; cite evidence; name who bears each kind of error; and say what result would change your mind."},
+         "prompt": "Unscored reflection: A city asks whether to let delivery robots on sidewalks at night. In 3–4 sentences, make a recommendation, cite evidence, name who bears each kind of error, and say what result would change your mind."},
     ],
 }
 

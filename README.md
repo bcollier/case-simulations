@@ -212,7 +212,7 @@ The [instructor guide](docs/instructor-guide.md) walks through every card, with 
 
 ### Privacy
 
-By default, students sign in with a class code, so the app never needs a name or an Andrew ID. You keep the list of who has which code. Student names and codes are never sent to the AI. Teaching notes and the answer key live outside the repository, so students can't find them on GitHub.
+By default, students sign in with a class code. The instructor keeps the student-to-seat list. The app omits stored names and class codes from prompts to the AI. The hosted assessment response includes only questions and choices. The public clustering data is for practice. Generate private graded releases using the [segmentation instructions](segments/generator/VALIDATION.md#reproduce).
 
 ---
 
@@ -287,7 +287,7 @@ Deployment steps are in [DEPLOY.md](DEPLOY.md).
 | `ELEVENLABS_TTS_PER_1K_CHARS` / `ELEVENLABS_STT_PER_HOUR` | Cost estimates for the log, defaults `0.10` and `0.40` (US dollars) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Run storage (local SQLite without them) |
 | `FOG_ADMIN_KEY` | Instructor screen and CSV |
-| `FOG_CODE_SECRET` | Signs class codes and completion codes. Keep it stable: changing it invalidates every code already handed out. |
+| `FOG_CODE_SECRET` | Signs browser sessions and completion codes. Hosted deployments require a strong value of at least 32 characters. |
 | `FOG_CODES_ONLY`, `FOG_DAILY_BUDGET` | Defaults for invite-only (`1`) and the daily AI spending limit (`50` dollars). Both can be changed on the instructor screen. |
 
 ### Test
@@ -317,7 +317,7 @@ FOG_ADMIN_KEY=... python3 scripts/playtest.py http://localhost:8000 --games 20
 | Python tests | Every Python file compiles, then the full pytest suite: unit tests, engine properties over thousands of random inputs, the golden-year snapshot, API fuzzing (no route may crash on bad input) and privacy checks |
 | JavaScript tests | Every browser script parses, then the node tests |
 | End-to-end playtest | Starts the game server, runs the smoke test and 20 complete games, then checks the security rules on the live server: name sign-in is refused, instructor endpoints need the admin key, and the evidence answer key never reaches the browser |
-| Browser tests | A real Chromium signs in with a class code and plays through Q1 (intro, practice, an interview with notes, the claims, the decision, results, save and continue), requests an invitation, checks phone layouts, and opens the instructor screen and a transcript. Fails on any JavaScript error or accessibility problem |
+| Browser tests | A real Chromium signs in with a class code and plays through Q1 (intro, practice, an interview with notes, the claims, the decision, results, sign-out and recovery), requests an invitation, checks phone layouts, and opens the instructor screen and a transcript. Fails on any JavaScript error or accessibility problem |
 | Repository hygiene | No instructor-only material, `.env` files, databases or API keys are committed |
 
 ### Asset and media scripts

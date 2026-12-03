@@ -13,12 +13,25 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config
+from . import config, store
 from .routes import admin, ai, game, invites
 
 app = FastAPI(title="The Fog Line")
 for module in (game, ai, admin, invites):
     app.include_router(module.router)
+
+
+@app.exception_handler(store.Conflict)
+async def write_conflict(request: Request, exc: store.Conflict):
+    return JSONResponse(status_code=409, content={"detail": "This game changed in another request. Reload before trying again."})
+
+
+@app.middleware("http")
+async def protect_private_responses(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(("/api/runs", "/api/admin")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.exception_handler(RequestValidationError)

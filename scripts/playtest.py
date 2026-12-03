@@ -10,6 +10,7 @@ per game and the run ids (open /index.html?run=<id> to see the final screen). Ex
 any failed check. Standard library only.
 """
 import json
+from http.cookiejar import CookieJar
 import os
 import random
 import sys
@@ -20,6 +21,7 @@ GAMES = int(sys.argv[sys.argv.index("--games") + 1]) if "--games" in sys.argv el
 SEED = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7
 START_CASH = 10_000_000   # START_STATE["cash"] in fogline/scenario.py (this script uses only the HTTP API)
 LEVER_STAGE = {"threshold": "Judgment", "team": "Action", "invest": "Prediction", "measure": "Outcome", "fog_service": "Judgment"}
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
 
 
 def call(path, body=None):
@@ -27,7 +29,7 @@ def call(path, body=None):
     req = urllib.request.Request(BASE + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "X-Admin-Key": os.environ.get("FOG_ADMIN_KEY", "")})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with OPENER.open(req, timeout=120) as r:
         return json.loads(r.read())
 
 

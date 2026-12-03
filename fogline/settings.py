@@ -46,13 +46,15 @@ def defaults() -> dict:
     return {job: spec["default"]() for job, spec in JOBS.items()}
 
 
-def _doc() -> dict:
+def _doc(fresh: bool = False) -> dict:
     """The saved settings document (cached for a few seconds)."""
-    if _cache["doc"] is not None and time.time() - _cache["at"] < CACHE_SECONDS:
+    if not fresh and _cache["doc"] is not None and time.time() - _cache["at"] < CACHE_SECONDS:
         return _cache["doc"]
     try:
         saved = store.load(DOC_ID) or {}
     except Exception:   # the store being unreachable must never break a student's game
+        if fresh:
+            raise
         saved = {}
     _cache.update(at=time.time(), doc=saved)
     return saved
@@ -60,15 +62,23 @@ def _doc() -> dict:
 
 def get() -> dict:
     """Current model choices: saved choices over environment defaults."""
+    return _model_values(_doc())
+
+
+def _model_values(doc: dict) -> dict:
     values = defaults()
-    values.update({k: v for k, v in (_doc().get("values") or {}).items() if k in JOBS and v in JOBS[k]["choices"]})
+    values.update({k: v for k, v in (doc.get("values") or {}).items() if k in JOBS and v in JOBS[k]["choices"]})
     return values
 
 
-def access() -> dict:
+def access(fresh: bool = False) -> dict:
     """Who may play and the daily spending limit: saved over environment defaults."""
+    return _access_values(_doc(fresh))
+
+
+def _access_values(doc: dict) -> dict:
     out = {k: spec["default"]() for k, spec in ACCESS.items()}
-    saved = _doc().get("access") or {}
+    saved = doc.get("access") or {}
     if isinstance(saved.get("codes_only"), bool):
         out["codes_only"] = saved["codes_only"]
     if isinstance(saved.get("daily_budget"), (int, float)) and saved["daily_budget"] >= 0:
@@ -76,9 +86,9 @@ def access() -> dict:
     return out
 
 
-def _write(values: dict, access_rules: dict) -> None:
+def _write(old: dict, values: dict, access_rules: dict) -> None:
     """Save the whole settings document and refresh the cache, so the change applies at once."""
-    doc = {"id": DOC_ID, "kind": "settings", "values": values, "access": access_rules, "state": {}}
+    doc = {**old, "id": DOC_ID, "kind": "settings", "values": values, "access": access_rules, "state": {}}
     store.save(doc)
     _cache.update(at=time.time(), doc=doc)
 
@@ -93,14 +103,16 @@ def save(changes: dict) -> dict:
     for job, value in changes.items():
         if job not in JOBS or value not in JOBS[job]["choices"]:
             raise ValueError(f"Unknown choice {value!r} for {job!r}")
-    values = {**get(), **changes}
-    _write(values, access())
+    old = _doc(fresh=True)
+    values = {**_model_values(old), **changes}
+    _write(old, values, _access_values(old))
     return values
 
 
 def save_access(changes: dict) -> dict:
     """Validate and save who may play and the daily limit; returns the full access rules."""
-    rules = access()
+    old = _doc(fresh=True)
+    rules = _access_values(old)
     if "codes_only" in changes:
         if not isinstance(changes["codes_only"], bool):
             raise ValueError("codes_only must be true or false")
@@ -113,7 +125,7 @@ def save_access(changes: dict) -> dict:
         if budget < 0:
             raise ValueError("The daily limit can't be negative")
         rules["daily_budget"] = budget
-    _write(get(), rules)
+    _write(old, _model_values(old), rules)
     return rules
 
 

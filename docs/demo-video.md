@@ -117,7 +117,8 @@ The voiceover is timed to the video's sections. It leaves quiet gaps while Ingri
 FOG_SQLITE=local/demo.db FOG_ADMIN_KEY=localtest uv run --no-project --with-requirements requirements.txt \
   --with uvicorn uvicorn main:app --port 8770
 
-# 2. Record everything and edit (needs a live test run that is still in the investigation phase)
+# 2. Set FOG_DEMO_CLASS_CODE privately to the code for a live test run in the investigation phase.
+# Record everything and edit.
 FOG_ADMIN_KEY=localtest uv run --no-project --with playwright --with imageio-ffmpeg \
   python scripts/make_demo.py --run <live test run id> --out ~/Downloads/fog-line-demo.mp4
 

@@ -47,9 +47,9 @@ function auditTable(a) {
 /** One quarter of the audit: the student's own measurement beside the city's true numbers. */
 function auditRow(r) {
   const measured = !r.operated ? "paused"
-    : r.measure === "replay" ? pct(r.measured_recall)
+    : r.measure === "replay" ? recallPercent(r.measured_recall)
     : `${r.incidents} close call${r.incidents === 1 ? "" : "s"}`;
-  const truth = r.operated ? pct(r.recall) : "—";
+  const truth = r.operated ? recallPercent(r.recall) : "—";
   const unflagged = r.operated && r.fn_true ? ` <span class="small muted">(${r.fn_true.toLocaleString()} skipped a check)</span>` : "";
   const verdict = r.ok ? `<span class="chip good">OK</span>` : `<span class="chip bad">Broke a rule</span>`;
   return `<tr><td>${esc(r.name)}</td><td>${measured}</td><td><b>${truth}</b>${unflagged}</td><td>${Math.round(r.stalls_per_night)}</td><td>${verdict}</td></tr>`;

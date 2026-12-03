@@ -1,6 +1,4 @@
-"""The instructor dashboard: runs, API calls and costs, conversation transcripts and
-the class CSV. Every route needs FOG_ADMIN_KEY (X-Admin-Key header; the CSV also
-accepts ?key= so it can be downloaded with a plain link)."""
+"""The instructor dashboard. Every route needs the X-Admin-Key header."""
 import csv
 import io
 
@@ -8,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import analytics, budget, characters, debrief, mentor, roster, scoring, settings, store, usage
+from .. import access, analytics, budget, characters, debrief, game, mentor, roster, scoring, settings, store, usage
 from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
 from .common import get_run, is_admin
@@ -22,9 +20,9 @@ CSV_HEADER = ["run_id", "student", "class_code", "course", "phase", "plan", "fac
               "completion_code", "api_calls", "api_cost_usd"]
 
 
-def require_admin(request: Request, key: str = "") -> None:
+def require_admin(request: Request) -> None:
     """403 unless the request carries the admin key. With no key configured, the dashboard stays closed."""
-    if not is_admin(request, key):
+    if not is_admin(request):
         raise HTTPException(403, "Forbidden")
 
 
@@ -35,7 +33,7 @@ def run_cost(run: dict) -> float:
 
 def _current_runs() -> list:
     """Runs from the current design (runs from before the redesign have neither a student label nor an Andrew ID)."""
-    return [r for r in store.all_runs() if "student" in r or "andrew_id" in r]
+    return budget.add_to_reports([r for r in store.all_runs() if "student" in r or "andrew_id" in r])
 
 
 # ---------------------------------------------------------------------------
@@ -63,7 +61,8 @@ def _cost_by_purpose(calls: list) -> list:
 def _run_row(r: dict) -> dict:
     """One line of the runs table."""
     ended = r.get("finished") or r.get("updated") or r.get("started", 0)
-    return {"id": r["id"], "student": student_label(r), "course": r.get("course"), "phase": r.get("phase"),
+    phase = "incomplete" if r.get("phase") == "final" and not game.completed(r) else r.get("phase")
+    return {"id": r["id"], "student": student_label(r), "course": r.get("course"), "phase": phase,
             "started": r.get("started"), "minutes": round((ended - r.get("started", 0)) / 60),
             "quarters": len(r.get("quarters", [])), "facts": len(r.get("notebook", [])),
             "permit": (r.get("audit") or {}).get("label", ""), "calls": len(r.get("api_log", [])), "cost": run_cost(r)}
@@ -110,6 +109,7 @@ def admin_run(run_id: str, request: Request):
     run = get_run(run_id)
     deb = run.get("debrief") or {}
     return {"id": run["id"], "student": student_label(run), "course": run.get("course"), "phase": run.get("phase"),
+            "uses_class_code": bool(run.get("access_code_id") or run.get("class_code")),
             "plan": run.get("plan"), "evidence": run.get("evidence"), "notebook": characters.notebook_entries(run),
             "chats": {characters.BY_ID[c]["name"]: t for c, t in run.get("chats", {}).items() if c in characters.BY_ID},
             "mentor": run.get("mentor", []), "debrief": deb.get("turns", []),
@@ -125,27 +125,35 @@ def _csv_row(run: dict) -> list:
     qs = run.get("quarters", [])
     measures = scoring.objective_status(run, debrief.rubric_average(run))["measures"] if qs else {}
     counts = [q["results"].get("counts") or {} for q in qs]
-    return [run["id"], student_label(run), run.get("class_code", ""), run.get("course"), run.get("phase"),
+    return [run["id"], student_label(run), "", run.get("course"), run.get("phase"),
             (run.get("plan") or {}).get("choice", ""), len(run.get("notebook", [])),
             (run.get("audit") or {}).get("outcome", ""), run["state"].get("cash"), run["state"].get("rider_rating"),
-            sum(1 for q in qs if q["decision"].get("measure") == "replay"),
+            sum(1 for q in qs if game.used_replay(q)),
             sum(c.get("fn", 0) or 0 for c in counts), sum(c.get("stalls", 0) or 0 for c in counts),
             (run.get("pre") or {}).get("score", {}).get("total"), (run.get("post") or {}).get("score", {}).get("total"),
             *[measures.get(g, {}).get("status", "") for g in ("G1", "G2", "G3", "G4")],
-            debrief.rubric_average(run), completion_code(run["id"]) if run.get("phase") == "final" else "",
+            debrief.rubric_average(run), completion_code(run["id"]) if game.completed(run) else "",
             len(run.get("api_log", [])), run_cost(run)]
 
 
 @router.get("/api/admin/export.csv", response_class=PlainTextResponse)
-def export(request: Request, key: str = ""):
+def export(request: Request):
     """The class CSV: one row per run from the current design."""
-    require_admin(request, key)
+    require_admin(request)
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(CSV_HEADER)
     for run in _current_runs():
-        writer.writerow(_csv_row(run))
+        writer.writerow(_spreadsheet_text(cell) for cell in _csv_row(run))
     return out.getvalue()
+
+
+def _spreadsheet_text(cell):
+    """Preserve numeric cells and neutralize formula prefixes on imported text."""
+    if isinstance(cell, str) and (cell.startswith(("\t", "\r", "\n")) or
+                                 cell.lstrip().startswith(tuple("=+-@＝＋－＠"))):
+        return "[text] " + cell
+    return cell
 
 
 # ---------------------------------------------------------------------------
@@ -166,8 +174,55 @@ def make_codes(body: CodeRequest, request: Request):
     except ValueError as e:
         raise HTTPException(400, str(e))
     base = str(request.base_url).rstrip("/")
-    return {"course": roster.course_slug(body.course),
-            "codes": [{"seat": n, "code": c, "link": f"{base}/?code={c}"} for n, c in enumerate(codes, 1)]}
+    return {"course": body.course.strip(),
+            "codes": [{"seat": n, "code": c, "link": f"{base}/#code={c}"} for n, c in enumerate(codes, 1)]}
+
+
+class RevokeCode(BaseModel):
+    code: str = Field(..., max_length=40)
+
+
+@router.post("/api/admin/codes/revoke")
+def revoke_code(body: RevokeCode, request: Request):
+    require_admin(request)
+    code = roster.find_code(body.code)
+    if not code:
+        raise HTTPException(404, "No such invitation.")
+    if not code.get("revoked"):
+        code["revoked"] = True
+        store.save(code)
+    return {"ok": True}
+
+
+@router.post("/api/admin/runs/{run_id}/replacement-code")
+def replace_code(run_id: str, request: Request):
+    require_admin(request)
+    run = get_run(run_id)
+    if not (run.get("class_code") or run.get("access_code_id")):
+        raise HTTPException(400, "This run did not use a class code.")
+    seat = run.get("seat") or 1
+    code, doc = roster.replacement_code(run.get("course") or "Guest", run_id, seat)
+    store.save(doc)
+    run["access_code_id"] = doc["id"]
+    run["session_generation"] = run.get("session_generation", 0) + 1
+    run.pop("resume", None)
+    if run.pop("class_code", None):
+        run["student"] = "Class participant"
+    store.save(run)
+    base = str(request.base_url).rstrip("/")
+    return {"code": code, "link": f"{base}/#code={code}"}
+
+
+@router.post("/api/admin/runs/{run_id}/recovery-link")
+def recovery_link(run_id: str, request: Request):
+    """Issue a one-time recovery link for a named run the instructor has identified."""
+    require_admin(request)
+    run = get_run(run_id)
+    if run.get("access_code_id") or run.get("class_code"):
+        raise HTTPException(400, "Use the replacement class-code action for this run.")
+    token = access.issue_resume(run)
+    base = str(request.base_url).rstrip("/")
+    return {"link": f"{base}/#resume={run_id}.{token}"}
 
 
 # ---------------------------------------------------------------------------

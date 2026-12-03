@@ -31,12 +31,25 @@ async function decision() {
 
   const curves = await runApi("/curves");
   if (!spend.isConnected) return;
-  let preview = null, timer = null;
+  let preview = null, timer = null, requestNumber = 0;
   // Slider drags fire many changes; only ask for a new forecast once they pause for 60 ms.
-  const refresh = () => { clearTimeout(timer); timer = setTimeout(loadPreview, 60); renderSpend(D, Q); };
-  const loadPreview = async () => {
-    preview = lastPreview = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`);
+  const refresh = () => {
+    clearTimeout(timer);
+    const next = ++requestNumber;
+    timer = setTimeout(() => loadPreview(next), 60);
+    renderSpend(D, Q);
+  };
+  const loadPreview = async (request = requestNumber) => {
     if (!spend.isConnected) return;
+    let result;
+    try {
+      result = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`);
+    } catch (e) {
+      if (spend.isConnected && request === requestNumber) $("#err").textContent = e.message;
+      return;
+    }
+    if (!spend.isConnected || request !== requestNumber) return;
+    preview = lastPreview = result;
     renderSpend(D, Q);
     renderForecast(D, Q, preview, curves);
     coachCheck();
@@ -79,7 +92,8 @@ function thresholdCard(D) {
     <div class="slider-ends"><span>Flag almost anything</span><span>Flag only when sure</span></div></div>`;
 }
 /** Recall and flags-vs-capacity bars, filled in by renderForecast(). */
-const forecastCard = () => `<div class="card" id="forecast"><h4>Forecast for one fog night</h4><div class="bars" id="bars"></div></div>`;
+const forecastCard = () => `<div class="card" id="forecast"><h4>Forecast for one fog night</h4>
+  <p class="small muted">Expected figures. Actual fog nights vary.</p><div class="bars" id="bars"></div></div>`;
 /** The precision-recall curve, filled in by renderForecast(). */
 const curveCard = () => `<div class="card" id="curveCard"><h4>Your detector's curve</h4><div id="curve"></div></div>`;
 
@@ -145,7 +159,7 @@ function priceTag(k) {
   if (k === "fog_data") return `<span class="price">${money(S.constants.label_cost)}${K.label_needs_fog ? " · only if you run on fog nights" : ""}</span>`;
   const perCar = k === "radar" ? K.radar_per_car : K.lidar_per_car;
   if (!perCar) return `<span class="price unknown">Price unknown: ask Yuki</span>`;
-  const downtime = k === "lidar" && K.lidar_downtime ? " · a quarter of the fleet in the shop next quarter" : "";
+  const downtime = k === "lidar" && K.lidar_downtime ? ` · about ${pct(K.lidar_downtime)} fewer active cars next quarter` : "";
   return `<span class="price">${money(perCar * cars)} for the fleet${downtime}</span>`;
 }
 
@@ -209,10 +223,10 @@ function renderForecast(D, Q, pv, curves) {
 
 /** Recall against the permit's 95% line. */
 function recallBar(pv) {
-  const ok = pv.recall >= PERMIT_RECALL;
-  return `<div class="barrow"><div class="lbl"><span>Sightings of people double-checked (recall)</span><b class="num">${pct(pv.recall)}</b></div>
+  const ok = pv.recall_ok;
+  return `<div class="barrow"><div class="lbl"><span>Sightings of people double-checked (recall)</span><b class="num">${recallPercent(pv.recall)}</b></div>
     <div class="track"><div class="fill ${ok ? "" : "bad"}" style="width:${pv.recall * 100}%"></div><div class="mark" style="left:95%"></div></div>
-    <div class="sub">Permit line at 95%. ${ok ? "You meet the safety rule." : `About ${Math.round(pv.fn).toLocaleString()} sightings of people a night skip a check. That isn't a crash, but about 1 in 250 becomes a close call.`}</div></div>`;
+    <div class="sub">Permit line at 95%. ${ok ? "The forecast meets the safety rule." : `About ${Math.round(pv.fn).toLocaleString()} sightings of people a night could skip a check. That isn't a crash, but about 1 in 250 becomes a close call.`}</div></div>`;
 }
 
 /** Flags a night against the team's capacity (a question mark until Marco tells you). */
@@ -240,7 +254,7 @@ function renderSpend(D, Q) {
   // [label, cost or null while unknown, who knows the number]
   const rows = [["Remote-assist team", K.operator_cost ? D.team * K.operator_cost : null, "marco"],
                 ["Upgrade", upgradeCost(D, K, cars), "yuki"],
-                ["Replay review", D.measure === "replay" ? S.constants.replay_cost : 0]];
+                ["Replay review", D.measure === "replay" && D.fog_service === "operate" ? S.constants.replay_cost : 0]];
   if (D.fog_service === "operate" && lastPreview) rows.push(["Slower trips from checks", K.check_cost ? Math.round(lastPreview.flags * Q.fog_nights * K.check_cost) : null, "marco"]);
   if (D.fog_service === "pause") rows.push(["Fares lost on fog nights", K.pause_per_car_night ? K.pause_per_car_night * cars * Q.fog_nights : null, "ingrid"]);
   const allKnown = rows.every((r) => r[1] != null);
@@ -287,13 +301,13 @@ function results(q) {
 function confusionCard(r) {
   const c = r.counts, hidden = c.fn == null;
   const missed = hidden ? `skipped a check: you only see the <b>${c.incidents}</b> that became close calls` : "skipped a check (not crashes)";
-  const recallLine = r.recall != null ? ` Recall ${pct(r.recall)}.` : " Check rate unknown: you didn't review replays.";
+  const recallLine = r.recall != null ? ` Recall ${recallPercent(r.recall)}.` : " Check rate unknown: you didn't review replays.";
   return `<div class="card"><h3>Your detector on ${r.fog_nights} fog nights</h3>
     <div class="cm"><div></div><div class="h">Double-checked</div><div class="h">Not checked</div>
       <div class="r">Real person</div><div class="cell tp"><b class="num">${c.tp.toLocaleString()}</b>checked by an operator</div>
       <div class="cell fn"><b class="num">${hidden ? "?" : c.fn.toLocaleString()}</b>${missed}</div>
       <div class="r">Harmless shape</div><div class="cell fp"><b class="num">${c.fp.toLocaleString()}</b>false alarms</div>
-      <div class="cell tn"><b class="num">${c.tn.toLocaleString()}</b>correctly ignored</div></div>
+      <div class="cell tn"><b class="num">${c.tn == null ? "?" : c.tn.toLocaleString()}</b>${c.tn == null ? "no replay count" : "correctly ignored"}</div></div>
     <p class="small muted" style="margin-top:10px">Precision ${pct(r.precision)}: of every 10 checks, ${Math.round((r.precision || 0) * 10)} were real people.${recallLine}</p></div>`;
 }
 
@@ -306,10 +320,9 @@ function permitStat(ok, label, unknownWhy = "") {
 
 /** The two permit rules (safety and traffic) for this quarter. */
 function permitCard(r) {
-  const safety = r.operated
-    ? permitStat(r.permit.recall_ok, "Double-check 95% of sightings of people", "Incident reports can't show your check rate.")
-    : permitStat(true, "Double-check 95% of sightings of people (paused)");
-  const traffic = permitStat(r.permit.stalls_ok, `No more than 10 stalls a night: you had about ${Math.round(r.per_night.stalls)}`);
+  if (!r.operated) return '<div class="card"><h3>Permit check</h3><p>No fog service this quarter. The fog-night rules did not apply.</p></div>';
+  const safety = permitStat(r.permit.recall_ok, "Double-check 95% of sightings of people", "Incident reports can't show your check rate.");
+  const traffic = permitStat(r.permit.stalls_ok, `No more than 10 stalls a night: you had about ${r.per_night.stalls.toFixed(1)}`);
   return `<div class="card"><h3>Permit check, as far as you can tell</h3><div class="permit-row">${safety}${traffic}</div></div>`;
 }
 

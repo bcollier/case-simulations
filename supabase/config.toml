@@ -1,0 +1,4 @@
+project_id = "case-simulations"
+
+[api]
+max_rows = 2000

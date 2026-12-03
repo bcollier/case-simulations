@@ -99,7 +99,7 @@ jobs:
             test "$code" = "403" || { echo "$endpoint should need the admin key (got $code)"; exit 1; }
           done
           # The answer key never reaches the browser.
-          ! curl -s http://localhost:8000/api/scenario | grep -q '"key"' || { echo "Scenario leaks the evidence answer key"; exit 1; }
+          ! curl -s http://localhost:8000/api/scenario | grep -Eq '"(key|answer)"' || { echo "Scenario exposes an answer key"; exit 1; }
       - name: Server log
         if: failure()
         run: cat local/server.log

@@ -68,9 +68,9 @@ Sam's and the board's prompts are here too.
 
 1. Enter the course and the number of students, then click **Make codes**.
 2. Click **Copy all**, or **Download CSV for mail merge**, and send one link to each student.
-3. A link fills in the code and the course. The same link brings a student back to their game later.
+3. The link fills in the code. Submitting it starts or resumes that student's run. Each **Make codes** batch creates fresh invitations.
 
-You keep the list of who has which code; the app never learns it, so no names reach the AI or the database. Codes are signed with `FOG_CODE_SECRET`. Keep that value stable: changing it invalidates every code already handed out.
+Keep the seat-to-student list private. To disable an invitation, use **Revoke code**. To restore an existing run, open it and issue a replacement class code or a one-time recovery link for a named run.
 
 ## Invitation requests
 

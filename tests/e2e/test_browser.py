@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 import pytest
@@ -74,11 +75,11 @@ def page(browser):
     ctx.close()
 
 
-def api(base, path, body=None, admin=False):
+def api(base, path, body=None, admin=False, opener=None):
     req = urllib.request.Request(base + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", **({"X-Admin-Key": ADMIN} if admin else {})})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with (opener or urllib.request.build_opener()).open(req, timeout=30) as r:
         return json.loads(r.read())
 
 
@@ -87,7 +88,7 @@ _used = set()
 
 def fresh_code(base):
     """A class code nobody has used (a used code resumes its game)."""
-    for c in api(base, "/api/admin/codes", {"course": "45-884", "count": 99}, admin=True)["codes"]:
+    for c in api(base, "/api/admin/codes", {"course": "45-884", "count": 1}, admin=True)["codes"]:
         if c["code"] not in _used:
             _used.add(c["code"])
             return c["code"]
@@ -130,7 +131,6 @@ def test_a_student_plays_through_q1(server, page):
     assert pg.locator("text=invite-only").count() >= 1           # strangers can't sign in by name
 
     pg.fill("#code", fresh_code(server))
-    pg.wait_for_selector("text=Valid code")
     pg.click("#byCode button[type=submit]")
     pg.wait_for_selector("#go")
     check(pg, "before we start")
@@ -211,9 +211,12 @@ def test_a_student_plays_through_q1(server, page):
     pg.click("#saveBtn")                                            # save and exit, then continue
     pg.wait_for_selector("#exitGame")
     check(pg, "save box")
+    pg.click("#copyLink")
+    pg.wait_for_function("document.querySelector('#resumeLink').value.includes('#resume=')")
+    link = pg.input_value("#resumeLink")
     pg.click("#exitGame")
-    pg.wait_for_selector("#continueGame")
-    pg.click("#continueGame")
+    pg.wait_for_selector("#byCode")
+    pg.goto(link)
     pg.wait_for_selector("#t")                                      # back where the student left off: planning Q2
     assert not pg.errors, pg.errors
 
@@ -263,12 +266,13 @@ def test_instructor_screen(server, page):
 
 def test_instructor_reads_a_transcript(server, page):
     """A student's conversations open from the runs table and read as normal paragraphs."""
-    rid = api(server, "/api/runs", {"first_name": "Tess", "last_name": "Transcript"}, admin=True)["id"]
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+    rid = api(server, "/api/runs", {"first_name": "Tess", "last_name": "Transcript"}, admin=True, opener=opener)["id"]
     for to in ("pre",):
-        api(server, f"/api/runs/{rid}/phase", {"to": to})
-    api(server, f"/api/runs/{rid}/pre", {"answers": {}})
-    api(server, f"/api/runs/{rid}/phase", {"to": "investigate"})
-    api(server, f"/api/runs/{rid}/chat/marco", {"message": "How many checks can one operator clear on a fog night?"})
+        api(server, f"/api/runs/{rid}/phase", {"to": to}, opener=opener)
+    api(server, f"/api/runs/{rid}/pre", {"answers": {}}, opener=opener)
+    api(server, f"/api/runs/{rid}/phase", {"to": "investigate"}, opener=opener)
+    api(server, f"/api/runs/{rid}/chat/marco", {"message": "How many checks can one operator clear on a fog night?"}, opener=opener)
     pg = page
     pg.goto(server + "/instructor.html")
     pg.fill("#key", ADMIN)

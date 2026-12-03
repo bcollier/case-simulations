@@ -7,12 +7,14 @@ stops before the board debrief. With --ai it runs two interviews, one mentor
 question and the full debrief (roughly $0.30-0.50). Standard library only.
 """
 import json
+from http.cookiejar import CookieJar
 import os
 import sys
 import urllib.request
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8000"
 AI = "--ai" in sys.argv
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
 
 
 def call(path: str, body: dict = None) -> dict:
@@ -20,7 +22,7 @@ def call(path: str, body: dict = None) -> dict:
     req = urllib.request.Request(BASE + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "X-Admin-Key": os.environ.get("FOG_ADMIN_KEY", "")})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with OPENER.open(req, timeout=120) as r:
         return json.loads(r.read())
 
 

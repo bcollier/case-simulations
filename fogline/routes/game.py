@@ -1,16 +1,17 @@
 """The game flow: scenario content, starting a run, the warm-up, the investigation,
 the four quarters, the post-check and the final screen. No AI calls here."""
+import secrets
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from .. import debrief, engine, game, roster, scoring, settings, speech, store
+from .. import access, debrief, engine, game, roster, scoring, settings, speech, store
 from ..scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
                         MENTOR_VOICE_ID, OPENING_PLAN, PERMIT, QUARTERS, STACKS, STAGES)
 from ..views import completion_code, known_numbers, quarter_no, student_label, student_view
-from .common import get_run, is_admin
+from .common import get_run, get_student_run, is_admin
 
 router = APIRouter()
 
@@ -19,6 +20,7 @@ RATINGS = ("rely", "caution", "set_aside")
 MAX_TEAM = 20
 PUBLIC_CARD_FIELDS = ("id", "title", "source", "advisor", "who", "counts", "conditions", "decision")   # never the answer key
 PUBLIC_CHARACTER_FIELDS = ("id", "name", "role", "org", "avatar")
+PUBLIC_CHECK_FIELDS = ("id", "lo", "kind", "prompt", "fields", "options", "statements", "stages")
 
 
 # ---------------------------------------------------------------------------
@@ -35,10 +37,14 @@ def scenario():
             "characters": [{k: c[k] for k in PUBLIC_CHARACTER_FIELDS} | {"voice": bool(c["voice_id"])} for c in CHARACTERS],
             "voice_enabled": speech.available() and any(c["voice_id"] for c in CHARACTERS),
             "mentor_voice": speech.available() and bool(MENTOR_VOICE_ID),
-            "pre": CHECK_ITEMS["A"], "post": CHECK_ITEMS["B"], "engine_ready": game.ENGINE_READY,
+            "pre": _check_items("A"), "post": _check_items("B"), "engine_ready": game.ENGINE_READY,
             "codes_only": settings.access()["codes_only"],
             "constants": {"fleet": engine.FLEET, "lookalikes_per_hazard": engine.LOOKALIKES_PER_HAZARD,
                           "replay_cost": engine.REPLAY_COST, "label_cost": engine.LABEL_COST}}
+
+
+def _check_items(form: str) -> list:
+    return [{key: item[key] for key in PUBLIC_CHECK_FIELDS if key in item} for item in CHECK_ITEMS[form]]
 
 
 class NewRun(BaseModel):
@@ -46,58 +52,105 @@ class NewRun(BaseModel):
     first_name: str = Field("", max_length=40)
     last_name: str = Field("", max_length=40)
     course: str = Field("", max_length=20)
-    code: str = Field("", max_length=20)
+    code: str = Field("", max_length=40)
 
 
 @router.post("/api/runs")
-def new_run(body: NewRun, request: Request):
+def new_run(body: NewRun, request: Request, response: Response):
     """Start a run. A class code resumes that student's existing run, so the code works as their login."""
     if body.code.strip():
-        return _start_with_code(body.code)
+        code = roster.find_code(body.code)
+        if not code or code.get("revoked"):
+            access.throttle(request, "class-code")
+            raise HTTPException(400, "That class code doesn't look right. Check the link or code from your instructor.")
+        run, resumed = _start_with_code(code)
+        access.sign_in(response, request, run)
+        return {"id": run["id"], "resumed": resumed}
     if settings.access()["codes_only"] and not is_admin(request):
         raise HTTPException(403, "This game is invite-only. Use the class code from your instructor, or request an invitation.")
     first, last = body.first_name.strip(), body.last_name.strip()
     if not (roster.valid_name(first) and roster.valid_name(last)):
         raise HTTPException(400, "Enter your first and last name (letters only), or use a class code from your instructor.")
+    if body.course.strip() and not roster.valid_course(body.course):
+        raise HTTPException(400, "Enter a course starting with a letter or number.")
+    if not is_admin(request):
+        access.throttle(request, "name-sign-in", limit=12)
     run = _blank_run(student=f"{first} {last}", course=body.course.strip())
     run.update(first_name=first, last_name=last)
     store.save(run)
+    access.sign_in(response, request, run)
     return {"id": run["id"], "resumed": False}
 
 
-def _start_with_code(text: str) -> dict:
-    """Resume the most recent run for this class code, or start one. No name is stored."""
-    parsed = roster.parse_code(text)
-    if not parsed:
-        raise HTTPException(400, "That class code doesn't look right. Check the link or code from your instructor.")
-    code = text.strip().upper()
-    mine = [r for r in store.all_runs() if r.get("class_code") == code]
-    if mine:
-        return {"id": max(mine, key=lambda r: r.get("started", 0))["id"], "resumed": True}
-    run = _blank_run(student=f"Class code {code}", course=parsed[0])
-    run["class_code"] = code
-    store.save(run)
-    return {"id": run["id"], "resumed": False}
+def _start_with_code(code: dict) -> tuple[dict, bool]:
+    """The invitation points to exactly one run, even on simultaneous first use."""
+    run = store.load(code["run_id"])
+    if run is not None:
+        if run.get("access_code_id") != code["id"]:
+            raise HTTPException(400, "This invitation is no longer active.")
+        return run, True
+    run = _blank_run(student=f"Seat {code['seat']}", course=code["course"])
+    run.update(id=code["run_id"], access_code_id=code["id"], offering=code["offering"], seat=code["seat"])
+    try:
+        store.save(run)
+    except store.Conflict:
+        existing = store.load(run["id"])
+        if existing and existing.get("access_code_id") == code["id"]:
+            return existing, True
+        raise
+    return run, False
 
 
 def _blank_run(student: str, course: str) -> dict:
     """A new run at the start of the game. `student` is what the final screen and the instructor see."""
     return {"id": uuid.uuid4().hex, "student": student, "course": course, "started": time.time(),
+            "fog_seed": secrets.randbits(128),
             "phase": "story", "state": game.new_run_state(), "quarters": [], "evidence": {}, "plan": None,
             "notebook": [], "chats": {}, "pre": None, "post": None}
 
 
-@router.get("/api/codes/{code}")
-def check_code(code: str):
-    """Whether a class code is valid, and its course (the sign-in screen uses this to fill in the course)."""
-    parsed = roster.parse_code(code)
-    return {"valid": bool(parsed), "course": parsed[0] if parsed else ""}
+@router.get("/api/runs/current")
+def current_run(request: Request):
+    run_id = access.authenticated_id(request)
+    if run_id:
+        try:
+            return student_view(get_student_run(run_id, request))
+        except HTTPException as exc:
+            if exc.status_code != 404:
+                raise
+    return None
+
+
+class ResumeToken(BaseModel):
+    token: str = Field(..., min_length=40, max_length=45)
+
+
+@router.post("/api/runs/{run_id}/resume")
+def resume(run_id: str, body: ResumeToken, request: Request, response: Response):
+    access.throttle(request, "resume")
+    run = get_run(run_id)
+    access.consume_resume(run, body.token)
+    access.sign_in(response, request, run)
+    return student_view(run)
+
+
+@router.post("/api/runs/{run_id}/resume-link")
+def resume_link(run: dict = Depends(get_student_run)):
+    return {"token": access.issue_resume(run)}
+
+
+@router.post("/api/runs/{run_id}/exit")
+def exit_run(response: Response, run: dict = Depends(get_student_run)):
+    run["session_generation"] = run.get("session_generation", 0) + 1
+    store.save(run)
+    access.sign_out(response)
+    return {"ok": True}
 
 
 @router.get("/api/runs/{run_id}")
-def get_run_view(run_id: str):
+def get_run_view(run: dict = Depends(get_student_run)):
     """The run as the student may see it (hidden numbers removed)."""
-    return student_view(get_run(run_id))
+    return student_view(run)
 
 
 class Step(BaseModel):
@@ -106,9 +159,8 @@ class Step(BaseModel):
 
 
 @router.post("/api/runs/{run_id}/phase")
-def advance(run_id: str, body: Step):
+def advance(body: Step, run: dict = Depends(get_student_run)):
     """Move past the intro or the practice round; every other phase change happens server-side."""
-    run = get_run(run_id)
     if CLIENT_STEPS.get(run["phase"]) != body.to:
         raise HTTPException(400, "Not allowed")
     run["phase"] = body.to
@@ -121,9 +173,10 @@ class CheckAnswers(BaseModel):
 
 
 @router.post("/api/runs/{run_id}/pre")
-def submit_pre(run_id: str, body: CheckAnswers):
+def submit_pre(body: CheckAnswers, run: dict = Depends(get_student_run)):
     """Score the warm-up (form A) and open the practice round."""
-    run = get_run(run_id)
+    if run["phase"] != "pre":
+        raise HTTPException(400, "Not in the warm-up.")
     run["pre"] = {"answers": body.answers, "score": scoring.score_check("A", body.answers)}
     run["phase"] = "briefing"
     store.save(run)
@@ -140,12 +193,15 @@ class Rating(BaseModel):
 
 
 @router.post("/api/runs/{run_id}/evidence/{card_id}")
-def rate_card(run_id: str, card_id: str, body: Rating):
+def rate_card(card_id: str, body: Rating, run: dict = Depends(get_student_run)):
     """Record the student's call on one briefing-folder claim and return the expert's read."""
-    run = get_run(run_id)
     card = next((c for c in EVIDENCE_CARDS if c["id"] == card_id), None)
     if not card or body.rating not in RATINGS:
         raise HTTPException(400, "Unknown card or rating")
+    if run["phase"] != "investigate":
+        raise HTTPException(400, "Not in the investigation.")
+    if first := run["evidence"].get(card_id):
+        return {"key": card["key"], "note": card["note"], "advisor": card["advisor"], "match": first["rating"] == card["key"]}
     run["evidence"][card_id] = {"rating": body.rating, "why": body.why}
     store.save(run)
     return {"key": card["key"], "note": card["note"], "advisor": card["advisor"], "match": body.rating == card["key"]}
@@ -157,9 +213,8 @@ class Plan(BaseModel):
 
 
 @router.post("/api/runs/{run_id}/plan")
-def submit_plan(run_id: str, body: Plan):
+def submit_plan(body: Plan, run: dict = Depends(get_student_run)):
     """The opening plan. Needs every briefing card judged; starts Q1."""
-    run = get_run(run_id)
     if run["phase"] != "investigate" or body.choice not in OPENING_PLAN["options"]:
         raise HTTPException(400, "Bad plan")
     if len(run["evidence"]) < len(EVIDENCE_CARDS):
@@ -175,21 +230,20 @@ def submit_plan(run_id: str, body: Plan):
 # ---------------------------------------------------------------------------
 
 @router.get("/api/runs/{run_id}/preview")
-def preview(run_id: str, threshold: float, team: int):
+def preview(threshold: float, team: int, run: dict = Depends(get_student_run)):
     """One fog night at this threshold and team size. Team capacity stays hidden until Marco has said it."""
-    run = get_run(run_id)
     st = run["state"]
-    p = game.preview(st["stack"], max(0.0, min(1.0, threshold)), st["fog_data"], max(0, min(team, MAX_TEAM)), quarter_no(run))
+    p = game.preview(st["stack"], max(0.0, min(1.0, threshold)), st["fog_data"],
+                     max(0, min(team, MAX_TEAM)), quarter_no(run), state=st)
     if "capacity_per_operator" not in known_numbers(run):
-        for k in ("capacity", "stalls", "operators_needed_at_permit"):
+        for k in ("capacity", "stalls", "stalls_ok", "operators_needed_at_permit"):
             p[k] = None
     return p
 
 
 @router.get("/api/runs/{run_id}/curves")
-def curves(run_id: str):
+def curves(run: dict = Depends(get_student_run)):
     """The current precision-recall curve, plus the other sensor stacks once Dana has explained them."""
-    run = get_run(run_id)
     st = run["state"]
     out = {"current": {"stack": st["stack"], "points": game.curve(st["stack"], st["fog_data"])}}
     if known_numbers(run).get("sensor_compare"):
@@ -227,13 +281,14 @@ def _valid_decision(d: Decision) -> bool:
 
 
 @router.post("/api/runs/{run_id}/quarter")
-def play(run_id: str, body: Decision):
+def play(body: Decision, run: dict = Depends(get_student_run)):
     """Play the next quarter. After Q4 the city audits the year and the debrief opens."""
-    run = get_run(run_id)
     if run["phase"] != "quarter" or len(run["quarters"]) >= len(QUARTERS):
         raise HTTPException(400, "No quarter to play")
     if not _valid_decision(body):
         raise HTTPException(400, "Bad decision")
+    if "fog_seed" not in run:
+        run["fog_seed"] = secrets.randbits(128)
     record = game.play_quarter(run, body.model_dump())
     if len(run["quarters"]) == len(QUARTERS):
         run["audit"] = game.audit(run)
@@ -244,9 +299,10 @@ def play(run_id: str, body: Decision):
 
 
 @router.post("/api/runs/{run_id}/post")
-def submit_post(run_id: str, body: CheckAnswers):
+def submit_post(body: CheckAnswers, run: dict = Depends(get_student_run)):
     """Score the post-check (form B) and finish the run."""
-    run = get_run(run_id)
+    if run["phase"] != "post" or not game.complete_audit(run):
+        raise HTTPException(400, "Finish all four quarters and the board debrief first.")
     run["post"] = {"answers": body.answers, "score": scoring.score_check("B", body.answers)}
     run["phase"] = "final"
     run["finished"] = time.time()
@@ -255,15 +311,14 @@ def submit_post(run_id: str, body: CheckAnswers):
 
 
 @router.get("/api/runs/{run_id}/final")
-def final(run_id: str):
+def final(run: dict = Depends(get_student_run)):
     """The final screen students screenshot for Canvas."""
-    run = get_run(run_id)
-    if run["phase"] != "final":
+    if not game.completed(run):
         raise HTTPException(400, "Not finished")
     status = scoring.objective_status(run, debrief.rubric_average(run))
     qs = run["quarters"]
     deb = run.get("debrief", {})
-    return {"code": completion_code(run_id), "student": student_label(run), "course": run.get("course", ""),
+    return {"code": completion_code(run["id"]), "student": student_label(run), "course": run.get("course", ""),
             "minutes": round((run["finished"] - run["started"]) / 60), "state": run["state"], "audit": run.get("audit"),
             "unflagged_true": sum(q["results"]["counts"]["fn"] for q in qs),
             "unflagged_seen": sum(_unflagged_seen(q) for q in qs),

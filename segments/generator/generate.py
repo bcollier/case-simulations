@@ -10,7 +10,7 @@ Parallax Merchant Insights and Wrenfield Data Partners are invented names.
 Run (deterministic for a given seed):
 
     /opt/anaconda3/bin/python segments/generator/generate.py             # variant A, seed 20260
-    /opt/anaconda3/bin/python segments/generator/generate.py --seed 20261 --variant B
+    /opt/anaconda3/bin/python segments/generator/generate.py --seed 20261 --variant B --output /path/to/practice-b
 
 Outputs (paths relative to segments/):
 
@@ -35,6 +35,8 @@ same monthly spend, so the files agree with each other once cleaned.
 """
 import argparse
 import os
+import secrets
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -126,8 +128,12 @@ def clipn(rng, mu, sd, lo, hi, n):
     return np.clip(rng.normal(mu, sd, n), lo, hi)
 
 
-def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False):
+def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False, output=SEG):
     rng = np.random.default_rng(seed)
+    # Pandas shuffle uses the older 32-bit RandomState interface.
+    def shuffle_seed(offset=0):
+        return (seed + offset) % 2**32
+
     P = n_people
 
     # ------------------------------------------------------------------ layers
@@ -674,10 +680,10 @@ def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False):
         "autopay": autopay[pa], "fico_score": fico_out[pa], "fico_band": fico_band[pa],
         "home_state": home_state[pa], "attrited_flag": attrited[pa],
     })
-    acc = acc.sample(frac=1, random_state=seed).reset_index(drop=True)
+    acc = acc.sample(frac=1, random_state=shuffle_seed()).reset_index(drop=True)
 
     # ------------------------------------------------------------------ Source B batches
-    out_data = os.path.join(SEG, "data")
+    out_data = os.path.join(output, "data")
     os.makedirs(os.path.join(out_data, "parallax"), exist_ok=True)
     cents = np.rint(SA * 100).astype(np.int64)
     OOS_A = oos[pa]
@@ -699,11 +705,11 @@ def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False):
         df["round_amt_txn_ct"] = RA[have, mo]
         df["recurring_txn_ct"] = RECA[have, mo]
         df["weekday_daytime_share"] = np.round(WDS_A[have, mo], 2)
-        df = df.sample(frac=1, random_state=seed + mo).reset_index(drop=True)
+        df = df.sample(frac=1, random_state=shuffle_seed(mo)).reset_index(drop=True)
         if mo in (2, 3):  # T2: Excel export dropped leading zeros
             df["acct_ref"] = df["acct_ref"].astype(int).astype(str)
         if mo == 5:  # T6: part of June re-sent
-            dup = df.sample(frac=.15, random_state=seed + 99)
+            dup = df.sample(frac=.15, random_state=shuffle_seed(99))
             june_dupes = set(dup["acct_ref"])
             df = pd.concat([df, dup], ignore_index=True)
         if mo >= 6:  # T7: schema drift
@@ -832,7 +838,7 @@ def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False):
                 "deposit_amount_cv": round(float(cv[i]), 2) if (snap == 1 and checking[i]) else "",
                 "gov_benefit_deposit": ("Y" if gov[i] else "N") if (snap == 1 and checking[i]) else "",
             })
-    c360 = pd.DataFrame(rows).sample(frac=1, random_state=seed + 7).reset_index(drop=True)
+    c360 = pd.DataFrame(rows).sample(frac=1, random_state=shuffle_seed(7)).reset_index(drop=True)
 
     # ------------------------------------------------------------------ profit + answer key
     spend_p = S.sum((1, 2))
@@ -916,9 +922,9 @@ def generate(seed=20260, variant="A", n_people=12000, n_dual=240, quiet=False):
     # ------------------------------------------------------------------ write
     acc.to_csv(os.path.join(out_data, "kestrel_accounts_2026.csv"), index=False)
     c360.to_csv(os.path.join(out_data, "kestrel_c360_snapshots.csv"), index=False)
-    os.makedirs(os.path.join(SEG, "instructor"), exist_ok=True)
+    os.makedirs(os.path.join(output, "instructor"), mode=0o700, exist_ok=True)
     kname = "answer_key.csv" if variant == "A" else f"answer_key_{variant}.csv"
-    key.to_csv(os.path.join(SEG, "instructor", kname), index=False)
+    key.to_csv(os.path.join(output, "instructor", kname), index=False)
     write_dictionary(os.path.join(out_data, "DATA_DICTIONARY.md"))
     if not quiet:
         print(f"variant {variant} seed {seed}: {P} people, {A} accounts, "
@@ -1060,9 +1066,31 @@ def write_dictionary(path):
         fh.write(DICTIONARY)
 
 
+def graded_release(output: Path) -> None:
+    """Create a new private release outside the public repository."""
+    output = output.resolve()
+    repo = Path(SEG).parent.resolve()
+    if output == repo or repo in output.parents:
+        raise ValueError("Put graded releases outside this repository.")
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    seed = secrets.randbits(128)
+    generate(seed, quiet=True, output=output)
+    (output / "instructor" / "seed.txt").write_text(f"{seed}\n", encoding="utf-8")
+    print("Generated student data and private instructor materials in separate folders.")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--seed", type=int, default=20260)
-    ap.add_argument("--variant", default="A")
+    ap.add_argument("--variant", choices=("A", "B", "C", "D", "E", "F"), default="A")
+    ap.add_argument("--new-graded-release", type=Path, metavar="DIRECTORY")
+    ap.add_argument("--output", type=Path, help="Output directory for a practice variant.")
     a = ap.parse_args()
-    generate(a.seed, a.variant)
+    if a.new_graded_release:
+        if a.output or a.seed != 20260 or a.variant != "A":
+            ap.error("A new graded release chooses its own private seed and variant.")
+        graded_release(a.new_graded_release)
+    else:
+        if (a.variant != "A" or a.seed != 20260) and not a.output:
+            ap.error("Specify --output for variants so the published practice files stay intact.")
+        generate(a.seed, a.variant, output=a.output or SEG)
