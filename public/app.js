@@ -761,18 +761,18 @@ function renderDrawer() {
   const isMentor = st.kind === "mentor";
   const c = isMentor ? { name: "Sam Whitaker, your mentor", role: "Retired transportation-safety director. Knows how this game works.", org: "" } : char(st.id);
   const turns = isMentor ? (V.mentor || []) : (V.chats?.[st.id] || []);
-  const voiceOK = !isMentor && S.voice_enabled && c.voice;
+  const voiceOK = isMentor ? S.mentor_voice : S.voice_enabled && c.voice;
   const mode = voiceOK ? voiceMode : "text";
   const lead = !isMentor && V.leads.find((l) => l.to === st.id && !l.done);
   D.innerHTML = `<div class="dhead">${avatar(isMentor ? "mentor" : c.id, 72)}<div><b style="font-family:var(--display);font-size:20px">${esc(c.name)}</b><small>${esc(c.role)}${c.org ? " · " + esc(c.org) : ""}</small></div><button class="x" id="dx" aria-label="Close">×</button></div>
-    ${isMentor ? "" : `<div class="modes" role="tablist">${[["text", "Type"], ["listen", "Type + listen"], ["talk", "Talk"]].map(([k, l]) => `<button data-mode="${k}" class="${mode === k ? "on" : ""}" ${voiceOK || k === "text" ? "" : "disabled title='Voice is not set up yet'"}>${l}</button>`).join("")}</div>`}
+    ${`<div class="modes" role="tablist">${[["text", "Type"], ["listen", "Type + listen"], ["talk", "Talk"]].map(([k, l]) => `<button data-mode="${k}" class="${mode === k ? "on" : ""}" ${voiceOK || k === "text" ? "" : "disabled title='Voice is not set up yet'"}>${l}</button>`).join("")}</div>`}
     <div class="dbody"><div class="dhint">${isMentor ? "Ask what to do next, what a number means, or how to think about a decision. Sam coaches; you decide." : `${lead ? `<b>Ingrid's note:</b> ${esc(lead.ask)}<br>` : ""}Talk to ${esc(c.name.split(" ")[0])} the way you would a colleague: say what you're trying to decide. When you learn something useful, it goes in your notebook and shows up on your decision screen.`}</div>
       <div class="chat" id="dchat">${turns.map((t) => turnHtml(t, isMentor ? "mentor" : st.id, turns.indexOf(t))).join("")}</div></div>
     <div class="dfoot">${mode === "talk" ? `<button class="mic" id="mic">Tap to talk</button><div class="small muted" style="margin-top:8px">Your audio is transcribed by ElevenLabs. Tap again to send.</div>`
       : `<div class="row"><textarea id="dmsg" placeholder="${isMentor ? "Ask Sam…" : `Ask ${esc(c.name.split(" ")[0])}…`}"></textarea><button class="btn" id="dsend">Send</button></div>`}<div class="err" id="derr"></div></div>`;
   $("#dx").onclick = closeDrawer;
   $$("[data-mode]", D).forEach((b) => b.onclick = () => { if (b.disabled) return; voiceMode = b.dataset.mode; try { localStorage.setItem("fog_mode", voiceMode); } catch (e) {} renderDrawer(); });
-  $$("[data-play]", D).forEach((b) => b.onclick = () => playTurn(st.id, Number(b.dataset.play)));
+  $$("[data-play]", D).forEach((b) => b.onclick = () => playTurn(isMentor ? "mentor" : st.id, Number(b.dataset.play)));
   $("#dchat").scrollTop = 1e6; $(".dbody", D).scrollTop = 1e6;
   if (mode === "talk") $("#mic").onclick = toggleRecording;
   else {
@@ -785,7 +785,7 @@ function renderDrawer() {
 function turnHtml(t, who, i) {
   if (t.role === "student") return `<div class="msg me"><div class="bubble">${esc(t.text)}</div></div>`;
   const found = (t.revealed || []).length ? `<span class="found">Added to your notebook: ${esc((t.revealed || []).map((r) => V.notes.find((n) => n.id === r)?.label || r).join(", "))}. You'll see it on your decision screen.</span>` : "";
-  const play = who !== "mentor" && S.voice_enabled && char(who)?.voice ? `<button class="play" data-play="${i}">▶ Play</button>` : "";
+  const play = (who === "mentor" ? S.mentor_voice : S.voice_enabled && char(who)?.voice) ? `<button class="play" data-play="${i}">▶ Play</button>` : "";
   return `<div class="msg">${avatar(who, 36)}<div class="bubble">${esc(t.text)}${play}${found}</div></div>`;
 }
 async function sendMessage(msg) {
@@ -799,6 +799,7 @@ async function sendMessage(msg) {
       const r = await runApi("/mentor", { message: msg, screen: screenSummary() });
       V.mentor = [...(V.mentor || []), { role: "student", text: msg }, { role: "mentor", text: r.reply }];
       renderDrawer();
+      if (voiceMode !== "text" && S.mentor_voice) playTurn("mentor", V.mentor.length - 1);
     } else {
       const r = await runApi(`/chat/${st.id}`, { message: msg });
       V = r.view; renderDrawer();
@@ -814,7 +815,7 @@ function screenSummary() {
 let audioEl = null;
 function playTurn(cid, i) {
   if (audioEl) audioEl.pause();
-  audioEl = new Audio(`/api/runs/${V.id}/chat/${cid}/audio?i=${i}`);
+  audioEl = new Audio(cid === "mentor" ? `/api/runs/${V.id}/mentor/audio?i=${i}` : `/api/runs/${V.id}/chat/${cid}/audio?i=${i}`);
   audioEl.play().catch(() => { const e = $("#derr"); if (e) e.textContent = "Couldn't play audio. Check your sound, or switch to Type."; });
 }
 let rec = null, chunks = [];
