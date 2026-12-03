@@ -457,3 +457,17 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .coachbar { animation: barIn .3s ease both; }
 @keyframes barIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .mic-help { background: #fff8e1; border: 1px solid #fdb515; border-radius: var(--r-sm); padding: 8px 12px; margin-top: 10px; }
+
+/* hands-free conversation */
+.hf { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.orb { position: relative; width: 112px; height: 112px; display: grid; place-items: center; --level: 0; }
+.orb svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.hf-track { fill: none; stroke: var(--fog); stroke-width: 6; }
+.hf-count { fill: none; stroke: var(--red); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; transition: stroke-dashoffset .08s linear; }
+.orb-core { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); transform: scale(calc(1 + var(--level) * .45)); transition: transform .06s linear;
+  box-shadow: 0 0 0 calc(var(--level) * 14px) rgba(196,18,48,.25); }
+.hf[data-state="hearing"] .orb-core { background: var(--red); }
+.hf[data-state="sending"] .orb-core, .hf[data-state="speaking"] .orb-core { background: var(--teal); animation: talk 1.2s ease-in-out infinite; }
+.hf[data-state="paused"] .orb-core, .hf[data-state="blocked"] .orb-core { background: var(--muted); }
+.modes { grid-template-columns: repeat(4, 1fr); }
+.modes button { font-size: 13px; }
