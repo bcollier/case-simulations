@@ -212,30 +212,39 @@ CHARACTERS = [
 # "quarter" 0 = before Q1 (the investigation); n = shown in that quarter's briefing.
 LEADS = [
     {"id": "capacity", "quarter": 0, "to": "marco", "informs": "team",
-     "ask": "Ask Marco how many flags one operator can answer on a fog night, and what an operator costs. You need it to size your team.",
+     "ask": "Marco runs our remote-assist team. Find out whether his people could keep up if the cars got more cautious in fog.",
      "secrets": ["op_capacity", "op_cost"]},
     {"id": "sensors", "quarter": 0, "to": "dana", "informs": "threshold",
-     "ask": "Ask Dana how many false alarms the cameras raise at the permit's 95%, and what radar or lidar would change. You need it to set your threshold and judge upgrades.",
+     "ask": "Dana runs perception. Find out what being more cautious in fog would do to our false alarms, and whether better sensors would change that.",
      "secrets": ["sensor_effect"]},
     {"id": "board", "quarter": 0, "to": "ingrid", "informs": "fog_service",
-     "ask": "Ask me what pausing fog nights would cost us and how the board will judge your year.",
+     "ask": "Come talk to me about what the board will be looking for, and what it would mean to stop driving on foggy nights.",
      "secrets": ["pause_cost", "board_criteria"]},
     {"id": "prices", "quarter": 1, "to": "kenji", "informs": "invest",
-     "ask": "Ask Kenji what radar and lidar retrofits cost, and whether prices are moving. You need it before you buy any upgrade.",
+     "ask": "Kenji sells radar and lidar. Before you buy anything, find out what it would really cost us. He's a salesman, so listen carefully.",
      "secrets": ["radar_price", "lidar_price_drop"]},
     {"id": "audit", "quarter": 2, "to": "priya", "informs": "measure",
-     "ask": "Our insurer wants our real catch rate. Ask Priya exactly how the city will check the 95% rule. You need it to decide how you measure misses.",
+     "ask": "Our insurer wants to know our real safety record in fog. Find out how the city is going to judge us.",
      "secrets": ["audit_method", "incident_undercount"]},
     {"id": "retrofit", "quarter": 2, "to": "kenji", "informs": "invest",
-     "ask": "Lidar just got cheaper. Ask Kenji what a retrofit does to the fleet while it happens.",
+     "ask": "Lidar just got cheaper. Find out what a retrofit would do to the fleet while it's happening.",
      "secrets": ["lidar_downtime"]},
     {"id": "data", "quarter": 3, "to": "dana", "informs": "invest",
-     "ask": "Ask Dana whether labeling our fog footage is worth it, and when it works.",
+     "ask": "Find out from Dana whether training on our own fog footage would actually help.",
      "secrets": ["label_data"]},
     {"id": "finale", "quarter": 4, "to": "priya", "informs": "fog_service",
-     "ask": "The audit is this quarter. Ask Priya what happens to the permit if we pause fog nights.",
+     "ask": "The city's audit is this quarter. Find out what's at stake if we stop driving in fog.",
      "secrets": ["pause_rule"]},
 ]
+
+# Short names for facts, shown when a fact lands in the notebook.
+FACT_LABELS = {
+    "op_capacity": "Team capacity per operator", "op_cost": "What an operator costs", "stall_harm": "What a stall does",
+    "sensor_effect": "How sensors change false alarms", "label_data": "When labeling fog footage helps", "stat_traps": "Where the famous numbers come from",
+    "audit_method": "How the city audits", "incident_undercount": "What incident reports miss", "pause_rule": "Pausing in Q4 and the permit",
+    "radar_price": "Radar price", "lidar_price_drop": "Lidar price and timing", "lidar_downtime": "Lidar retrofit downtime",
+    "pause_cost": "Cost of pausing fog nights", "board_criteria": "How the board judges your year",
+}
 
 # Pre/post check. Form A is the pre-check, Form B the post-check (same skills, new numbers).
 CHECK_ITEMS = {

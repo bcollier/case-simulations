@@ -746,6 +746,33 @@ the last orientation step wherei t showed the mentor then I clicked let's go and
 
 **What came back:** When the investigation guide ends, the page now scrolls to the top and a large animated arrow points at Ingrid's first lead: "Ingrid has some contacts for you to interview. Start with Marco." It disappears when I click any Talk or Interview button.
 
+### 77. Wed 2026-12-02: earn the facts; explain the notebook
+
+```
+I wasn't told about facts in the notebook. 
+
+
+all i did was copy and paste your prompt and it told me immediately the answer. design it so there has to be some more meaningful interaction. the clues maybe should not be so specific.
+```
+
+**What came back:** Ingrid's leads are now goals, not questions ("Find out whether Marco's people could keep up if the cars got more cautious in fog"). Characters act like busy colleagues: they share at most one fact per reply, answer in general terms first, and ask what I'm trying to decide before giving exact figures. The notebook is introduced in the guide, and each new fact says what it is and that it now shows on the decision screen.
+
+### 78. Wed 2026-12-02: (screenshot only)
+
+```
+(a screenshot of the Marco interview, where pasting the old lead got the numbers immediately)
+```
+
+**What came back:** Same fix as entry 77.
+
+### 79. Wed 2026-12-02: are the conversations logged?
+
+```
+are these conversatoins logged somewhere?
+```
+
+**What came back:** Yes: every interview, the mentor chat and the board debrief are saved on the run in Supabase. Claude added a Conversations view to the instructor dashboard: click a student's Andrew ID to read everything they said and heard, which facts they found, and their notes to the board.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
