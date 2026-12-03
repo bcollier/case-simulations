@@ -8,7 +8,7 @@
 "use strict";
 
 const SAM = { name: "Sam Whitaker, your mentor", role: "Retired transportation-safety director. Knows how this game works.", org: "" };
-const MODES = [["text", "Type"], ["listen", "Type + listen"], ["talk", "Talk"]];
+const MODES = [["text", "Type"], ["listen", "Type + listen"], ["talk", "Click to talk"], ["handsfree", "Hands-free"]];
 
 /* ---------------------------------------------------------------- open, close, draw */
 
@@ -22,17 +22,20 @@ async function openDrawer(state) {
   $("#scrim").hidden = false;
 }
 
+let greetingAudio = null;   // hands-free waits for the greeting to finish before listening
 async function greetIfNew(cid) {
   if (conversation(cid).length) return;
   try {
     const g = await runApi(`/greet/${cid}`, {});   // POST: stores the greeting as the first turn
     V = g.view;
-    if (g.greeted && speaks(cid) && voiceMode !== "text") playUrl(g.audio);
+    if (g.greeted && speaks(cid) && voiceMode !== "text") greetingAudio = playUrl(g.audio);
   } catch (e) { /* the conversation still works without a greeting */ }
 }
 
 function closeDrawer() {
   stopRecording();
+  stopHandsfree();
+  if (audioEl) audioEl.pause();
   drawerState = null;
   $("#drawer").classList.remove("open");
   $("#drawer").setAttribute("aria-hidden", "true");
@@ -67,7 +70,7 @@ function renderConversation(cid) {
     ${modeSwitch(mode, speaks(cid))}
     <div class="dbody"><div class="dhint">${conversationHint(cid, person)}</div>
       <div class="chat" id="dchat">${turns.map((t, i) => turnHtml(t, cid, i)).join("")}</div></div>
-    <div class="dfoot">${mode === "talk" ? micHtml() : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
+    <div class="dfoot">${mode === "handsfree" ? handsfreeHtml() : mode === "talk" ? micHtml() : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
   bindConversation(cid, mode);
 }
 
@@ -95,12 +98,20 @@ function bindConversation(cid, mode) {
     if (b.disabled) return;
     voiceMode = b.dataset.mode;
     saveSetting("fog_mode", voiceMode);
+    if (voiceMode !== "handsfree") stopHandsfree();
     renderDrawer();
   });
   $$("[data-play]", $("#drawer")).forEach((b) => b.onclick = () => playTurn(cid, Number(b.dataset.play)));
   $("#dchat").scrollTop = 1e6;
   $(".dbody", $("#drawer")).scrollTop = 1e6;
   if (mode === "talk") { $("#mic").onclick = toggleRecording; return; }
+  if (mode === "handsfree") {
+    const greeting = greetingAudio;
+    greetingAudio = null;
+    bindHandsfree();
+    if (greeting && !greeting.ended) afterReply(greeting);   // let the character finish saying hello
+    return;
+  }
   const send = () => { const m = $("#dmsg").value.trim(); if (m) sendMessage(m); };
   $("#dsend").onclick = send;
   $("#dmsg").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
@@ -143,14 +154,16 @@ async function askMentor(message) {
   const r = await runApi("/mentor", { message, screen: screenSummary() });
   V.mentor = [...(V.mentor || []), { role: "student", text: message }, { role: "mentor", text: r.reply }];
   renderDrawer();
-  if (voiceMode !== "text" && speaks("mentor")) playTurn("mentor", V.mentor.length - 1);
+  const audio = voiceMode !== "text" && speaks("mentor") ? playTurn("mentor", V.mentor.length - 1) : null;
+  afterReply(audio);
 }
 
 async function askCharacter(cid, message) {
   const r = await runApi(`/chat/${cid}`, { message });
   V = r.view;
   renderDrawer();
-  if (voiceMode !== "text" && speaks(cid)) playTurn(cid, r.index);
+  const audio = voiceMode !== "text" && speaks(cid) ? playTurn(cid, r.index) : null;
+  afterReply(audio);
   if (r.revealed.length) toast(`Added to your notebook: ${r.revealed_labels.join(", ")}`);
 }
 
@@ -167,11 +180,12 @@ const speaks = (cid) => (cid === "mentor" ? S.mentor_voice : S.voice_enabled && 
 
 let audioEl = null;
 
-/** Play one audio URL, stopping anything already playing. */
+/** Play one audio URL, stopping anything already playing. Returns the audio element. */
 function playUrl(url, onError = () => {}) {
   if (audioEl) audioEl.pause();
   audioEl = new Audio(url);
   audioEl.play().catch(onError);
+  return audioEl;
 }
 
 /** Play a reply: greetings are recorded files; other replies are spoken on demand. */
@@ -179,7 +193,7 @@ function playTurn(cid, i) {
   const turn = conversation(cid)[i];
   if (turn?.greeting != null) return playUrl(`/audio/greet-${cid}-${turn.greeting}.mp3`);
   const url = cid === "mentor" ? `/api/runs/${V.id}/mentor/audio?i=${i}` : `/api/runs/${V.id}/chat/${cid}/audio?i=${i}`;
-  playUrl(url, () => { const e = $("#derr"); if (e) e.textContent = "Couldn't play audio. Check your sound, or switch to Type."; });
+  return playUrl(url, () => { const e = $("#derr"); if (e) e.textContent = "Couldn't play audio. Check your sound, or switch to Type."; });
 }
 
 let recorder = null, chunks = [];

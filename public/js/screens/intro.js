@@ -50,7 +50,7 @@ function soundCheck() {
       <div class="setup-q">How do you want to talk to the characters?</div>
       <div class="choice-row">
         ${setupChoice("mode", "type", "type", "Type my questions", "Quiet and private. Best in a library or anywhere you can't talk.", true, true)}
-        ${setupChoice("mode", "talk", "talk", "Speak out loud", "Uses your microphone. When your browser asks, click Allow.", false)}
+        ${setupChoice("mode", "talk", "talk", "Speak out loud", "Hands-free: just talk, and it sends when you pause. When your browser asks, click Allow.", false)}
       </div>
       <p class="small mic-help" id="micHelp" hidden>🎙️ Your browser will ask to use your microphone (look near the address bar). Choose <b>Allow while visiting the site</b>.</p>
       <p class="small muted" style="margin-top:12px">You can change both any time inside a conversation.</p>
@@ -65,7 +65,7 @@ function soundCheck() {
   });
   $("#go").onclick = async () => {
     if (talk) await askForMicrophone();   // ask now, while the directions are on screen
-    voiceMode = talk ? "talk" : sound ? "listen" : "text";
+    voiceMode = talk ? "handsfree" : sound ? "listen" : "text";
     saveSetting("fog_mode", voiceMode);
     saveSetting("fog_intro_muted", sound ? "0" : "1");
     soundChecked = true;

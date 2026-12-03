@@ -933,6 +933,22 @@ are these conversations logged?
 
 **What came back:** Yes, every interview, mentor chat and debrief is saved with the run and readable on the instructor screen. Claude wrote the cheat sheet into a folder git ignores (instructor-only/), so it never reaches GitHub. While testing the suggested questions against the live characters, it found that characters held back even when the student had already said what they were deciding (3 of 14 facts unlocked), and fixed the interview rules: a stated reason gets the specifics right away; characters only hold back when asked with no context, and never ask the same clarifying question twice.
 
+### 99. Wed 2026-12-02: hands-free talking
+
+```
+add talking option that automatically detects when I stop talking and send, then opens the conversation. make it nice and interactive, but give people a moment to breath as well let them have a reasonable pause in a conversation before cutting them off
+```
+
+**What came back:** A new Hands-free mode listens continuously, measures the room's background noise, and treats speech as anything clearly louder. Once I've said something, a pause of about 2.2 seconds sends it; a countdown ring shows the pause, and talking again cancels it, so breaths and 'um' pauses don't cut me off. It stops listening while the character answers out loud (so it never hears itself) and starts again when they finish. A glowing orb shows my voice level and the state (listening, hearing you, sending, speaking). 'Speak out loud' on the setup card now defaults to hands-free.
+
+### 100. Wed 2026-12-02: keep click to talk
+
+```
+keep the manual/tap to talk method as an option
+```
+
+**What came back:** Kept: conversations now offer Type, Type + listen, Click to talk, and Hands-free.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
