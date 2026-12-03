@@ -63,6 +63,16 @@ function pointToFirstLead() {
     $$("[data-talk]").forEach((b) => b.addEventListener("click", clear, { once: true }));
   }, 450);
 }
+/** The four Q1 decisions in plain words: what you choose and what it costs you. */
+const Q1_DECISIONS = [
+  ["How cautious the cars are", "When a car isn't sure whether a shape in the fog is a person, does it slow down and ask a remote operator to check? "
+    + "More cautious means more real people get a human check (the city wants 95%), but also many more false alarms for your team. You set this with a slider, called the flag threshold."],
+  ["How many operators to staff", "Every check needs an operator. Too few, and cars wait, and some block lanes (the city allows 10 a night). Every operator costs money."],
+  ["Whether to upgrade our sensor suite", "Adding radar or lidar to every car helps it tell people from steam and shadows, so you get the same safety with fewer false alarms. "
+    + "(Labeling your own fog footage to retrain the cameras is a smaller, cheaper option.) Upgrades cost money and work from next quarter."],
+  ["Whether to run on fog nights", "Pausing avoids the risk but loses fares. Pausing in Q4 limits the permit to clear weather."],
+];
+
 /** " (1 of 2 found)" while a lead is part done. */
 const partial = (l) => { const n = l.secrets.filter((id) => (V.notebook || []).includes(id)).length; return n ? ` (${n} of ${l.secrets.length} found)` : ""; };
 
@@ -74,8 +84,9 @@ function missionCard() {
       <span><b>${esc(S.levers[l.informs].label)}</b><small>${l.done ? "Found" : `Ask ${esc(char(l.to).name.split(" ")[0])}${partial(l)}`}</small></span></li>`).join("");
   return `<div class="mission card">
     <div><div class="step-label">Your first decision</div><h2>Plan Q1: winter, nine fog nights</h2>
-      <p>In a few minutes you'll set four things for Q1: <b>how cautious the cars are</b>, <b>how many operators to staff</b>,
-        <b>whether to upgrade</b>, and <b>whether to keep running on fog nights</b>. Get the numbers first, check the claims your board is quoting, then make your plan.</p></div>
+      <p>Soon you'll set four things for Q1. Each one trades something off:</p>
+      <dl class="decisions">${Q1_DECISIONS.map(([name, what]) => `<div><dt>${name}</dt><dd>${what}</dd></div>`).join("")}</dl>
+      <p class="small muted" style="margin-top:10px">Get the numbers first, check the claims your board is quoting, then make your plan.</p></div>
     <div class="ready"><div class="ready-top"><b>Ready for Q1</b><span>${found} of ${leads.length} numbers</span></div>
       <div class="ready-bar"><i style="width:${(found / Math.max(leads.length, 1)) * 100}%"></i></div><ul>${items}</ul></div></div>`;
 }

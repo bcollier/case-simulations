@@ -35,13 +35,13 @@ STACKS = {
 
 # The five decisions each quarter, each tied to a Prediction Machines stage.
 LEVERS = {
-    "threshold": {"label": "Flag threshold", "stage": "Judgment", "icon": "icon-threshold.svg",
+    "threshold": {"label": "How cautious the cars are", "stage": "Judgment", "icon": "icon-threshold.svg",
                   "help": "How sure the car must be that a shape is a person before it asks a remote operator to double-check."},
     "team": {"label": "Remote-assist team", "stage": "Action", "icon": "icon-team.svg",
              "help": "Operators double-check what the cars aren't sure about. Checks nobody answers in time leave cars waiting."},
-    "fog_service": {"label": "Fog-night service", "stage": "Judgment", "icon": "icon-fog.svg",
+    "fog_service": {"label": "Run on fog nights?", "stage": "Judgment", "icon": "icon-fog.svg",
                     "help": "Run the fleet on fog nights, or pause and lose the fares."},
-    "invest": {"label": "Upgrade", "stage": "Prediction", "icon": "icon-invest.svg",
+    "invest": {"label": "Upgrade the sensor suite", "stage": "Prediction", "icon": "icon-invest.svg",
                "help": "Better sensors or labeled fog footage raise the whole curve from next quarter."},
     "measure": {"label": "How you measure misses", "stage": "Outcome", "icon": "icon-measure.svg",
                 "help": "Incident reports only show the misses that turned into close calls."},

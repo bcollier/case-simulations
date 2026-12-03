@@ -66,9 +66,9 @@ const leverTitle = (icon, label, stage) =>
   `<h4><span><img src="/img/${icon}" alt="">${label}</span><span class="chip ${stage}">${stage}</span></h4>`;
 
 function thresholdCard(D) {
-  return `<div class="card decision" id="dThreshold">${leverTitle("icon-threshold.svg", "Flag threshold", "Judgment")}
+  return `<div class="card decision" id="dThreshold">${leverTitle("icon-threshold.svg", "How cautious the cars are", "Judgment")}
     <div class="dist" id="dist"></div>
-    <input class="slider" id="t" type="range" min="0" max="1" step="0.01" value="${D.threshold}" aria-label="Flag threshold">
+    <input class="slider" id="t" type="range" min="0" max="1" step="0.01" value="${D.threshold}" aria-label="How cautious the cars are (flag threshold)">
     <div class="slider-ends"><span>Flag almost anything</span><span>Flag only when sure</span></div></div>`;
 }
 const forecastCard = () => `<div class="card" id="forecast"><h4>Forecast for one fog night</h4><div class="bars" id="bars"></div></div>`;
@@ -86,7 +86,7 @@ function fogServiceCard(Q, qi) {
     ? `Lose about ${money(K.pause_per_car_night * V.state.cars * Q.fog_nights)} in fares this quarter.`
     : `<span class="price unknown">Cost unknown: ask Ingrid</span>`;
   const permitWarning = K.pause_q4_clear_only && qi === 3 ? " Pausing now means a clear-weather-only permit." : "";
-  return `<div class="card decision">${leverTitle("icon-fog.svg", "Fog-night service", "Judgment")}
+  return `<div class="card decision">${leverTitle("icon-fog.svg", "Run on fog nights?", "Judgment")}
     <div class="tiles" id="svc">
       <button class="tile" data-k="operate"><b>Run on fog nights</b><small>Earn fares; take the fog risk.</small></button>
       <button class="tile" data-k="pause"><b>Pause on fog nights</b><small>${pauseCost}${permitWarning}</small></button></div></div>`;
@@ -95,7 +95,7 @@ function fogServiceCard(Q, qi) {
 function upgradeCard(Q) {
   const tiles = Object.entries(S.investments).map(([k, v]) =>
     `<button class="tile" data-k="${k}"><b>${esc(v.label)}</b><small>${esc(v.note)}</small>${priceTag(k)}</button>`).join("");
-  return `<div class="card decision" id="dInvest">${leverTitle("icon-invest.svg", "Upgrade", "Prediction")}<div class="tiles" id="inv">${tiles}</div></div>`;
+  return `<div class="card decision" id="dInvest">${leverTitle("icon-invest.svg", "Upgrade the sensor suite", "Prediction")}<div class="tiles" id="inv">${tiles}</div></div>`;
 }
 
 function measureCard() {
