@@ -494,3 +494,13 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .pstatus .chip { font-size: 12px; padding: 2px 8px; }
 .leads-done { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; color: var(--teal-ink); }
 .leads-done span { font-weight: 600; color: var(--ink); margin-right: 6px; }
+
+/* What I know */
+.wik-sec + .wik-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.wik-sec h4 { font-size: 15px; margin-bottom: 6px; }
+.conclusions { padding-left: 18px; margin: 0; } .conclusions li { margin-bottom: 6px; font-size: 15px; }
+.todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.todo li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.todo li button { white-space: nowrap; }
+.wik { max-height: 420px; overflow: auto; }
+.wik .notebook li { font-size: 14px; }

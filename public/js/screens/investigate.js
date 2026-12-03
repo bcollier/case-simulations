@@ -27,7 +27,7 @@ function investigate() {
     </div>
     <div class="stack">
       <div class="card" id="people"><h3>People you can interview</h3>${S.characters.map(personHtml).join("")}</div>
-      <div class="card" id="notebook"><h3>Your notebook</h3>${notebookHtml()}</div>
+      <div class="card" id="notebook"><h3>What I know</h3>${notebookHtml()}</div>
     </div></div></div>`;
   bindPeople();
   folder();
@@ -93,7 +93,7 @@ function leadHtml(l) {
 
 /** Short names for what's still missing from a lead ("operator cost"). */
 const FACT_HINTS = {
-  op_capacity: "team capacity", op_cost: "operator cost", sensor_effect: "false alarms by sensor", pause_cost: "the cost of pausing",
+  op_capacity: "team capacity", op_cost: "operator cost", check_cost: "the cost of a check", sensor_effect: "false alarms by sensor", pause_cost: "the cost of pausing",
   board_criteria: "how the board judges you", radar_price: "radar prices", lidar_price_drop: "lidar prices", audit_method: "the audit",
   incident_undercount: "incident reports", lidar_downtime: "retrofit downtime", label_data: "labeling", pause_rule: "pausing in Q4",
 };
@@ -120,11 +120,22 @@ function personStatus(cid) {
 const personHtml = (c) => `<div class="person">${avatar(c.id, 48)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.role)} · ${esc(c.org)}</small>${personStatus(c.id)}</div>
   <button class="btn small ghost" data-talk="${c.id}">${(V.chats?.[c.id] || []).some((t) => t.role === "student") ? "Talk again" : "Interview"}</button></div>`;
 function bindPeople(root = document) { $$("[data-talk]", root).forEach((b) => b.onclick = () => openDrawer({ kind: "character", id: b.dataset.talk })); }
-/** Facts the student has uncovered, or what the notebook is for if it's empty. */
+/** "What I know": facts people told me, conclusions from them, and what I still need to find out. */
 function notebookHtml() {
-  if (!V.notes.length) return `<p class="muted small">Empty for now. When someone tells you something useful in an interview, it's saved here, and any number they give you appears on your decision screen. Numbers you haven't found show as question marks.</p>`;
-  return `<ul class="notebook">${V.notes.map((n) => `<li><b>${esc(n.label)}</b> <span>(from ${esc(n.name.split(" ")[0])})</span><br>${esc(n.text)}</li>`).join("")}</ul>`;
+  const ins = V.insights || { conclusions: [], open_questions: [] };
+  const facts = V.notes.length
+    ? `<ul class="notebook">${V.notes.map((n) => `<li><b>${esc(n.label)}</b> <span>(from ${esc(n.name.split(" ")[0])})</span><br>${esc(n.text)}</li>`).join("")}</ul>`
+    : `<p class="muted small">Nothing yet. When someone tells you something useful, it's saved here, and any number appears on your decision screen.</p>`;
+  const meaning = ins.conclusions.length
+    ? `<ul class="conclusions">${ins.conclusions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`
+    : `<p class="muted small">Conclusions appear here as you learn more. Two facts together usually tell you something neither does alone.</p>`;
+  const todo = ins.open_questions.map((q) => `<li><span>${esc(q.question)}</span>
+      <button class="linkish" data-talk="${q.who}">Ask ${esc(char(q.who).name.split(" ")[0])}</button></li>`).join("");
+  return `<div class="wik-sec"><h4>What people told me</h4>${facts}</div>
+    <div class="wik-sec"><h4>What that means</h4>${meaning}</div>
+    ${todo ? `<div class="wik-sec"><h4>Still need to know</h4><ul class="todo">${todo}</ul></div>` : ""}`;
 }
+
 /** The briefing folder: the worked example first, then one claim at a time, then a summary. */
 function folder() {
   const el = $("#folder"), cards = S.evidence;

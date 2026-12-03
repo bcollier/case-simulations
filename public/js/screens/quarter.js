@@ -11,6 +11,7 @@
 const STACK_DPRIME = { vision: 2.0, hybrid: 2.7, fusion: 3.4 };
 const FOG_DATA_GAIN = 0.2;
 const PERMIT_RECALL = 0.95;
+let lastPreview = null;   // the latest forecast, so the spend table can estimate slower trips
 
 /* ---------------------------------------------------------------- decision screen */
 
@@ -22,7 +23,7 @@ async function decision() {
   $("#main").innerHTML = `<div class="page">${quarterBanner(Q)}
     <div class="grid2">
       <div class="stack">${thresholdCard(D)}${forecastCard()}${curveCard()}</div>
-      <div class="stack">${teamCard(D)}${fogServiceCard(Q, qi)}${upgradeCard(Q)}${measureCard()}${noteCard()}${spendCard(Q)}</div>
+      <div class="stack"><div class="card wik" id="wik"><h4>What I know</h4>${notebookHtml()}</div>${teamCard(D)}${fogServiceCard(Q, qi)}${upgradeCard(Q)}${measureCard()}${noteCard()}${spendCard(Q)}</div>
     </div></div>`;
   bindPeople($("#main"));
 
@@ -30,7 +31,8 @@ async function decision() {
   let preview = null, timer = null;
   const refresh = () => { clearTimeout(timer); timer = setTimeout(loadPreview, 60); renderSpend(D, Q); };
   const loadPreview = async () => {
-    preview = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`);
+    preview = lastPreview = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`);
+    renderSpend(D, Q);
     renderForecast(D, Q, preview, curves);
     coachCheck();
   };
@@ -219,6 +221,7 @@ function renderSpend(D, Q) {
   const rows = [["Remote-assist team", K.operator_cost ? D.team * K.operator_cost : null, "marco"],
                 ["Upgrade", upgradeCost(D, K, cars), "kenji"],
                 ["Replay review", D.measure === "replay" ? S.constants.replay_cost : 0]];
+  if (D.fog_service === "operate" && lastPreview) rows.push(["Slower trips from checks", K.check_cost ? Math.round(lastPreview.flags * Q.fog_nights * K.check_cost) : null, "marco"]);
   if (D.fog_service === "pause") rows.push(["Fares lost on fog nights", K.pause_per_car_night ? K.pause_per_car_night * cars * Q.fog_nights : null, "ingrid"]);
   const allKnown = rows.every((r) => r[1] != null);
   const total = rows.reduce((sum, r) => sum + (r[1] || 0), 0);

@@ -3,7 +3,7 @@ numbers they've uncovered in interviews, and their completion code."""
 import hashlib
 import hmac
 
-from . import characters, config, engine, game
+from . import characters, config, engine, game, insights
 from .scenario import QUARTERS
 
 # Phases before the city's audit: true unflagged counts stay hidden unless the student paid for replay review.
@@ -38,6 +38,7 @@ def known_numbers(run: dict) -> dict:
         "audit_method": ("audit_counts_replays", True),
         "label_data": ("label_needs_fog", True),
         "pause_rule": ("pause_q4_clear_only", True),
+        "check_cost": ("check_cost", engine.CHECK_COST),
     }
     return dict(value for fact, value in unlocks.items() if fact in nb)
 
@@ -58,4 +59,5 @@ def student_view(run: dict) -> dict:
     v["notes"] = characters.notebook_entries(run)
     v["leads"] = characters.open_leads(run, 0 if run["phase"] in BEFORE_Q1 else quarter_no(run))
     v["known"] = known_numbers(run)
+    v["insights"] = insights.what_i_know(run, quarter_no(run))
     return v

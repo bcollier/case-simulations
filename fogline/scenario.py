@@ -170,6 +170,7 @@ CHARACTERS = [
          "op_capacity": f"One operator can clear about {engine.FLAGS_PER_OPERATOR_NIGHT} checks on a fog night, about one a minute over a ten-hour shift. With 4 operators that is about 2,400 a night.",
          "op_cost": f"Each operator seat costs about ${engine.OPERATOR_COST:,} a quarter (night-shift coverage, standby pay, training). New hires can start the same quarter.",
          "stall_harm": "A stalled car strands its rider and can block buses and ambulances. Riders rate stalled trips badly and the city counts every stall.",
+         "check_cost": f"Every check slows a trip by twenty or thirty seconds. Rider credits and lost ride time come to about ${engine.CHECK_COST} a check, and on a busy fog night that adds up fast.",
      }},
     {"id": "dana", "name": "Dana Osei", "role": "Head of perception", "org": "Confluence Mobility",
      "avatar": "avatar-dana.jpg", "gender": "female", "accent": "british", "origin": "Ghanaian-British, raised in London",
@@ -247,6 +248,7 @@ LEADS = [
 # Short names for facts, shown when a fact lands in the notebook.
 FACT_LABELS = {
     "op_capacity": "Team capacity per operator", "op_cost": "What an operator costs", "stall_harm": "What a stall does",
+    "check_cost": "What each human check costs",
     "sensor_effect": "How sensors change false alarms", "label_data": "When labeling fog footage helps", "stat_traps": "Where the famous numbers come from",
     "audit_method": "How the city audits", "incident_undercount": "What incident reports miss", "pause_rule": "Pausing in Q4 and the permit",
     "radar_price": "Radar price", "lidar_price_drop": "Lidar price and timing", "lidar_downtime": "Lidar retrofit downtime",
