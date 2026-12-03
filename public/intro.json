@@ -1,17 +1,35 @@
 {
-  "speaker": "ingrid",
-  "scenes": [
-    {"chip": "Who you are", "art": "logo-light.svg", "contain": true,
-     "line": "Hi, I'm Ingrid Larsen. I chair the board here at Confluence Mobility. Welcome aboard. You're our new Head of Autonomy, which means you decide how our self-driving cars behave on the road."},
-    {"chip": "The company", "art": "car-vision.svg", "contain": true,
-     "line": "We run a hundred and forty driverless taxis here in Pittsburgh. Like Tesla, we bet on cameras instead of expensive sensors, because cameras are cheap and they scale."},
-    {"chip": "The problem", "art": "hero-bridge.svg",
-     "line": "That bet has a weak spot, and it's fog. This morning on the Hot Metal Bridge, one of our cars saw a cyclist in the fog. It wasn't sure it was a person, so it kept going. A remote operator stopped it with less than a second to spare."},
-    {"chip": "The stakes", "art": "icon-permit.svg", "contain": true,
-     "line": "Now the city is watching us. Our permit is up for renewal at the end of the year. On foggy nights, our cars have to catch at least ninety-five percent of the people in their way, and they can't leave stalled cars blocking the streets."},
-    {"chip": "Your goal", "art": "remote-ops.svg", "contain": true,
-     "line": "Your job is to get us through the next four quarters. Keep the permit, keep enough cash in the bank, and keep our riders happy. Each quarter you'll decide how cautious the cars are, how many remote operators we staff, and what we spend on."},
-    {"chip": "What's next", "avatar": true,
-     "line": "Before you decide anything, talk to my team. They know things you'll need, but you'll have to ask them the right questions. First, a quick warm-up so we know where you're starting from."}
-  ]
+ "speaker": "ingrid",
+ "scenes": [
+  {
+   "chip": "Who you are",
+   "art": "photo/office.jpg",
+   "line": "Hi, I'm Ingrid Larsen. I chair the board here at Confluence Mobility. Welcome aboard. You're our new Head of Autonomy, which means you decide how our self-driving cars behave on the road."
+  },
+  {
+   "chip": "The company",
+   "art": "photo/fleet.jpg",
+   "line": "We run a hundred and forty driverless taxis here in Pittsburgh. Like Tesla, we bet on cameras instead of expensive sensors, because cameras are cheap and they scale."
+  },
+  {
+   "chip": "The problem",
+   "art": "photo/bridge.jpg",
+   "line": "That bet has a weak spot, and it's fog. This morning on the Hot Metal Bridge, one of our cars saw a cyclist in the fog. It wasn't sure it was a person, so it kept going. A remote operator stopped it with less than a second to spare."
+  },
+  {
+   "chip": "The stakes",
+   "art": "photo/city.jpg",
+   "line": "Now the city is watching us. Our permit is up for renewal at the end of the year. On foggy nights, whenever one of our cars can't tell if a shape ahead is a person, the city wants a human to double-check, at least ninety-five times out of a hundred. And we can't leave stalled cars blocking the streets."
+  },
+  {
+   "chip": "Your goal",
+   "art": "photo/remote_ops.jpg",
+   "line": "Your job is to get us through the next four quarters. Keep the permit, keep enough cash in the bank, and keep our riders happy. Each quarter you'll decide how cautious the cars are, how many remote operators we staff, and what we spend on."
+  },
+  {
+   "chip": "What's next",
+   "line": "Before you decide anything, talk to my team. They know things you'll need, but you'll have to ask them the right questions. First, a quick warm-up so we know where you're starting from.",
+   "art": "photo/hero.jpg"
+  }
+ ]
 }

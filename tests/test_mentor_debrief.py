@@ -52,7 +52,7 @@ def test_run_facts_include_true_numbers_but_no_identity():
     run = played_run([{"measure": "replay"}, {"fog_service": "pause"}])
     run["plan"] = {"choice": "team", "why": "capacity"}
     text = debrief.run_facts(run)
-    assert "Opening plan: team" in text and "true catch rate" in text and "paused service" in text
+    assert "Opening plan: team" in text and "true check rate" in text and "paused service" in text
     assert "tester" not in text and "45-884" not in text
 
 

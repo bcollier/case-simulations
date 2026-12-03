@@ -176,10 +176,10 @@ function renderForecast(D, Q, pv, curves) {
   const st = V.state;
   const dprime = STACK_DPRIME[st.stack] + FOG_DATA_GAIN * Math.min(st.fog_data, 4);
   $("#dist").innerHTML = distSvg(dprime, D.threshold)
-    .replace("(40 tonight)", `(${Math.round(pv.hazards)} on a typical fog night)`)
-    .replace("(480 tonight)", `(${Math.round(pv.lookalikes)} on a typical fog night)`)
-    .replace("of 40", `of ${Math.round(pv.hazards)}`)
-    .replace("of 480", `of ${Math.round(pv.lookalikes)}`);
+    .replace("(800 tonight)", `(${Math.round(pv.hazards).toLocaleString()} on a typical fog night)`)
+    .replace("(9,600 tonight)", `(${Math.round(pv.lookalikes).toLocaleString()} on a typical fog night)`)
+    .replace("of 800", `of ${Math.round(pv.hazards).toLocaleString()}`)
+    .replace("of 9,600", `of ${Math.round(pv.lookalikes).toLocaleString()}`);
   $("#bars").innerHTML = D.fog_service === "operate"
     ? recallBar(pv) + flagsBar(pv) + operatorsHint(pv)
     : `<p>You're pausing fog nights: no flags, no stalls, no fares on ${Q.fog_nights} nights.</p>`;
@@ -190,28 +190,28 @@ function renderForecast(D, Q, pv, curves) {
 /** Recall against the permit's 95% line. */
 function recallBar(pv) {
   const ok = pv.recall >= PERMIT_RECALL;
-  return `<div class="barrow"><div class="lbl"><span>Real hazards flagged (recall)</span><b class="num">${pct(pv.recall)}</b></div>
+  return `<div class="barrow"><div class="lbl"><span>Sightings of people double-checked (recall)</span><b class="num">${pct(pv.recall)}</b></div>
     <div class="track"><div class="fill ${ok ? "" : "bad"}" style="width:${pv.recall * 100}%"></div><div class="mark" style="left:95%"></div></div>
-    <div class="sub">Permit line at 95%. ${ok ? "You meet the safety rule." : `About ${pv.fn.toFixed(1)} real hazards a night go unflagged.`}</div></div>`;
+    <div class="sub">Permit line at 95%. ${ok ? "You meet the safety rule." : `About ${Math.round(pv.fn).toLocaleString()} sightings of people a night skip a check. That isn't a crash, but about 1 in 250 becomes a close call.`}</div></div>`;
 }
 
 /** Flags a night against the team's capacity (a question mark until Marco tells you). */
 function flagsBar(pv) {
   const known = pv.capacity != null;
   const over = known && pv.flags > pv.capacity;
-  const capacityMark = known ? `<div class="mark" style="left:${Math.min(100, pv.capacity / 3)}%"></div>` : "";
+  const capacityMark = known ? `<div class="mark" style="left:${Math.min(100, pv.capacity / 60)}%"></div>` : "";
   const stallText = !known
     ? `<span class="chip unknown">Team capacity unknown</span> <button class="linkish" data-talk="marco">Ask Marco</button>`
-    : pv.stalls > 0.5 ? `<b style="color:var(--brick-ink)">About ${Math.round(pv.stalls)} stalled cars a night</b> (permit allows 10).`
+    : pv.stalls > 0.5 ? `<b style="color:var(--brick-ink)">About ${Math.round(pv.stalls)} cars a night left blocking a lane</b> (permit allows 10).`
     : "No stalls expected.";
-  return `<div class="barrow"><div class="lbl"><span>Flags a night vs. what your team can answer</span>
-      <b class="num">${Math.round(pv.flags)}${known ? ` / ${Math.round(pv.capacity)}` : " / ?"}</b></div>
-    <div class="track"><div class="fill ${over ? "bad" : ""}" style="width:${Math.min(100, pv.flags / 3)}%"></div>${capacityMark}</div>
-    <div class="sub">Only ${pct(pv.precision)} of the shapes sent to an operator really are people. This is precision. ${stallText}</div></div>`;
+  return `<div class="barrow"><div class="lbl"><span>Checks a night vs. what your team can clear</span>
+      <b class="num">${Math.round(pv.flags).toLocaleString()}${known ? ` / ${Math.round(pv.capacity).toLocaleString()}` : " / ?"}</b></div>
+    <div class="track"><div class="fill ${over ? "bad" : ""}" style="width:${Math.min(100, pv.flags / 60)}%"></div>${capacityMark}</div>
+    <div class="sub">Only ${pct(pv.precision)} of checks are real people. This is precision. ${stallText}</div></div>`;
 }
 
 const operatorsHint = (pv) => pv.capacity != null && pv.operators_needed_at_permit
-  ? `<div class="sub">To flag 95% on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : "";
+  ? `<div class="sub">To double-check 95% on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : "";
 
 /** The spend table: only costs the student has uncovered; unknown ones link to who knows. */
 function renderSpend(D, Q) {
@@ -244,7 +244,7 @@ function coachFirstQuarter(D) {
     { target: "#forecast", text: "This forecast shows what one foggy night will look like with your settings. Check whether you're above the city's 95% line and whether your team can keep up. A question mark means you haven't found that number yet.", next: "Next" },
     { target: "#dTeam", text: "Decide how many remote operators to staff. You want enough to check what the car sends them, but each one costs money.", next: "Next" },
     { target: "#dInvest", text: "An upgrade makes the car better at telling people from look-alikes, starting next quarter. Find out the price before you buy.", next: "Next" },
-    { target: "#dNote", text: "Tell the board what your main move is, which part of the AI system it changes, and what you expect to happen. They'll ask you about it at the end of the year.", until: () => D.main_lever && D.main_stage },
+    { target: "#dNote", text: "Tell the board what your main move is, which part of the AI system it changes, and what you expect to happen. They'll ask you about it at the end of the year.", until: () => D.main_lever && D.main_stage, success: "Your plan is on record for the board." },
     { target: "#go", text: "When you're ready, run the quarter and see how it turns out.", next: "Close" },
   ]);
 }
@@ -270,15 +270,15 @@ function results(q) {
 /** The confusion matrix for the quarter's fog nights; unflagged hazards stay hidden without replay review. */
 function confusionCard(r) {
   const c = r.counts, hidden = c.fn == null;
-  const missed = hidden ? `never flagged: you only see the <b>${c.incidents}</b> that became close calls` : "never flagged";
-  const recallLine = r.recall != null ? ` Recall ${pct(r.recall)}.` : " Recall unknown: you didn't review replays.";
+  const missed = hidden ? `skipped a check: you only see the <b>${c.incidents}</b> that became close calls` : "skipped a check (not crashes)";
+  const recallLine = r.recall != null ? ` Recall ${pct(r.recall)}.` : " Check rate unknown: you didn't review replays.";
   return `<div class="card"><h3>Your detector on ${r.fog_nights} fog nights</h3>
-    <div class="cm"><div></div><div class="h">Flagged</div><div class="h">Not flagged</div>
-      <div class="r">Real hazard</div><div class="cell tp"><b class="num">${c.tp}</b>caught and handled</div>
-      <div class="cell fn"><b class="num">${hidden ? "?" : c.fn}</b>${missed}</div>
-      <div class="r">Harmless shape</div><div class="cell fp"><b class="num">${c.fp}</b>false alarms</div>
-      <div class="cell tn"><b class="num">${c.tn}</b>correctly ignored</div></div>
-    <p class="small muted" style="margin-top:10px">Precision ${pct(r.precision)}: of every 10 flags, ${Math.round((r.precision || 0) * 10)} were real.${recallLine}</p></div>`;
+    <div class="cm"><div></div><div class="h">Double-checked</div><div class="h">Not checked</div>
+      <div class="r">Real person</div><div class="cell tp"><b class="num">${c.tp.toLocaleString()}</b>checked by an operator</div>
+      <div class="cell fn"><b class="num">${hidden ? "?" : c.fn.toLocaleString()}</b>${missed}</div>
+      <div class="r">Harmless shape</div><div class="cell fp"><b class="num">${c.fp.toLocaleString()}</b>false alarms</div>
+      <div class="cell tn"><b class="num">${c.tn.toLocaleString()}</b>correctly ignored</div></div>
+    <p class="small muted" style="margin-top:10px">Precision ${pct(r.precision)}: of every 10 checks, ${Math.round((r.precision || 0) * 10)} were real people.${recallLine}</p></div>`;
 }
 
 /** One permit rule as the student can see it: met, broken, or unknown. */
@@ -290,8 +290,8 @@ function permitStat(ok, label, unknownWhy = "") {
 
 function permitCard(r) {
   const safety = r.operated
-    ? permitStat(r.permit.recall_ok, "Flag 95% of real hazards", "Incident reports can't show your catch rate.")
-    : permitStat(true, "Flag 95% of real hazards (paused)");
+    ? permitStat(r.permit.recall_ok, "Double-check 95% of sightings of people", "Incident reports can't show your check rate.")
+    : permitStat(true, "Double-check 95% of sightings of people (paused)");
   const traffic = permitStat(r.permit.stalls_ok, `No more than 10 stalls a night: you had about ${Math.round(r.per_night.stalls)}`);
   return `<div class="card"><h3>Permit check, as far as you can tell</h3><div class="permit-row">${safety}${traffic}</div></div>`;
 }
@@ -301,7 +301,7 @@ const driversCard = (r) => `<div class="card"><h3>What drove this</h3>${r.notes.
 function moneyCard(r) {
   const cost = r.costs;
   const lines = [["Fleet operations", cost.operations], ["Remote-assist team", cost.remote_team], ["Upgrade", cost.upgrade],
-                 ["Replay review", cost.replay_review], ["Close-call claims and investigations", cost.incidents]]
+                 ["Replay review", cost.replay_review], ["Slower trips from checks", cost.check_delays], ["Close-call investigations", cost.incidents]]
     .filter(([, value]) => value)
     .map(([label, value]) => `<tr><td>${label}</td><td class="neg">−${money(value)}</td></tr>`).join("");
   return `<div class="card"><h3>Money this quarter</h3><table class="money">

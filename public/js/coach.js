@@ -46,5 +46,9 @@ function showCoach() {
 function coachCheck() {
   if (!COACH) return;
   const s = COACH.steps[COACH.i];
-  if (s && s.until && s.until()) { COACH.i++; setTimeout(showCoach, 250); }
+  if (!(s && s.until && s.until())) return;
+  // Done: celebrate (if the step says what was achieved), then show the next step after the cheer.
+  if (s.success) celebrate(s.target, typeof s.success === "function" ? s.success() : s.success);
+  COACH.i++;
+  setTimeout(showCoach, s.success ? 1400 : 250);
 }

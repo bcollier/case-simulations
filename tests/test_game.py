@@ -11,7 +11,7 @@ def test_preview_matches_engine_night():
     n = engine.night("vision", 0.3, 0, QUARTERS[0]["hazards_per_night"], 4)
     assert p["flags"] == pytest.approx(n["flags"], abs=1e-3)
     assert p["permit_threshold"] == pytest.approx(engine.threshold_for_recall("vision", 0), abs=1e-3)
-    flags_at_permit = engine.night("vision", engine.threshold_for_recall("vision", 0), 0, 40, 4)["flags"]
+    flags_at_permit = engine.night("vision", engine.threshold_for_recall("vision", 0), 0, QUARTERS[0]["hazards_per_night"], 4)["flags"]
     assert p["operators_needed_at_permit"] == pytest.approx(flags_at_permit / engine.FLAGS_PER_OPERATOR_NIGHT, abs=0.1)
 
 

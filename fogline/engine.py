@@ -6,14 +6,20 @@ hand-written contribution is a v1.1 feature (see PROMPT_LOG.md).
 
 The decision students make
 --------------------------
-On fog nights the car's hazard detector is unsure. When an object's hazard
-score is above the student's threshold, the car slows and flags it to a
-remote-assist operator. The city's permit sets two rules for fog nights:
+In fog the car's cameras see many shapes they aren't sure about: an uncertain
+sighting. Most are steam, signs or shadows; some are real people. When a shape's
+score is above the student's threshold, the car slows and asks a remote-assist
+operator to double-check it. A sighting that isn't double-checked is not a
+collision: the car keeps its normal caution, and only rarely (about 1 in 250)
+does an unchecked person turn into a reported close call. The city's permit
+sets two rules for fog nights:
 
-    1. Safety:  flag at least 95% of real hazards (recall >= 0.95).
-    2. Traffic: no more than 10 stalled cars a night. A flag the remote team
-       cannot answer leaves the car stopped in its lane (false alarms fill the
-       queue, so low precision causes stalls).
+    1. Safety:  double-check at least 95% of uncertain sightings that are real
+       people (recall >= 0.95). A normal operations standard, like a hospital
+       requiring that 95% of possible-sepsis alerts get a nurse's review.
+    2. Traffic: no more than 10 stalled cars a night. Checks the team can't
+       answer in time leave cars waiting; about 1 in 20 waits long enough to
+       block a lane (false alarms fill the queue, so low precision causes stalls).
 
 Lowering the threshold raises recall but buries the team in false alarms.
 Hiring operators, upgrading sensors, labeling fog footage or pausing fog
@@ -43,21 +49,23 @@ PERMIT_RECALL = 0.95
 PERMIT_STALLS_PER_NIGHT = 10
 
 # Remote assist
-FLAGS_PER_OPERATOR_NIGHT = 30
-OPERATOR_COST = 90_000            # per operator per quarter (night shifts, standby, training)
+FLAGS_PER_OPERATOR_NIGHT = 600   # about one check a minute over a 10-hour fog night
+OPERATOR_COST = 40_000            # per operator seat per quarter (night-shift coverage, standby, training)
+STALL_SHARE = 1 / 20              # unanswered checks that leave a car blocking a lane
 
 # Economics (per quarter)
 FLEET = 140
 REVENUE_PER_CAR = 31_500          # ~$126K a year per robotaxi (case)
-FOG_NIGHT_REVENUE_PER_CAR = 600   # fares lost per car per paused fog night (fog nights are peak demand)
+FOG_NIGHT_REVENUE_PER_CAR = 200   # fares lost per car per paused fog night (evening peak)
 OPEX_PER_CAR = 20_000
 OPEX_FIXED = 1_200_000
-LABEL_COST = 300_000              # label this quarter's fog footage
+LABEL_COST = 150_000              # label this quarter's fog footage
 RETROFIT_PER_CAR = {"radar": 3_000}   # lidar price comes from the quarter
-RETROFIT_DOWNTIME = 0.25          # share of fleet in the shop the quarter after a lidar retrofit
+RETROFIT_DOWNTIME = 0.08          # share of fleet out of service the quarter after a lidar retrofit (about a week per car, rotating)
 REPLAY_COST = 80_000              # review replays of every fog night
-INCIDENT_SHARE = 0.08             # share of unflagged hazards that become a reported close call
-INCIDENT_COST = 250_000           # investigation, claims, downtime
+INCIDENT_SHARE = 0.004            # about 1 in 250 unchecked sightings of a person becomes a reported close call
+INCIDENT_COST = 60_000            # investigation, insurance and downtime per close call
+CHECK_COST = 3                    # each check slows a trip: rider delay credits and lost ride time
 
 # City trust (0-100) and rider rating (1-5)
 TRUST_START_TARGET = 80.0
@@ -128,7 +136,8 @@ def night(stack: str, threshold: float, fog_data: int, hazards: float, team: int
     tp, fp = hazards * op["recall"], lookalikes * op["fpr"]
     flags, capacity = tp + fp, team * FLAGS_PER_OPERATOR_NIGHT
     return {**op, "hazards": hazards, "lookalikes": lookalikes, "tp": tp, "fp": fp, "fn": hazards - tp,
-            "tn": lookalikes - fp, "flags": flags, "capacity": capacity, "stalls": max(0.0, flags - capacity)}
+            "tn": lookalikes - fp, "flags": flags, "capacity": capacity,
+            "stalls": max(0.0, flags - capacity) * STALL_SHARE}
 
 
 # ---------------------------------------------------------------------------
@@ -193,6 +202,7 @@ def _costs(state: dict, decision: dict, quarter: dict, counts: dict, operate: bo
         "upgrade": retrofit * state["cars"] + labeling,
         "replay_review": REPLAY_COST if decision["measure"] == "replay" else 0,
         "incidents": counts["incidents"] * INCIDENT_COST,
+        "check_delays": round(counts["flags"] * CHECK_COST),
     }
 
 
@@ -244,16 +254,16 @@ def _notes(state: dict, decision: dict, quarter: dict, n: dict, counts: dict, op
     notes, nights = [], quarter["fog_nights"]
     if operate:
         if n["stalls"] > NOTE_STALL_FLOOR:
-            notes.append(f"Your detector raised about {n['flags']:.0f} flags a fog night; "
-                         f"your {team} operators can answer {n['capacity']:.0f}. "
-                         f"The rest left cars stopped in their lanes: about {n['stalls']:.0f} stalls a night.")
+            notes.append(f"Your cars asked for about {n['flags']:,.0f} checks a fog night; "
+                         f"your {team} operators can clear {n['capacity']:,.0f}. "
+                         f"The backlog left cars waiting, and about {n['stalls']:.0f} a night waited long enough to block a lane.")
         else:
-            notes.append(f"Your team answered every flag: about {n['flags']:.0f} a night "
-                         f"against capacity for {n['capacity']:.0f}.")
+            notes.append(f"Your team cleared every check: about {n['flags']:,.0f} a night "
+                         f"against capacity for {n['capacity']:,.0f}.")
         if counts["incidents"]:
             plural = "s" if counts["incidents"] > 1 else ""
             notes.append(f"{counts['incidents']} reported close call{plural} "
-                         "with a pedestrian or cyclist the car never flagged.")
+                         "with a pedestrian or cyclist the car didn't ask a human to double-check.")
     else:
         lost = active * FOG_NIGHT_REVENUE_PER_CAR * nights
         notes.append(f"You paused service on {nights} fog nights: about ${lost / 1e6:.2f}M in fares lost, "

@@ -15,11 +15,11 @@ SYSTEM = f"""You are Sam Whitaker, a retired transportation-safety director and 
 How the game works:
 - The student is Head of Autonomy at Confluence Mobility, a Pittsburgh robotaxi startup with 140 cars and $10M. Four quarters (Q1 Winter, Q2 Spring, Q3 Summer-fall, Q4 Winter), then a city permit audit, an AI board debrief, and a short check.
 - Flow: animated intro, warm-up check (not graded), practice round, investigation (interview characters, work through a briefing folder (Dana walks through one worked example, then the student rates four claims as rely / use with caution / set aside using who measured it, what it counts and under what conditions), choose an opening plan), then each quarter: decide, see results.
-- On fog nights the car's hazard detector gives every shape a score. Above the threshold it flags the shape to a remote-assist operator. The detector is a classifier: recall = share of real hazards flagged; precision = share of flags that are real hazards.
+- On fog nights the car's hazard detector gives every shape a score. Above the threshold it asks a remote-assist operator to double-check. The detector is a classifier: recall = share of uncertain sightings of real people that get a double-check; precision = share of checks that really are people. A sighting that skips the check is not a crash; about 1 in 250 becomes a reported close call.
 - City permit: {PERMIT['rules'][0]['title']}; {PERMIT['rules'][1]['title']}. A flag no operator can answer leaves the car stopped in its lane: a stall. So false alarms (low precision) cause stalls when they exceed team capacity.
 - Five levers each quarter, each a Prediction Machines stage: {", ".join(f"{v['label']} ({v['stage']})" for v in LEVERS.values())}.
-- Lowering the threshold moves along the curve (more hazards caught, many more false alarms). Radar, lidar or labeled fog footage move the curve (fewer false alarms at the same catch rate) from next quarter. More operators absorb false alarms. Pausing fog nights avoids fog risk but loses fares and the all-weather permit if done in Q4.
-- Incident reports only show misses that became close calls; replay review shows every unflagged hazard. The city audits true numbers at the end of Q4.
+- Lowering the threshold moves along the curve (more real people get a check, but many more false alarms). Radar, lidar or labeled fog footage move the curve (fewer false alarms at the same check rate) from next quarter. More operators absorb false alarms. Pausing fog nights avoids fog risk but loses fares and the all-weather permit if done in Q4.
+- Incident reports only show the rare unchecked sightings that became close calls; replay review shows every sighting of a person that skipped a check. The city audits true numbers at the end of Q4.
 - Characters hold facts the student must ask for: {"; ".join(f"{c['name']} ({c['role']}) knows about {', '.join(k.replace('_', ' ') for k in c['secrets'])}" for c in CHARACTERS)}.
 - Numbers the student has not uncovered show as unknown on the decision screen.
 
@@ -57,9 +57,9 @@ def _last_quarter(q: dict) -> str:
     elif d["measure"] == "incidents":
         seen = f"{r['counts']['incidents']} close calls reported"
     else:
-        seen = f"true catch rate {r['recall']:.0%}"
+        seen = f"true check rate {r['recall']:.0%}"
     return (f"Last quarter {q['name']}: threshold {d['threshold']:.2f}, team {d['team']}, "
-            f"{r['per_night']['flags']:.0f} flags a night, {r['per_night']['stalls']:.0f} stalls a night, {seen}.")
+            f"{r['per_night']['flags']:.0f} checks a night, {r['per_night']['stalls']:.0f} stalls a night, {seen}.")
 
 
 OFFLINE_REPLY = ("Your mentor is offline right now. Next step: check the arrow on the screen, "

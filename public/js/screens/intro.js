@@ -8,6 +8,7 @@
 "use strict";
 
 let INTRO = null;              // /intro.json plus the audio manifest, loaded once
+const ADVANCE_PAUSE = 1.0;     // seconds of quiet after Ingrid finishes before the next scene
 let soundChecked = false;      // the setup card is shown once per visit
 
 /** Load the intro script and, if recorded, its audio manifest. */
@@ -135,21 +136,39 @@ function introPlayer(intro) {
   }
 
   function playSceneAudio() {
+    p.endedAt = 0;
     p.audio = new Audio(`/audio/intro-${p.i}.mp3`);
     if (!p.paused) p.audio.play().catch(() => {   // autoplay blocked: ask for a tap
       p.paused = true; p.updatePauseButton(); $("#tap").hidden = false;
     });
   }
 
+  /**
+   * The scene clock: the recording's playback position, or a simulated clock without one.
+   * After the recording ends, the clock keeps counting from the end, so the scene moves on
+   * a beat after Ingrid finishes (an ended <audio> element's currentTime stops at its duration).
+   */
+  function sceneTime(now) {
+    if (!p.audio) return p.clock;
+    if (p.audio.ended) {
+      p.endedAt = p.endedAt || now;
+      return p.audio.duration + (p.paused ? 0 : (now - p.endedAt) / 1000);
+    }
+    return p.audio.currentTime;
+  }
+
   function tick() {
     const now = performance.now();
     if (!p.paused) p.clock += (now - p.last) / 1000;
     p.last = now;
-    const t = p.audio ? p.audio.currentTime : p.clock;
+    const t = sceneTime(now);
     $$("#captions span").forEach((span, k) => span.classList.toggle("said", p.words[k].s <= t));
     const lastWordEnds = p.words.length ? p.words[p.words.length - 1].e : 0;
-    const audioDone = !p.audio || p.audio.ended || p.audio.paused;
-    if (!p.paused && p.i < N - 1 && t >= lastWordEnds + 0.9 && audioDone) { p.go(p.i + 1); return; }
+    const speechDone = !p.audio || p.audio.ended;
+    if (!p.paused && p.i < N - 1 && speechDone && t >= Math.max(lastWordEnds, p.audio ? p.audio.duration : 0) + ADVANCE_PAUSE) {
+      p.go(p.i + 1);
+      return;
+    }
     p.raf = requestAnimationFrame(tick);
   }
 

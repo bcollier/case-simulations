@@ -857,6 +857,38 @@ for this screen make the second choice clearer with a visual icon, shhhhh or som
 
 **What came back:** The setup card now asks two plain questions ("Can you play sound where you are?" and "How do you want to talk to the characters?") with big icon cards: a speaker, a muted speaker, a keyboard and a microphone, a check mark on the chosen card, and a "Shhh" badge on the quiet options.
 
+### 90. Wed 2026-12-02: auto-advance and photographic images
+
+```
+after a brief pause just have this screen go to the next part of the introduction, I don't want to manually click Next 5 times here after each sentence. the car should be a much nicer visual, that looks like a cartoon. make a realistic looking robot taxi in pittsburgh image or make something that doesn't look like a cartoon. make it good, the production value in this game should be very high
+```
+
+**What came back:** Claude found why the intro never advanced with sound on (a finished audio clip's clock stops at its end, so the 'one more second' never arrived) and fixed it: each scene moves on a second after Ingrid finishes. It generated ten photographic scenes with gpt-image-2 (a white robotaxi with a crimson stripe on a foggy steel bridge with a cyclist ahead, a charging depot below a Pittsburgh hillside, the City-County Building in rain, a Strip District office, a remote-ops room, and four seasonal Pittsburgh scenes), with no logos or readable text, and used them in the intro, the welcome screen, the quarter banners and the final certificate.
+
+### 91. Wed 2026-12-02: is 95% realistic?
+
+```
+is that a realistic number? cars are allowed to hit 5 out of every 100 people? that seems like it would be insane, there are more than 100 people per night walkinging in pittsburgh it would be. bloodbath. make the numbers realistic. audit the dialog for other unrealistic numbers, adjust everything accordingly
+```
+
+**What came back:** Claude reframed and rescaled the game. The 95% now applies to uncertain sightings: when the camera can't tell if a shape in the fog is a person, a remote operator double-checks. A sighting that skips the check isn't a crash; about 1 in 250 becomes a reported close call. Numbers are now realistic for a 140-car fleet: about 800 uncertain sightings of people and 9,600 look-alikes per fog night, 600 checks per operator per night (one a minute), $40K per operator seat a quarter, about $3 in slower trips per check, about $60K per close call, $200 in lost fares per car per paused fog night, lidar downtime about 8% of the fleet. Every character's lines, the practice round, the charts, the audit, the final screen and Ingrid's recorded intro line were rewritten; strategies were re-simulated so radar is the best value, lidar the safest, and pausing only earns a clear-weather permit.
+
+### 92. Wed 2026-12-02: frame 95% so it's reasonable
+
+```
+otherwise frame the problem in a way that 95 is a reasonable number
+```
+
+**What came back:** Same change as entry 91: the 95% is the share of uncertain sightings of people that get a human double-check, which is a normal operations standard (like a hospital requiring review of 95% of possible-sepsis alerts).
+
+### 93. Wed 2026-12-02: celebrate when I hit the goal
+
+```
+onn this screen after I add enough operators give me a audible jingle and celebration animation to show i did what you asked. same with the threshold, let me know when I did it and celebrate
+```
+
+**What came back:** Every 'do this' step in the practice round and the first-quarter guide now celebrates when it's done: a short four-note jingle (synthesized in the browser, skipped if I chose sound off), a burst of confetti from the control I used, and a 'You did it!' banner saying what I achieved, like '96% of sightings of people get a human check. That meets the city's safety rule.'
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
