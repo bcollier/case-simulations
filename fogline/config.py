@@ -26,6 +26,8 @@ SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 # Completion codes are an HMAC of the run id; the admin key unlocks the instructor dashboard.
 CODE_SECRET = os.environ.get("FOG_CODE_SECRET", "dev-secret-change-me")
 ADMIN_KEY = os.environ.get("FOG_ADMIN_KEY", "")
+CODES_ONLY = os.environ.get("FOG_CODES_ONLY", "1") == "1"          # default: only class codes can start a game
+DAILY_BUDGET = float(os.environ.get("FOG_DAILY_BUDGET", "50"))      # default cap on AI spending per day, US$
 SQLITE_PATH = os.environ.get("FOG_SQLITE", os.path.join(os.path.dirname(os.path.dirname(__file__)), "local", "fogline.db"))
 CHAT_MODEL = os.environ.get("FOG_CHAT_MODEL", "claude-sonnet-5-5")   # character interviews: fast replies for voice
 # ElevenLabs voices (text-to-speech) and the student's spoken questions (speech-to-text).

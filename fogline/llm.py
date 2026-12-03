@@ -9,7 +9,7 @@ import time
 
 import httpx
 
-from . import config, usage
+from . import budget, config, usage
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 TIMEOUT = httpx.Timeout(60.0, connect=5.0)
@@ -57,6 +57,8 @@ def json_call(system: str, messages: list, schema: dict, model: str, effort: str
     """
     if not config.ANTHROPIC_API_KEY:
         raise Unavailable("no ANTHROPIC_API_KEY")
+    if not budget.allowed():
+        raise Unavailable("today's AI spending limit was reached")
     started = time.time()
     headers, body = _headers(), _body(system, messages, schema, model, effort, max_tokens)
     try:

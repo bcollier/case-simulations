@@ -21,11 +21,12 @@ function welcome() {
     ${continueCard()}
     <div class="signin" ${V ? 'style="opacity:.92"' : ""}>
       ${V ? `<p class="small muted" style="margin:0 0 10px">Someone else on this computer? Sign in below to start their own game.</p>` : ""}
-      <div class="signin-tabs" role="tablist">
+      ${S.codes_only ? `<p style="margin:0 0 12px"><b>This game is invite-only.</b> Enter the class code from your instructor.</p>${codeForm(code || " ").replace(' hidden', '').replace('value=" "', 'value=""')}`
+        : `<div class="signin-tabs" role="tablist">
         <button role="tab" data-tab="name" class="${code ? "" : "on"}">Sign in with your name</button>
         <button role="tab" data-tab="code" class="${code ? "on" : ""}">I have a class code</button>
       </div>
-      ${nameForm(code)}${codeForm(code)}
+      ${nameForm(code)}${codeForm(code)}`}
       <div class="err" id="err"></div>
       <p class="small muted" style="margin:10px 0 0">Your name or code appears only on your final screen and your instructor's report. It is never sent to the AI.</p>
     </div>
@@ -52,6 +53,12 @@ const codeForm = (code) => `<form id="byCode" ${code ? "" : "hidden"}>
 
 /** Tabs, live code checking, and both sign-in forms. */
 function bindSignIn(code) {
+  if (S.codes_only) {
+    $("#code").oninput = () => checkCode($("#code").value);
+    if (code) checkCode(code);
+    $("#byCode").onsubmit = (e) => { e.preventDefault(); signIn({ code: $("#code").value }); };
+    return;
+  }
   $$(".signin-tabs button").forEach((tab) => tab.onclick = () => {
     $$(".signin-tabs button").forEach((t) => t.classList.toggle("on", t === tab));
     $("#byName").hidden = tab.dataset.tab !== "name";

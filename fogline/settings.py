@@ -32,25 +32,53 @@ JOBS = {
     "voice_model": {"label": "Character voices (live replies)", "choices": VOICE_MODELS, "default": lambda: config.ELEVENLABS_TTS_MODEL},
 }
 
-_cache = {"at": 0.0, "values": None}
+# Who may play and how much the AI may spend. Changed on the instructor screen.
+ACCESS = {
+    "codes_only": {"label": "Only class codes can start a game", "default": lambda: config.CODES_ONLY},
+    "daily_budget": {"label": "Daily AI spending limit (US$)", "default": lambda: config.DAILY_BUDGET},
+}
+
+_cache = {"at": 0.0, "values": None, "doc": None}
 
 
 def defaults() -> dict:
     return {job: spec["default"]() for job, spec in JOBS.items()}
 
 
-def get() -> dict:
-    """Current settings: saved choices over environment defaults."""
-    if _cache["values"] is not None and time.time() - _cache["at"] < CACHE_SECONDS:
-        return _cache["values"]
-    values = defaults()
+def _doc() -> dict:
+    """The saved settings document (cached for a few seconds)."""
+    if _cache["doc"] is not None and time.time() - _cache["at"] < CACHE_SECONDS:
+        return _cache["doc"]
     try:
         saved = store.load(DOC_ID) or {}
     except Exception:   # the store being unreachable must never break a student's game
         saved = {}
-    values.update({k: v for k, v in (saved.get("values") or {}).items() if k in JOBS and v in JOBS[k]["choices"]})
-    _cache.update(at=time.time(), values=values)
+    _cache.update(at=time.time(), doc=saved, values=None)
+    return saved
+
+
+def get() -> dict:
+    """Current model choices: saved choices over environment defaults."""
+    values = defaults()
+    values.update({k: v for k, v in (_doc().get("values") or {}).items() if k in JOBS and v in JOBS[k]["choices"]})
     return values
+
+
+def access() -> dict:
+    """Who may play and the daily spending limit: saved over environment defaults."""
+    out = {k: spec["default"]() for k, spec in ACCESS.items()}
+    saved = _doc().get("access") or {}
+    if isinstance(saved.get("codes_only"), bool):
+        out["codes_only"] = saved["codes_only"]
+    if isinstance(saved.get("daily_budget"), (int, float)) and saved["daily_budget"] >= 0:
+        out["daily_budget"] = float(saved["daily_budget"])
+    return out
+
+
+def _write(values: dict, access_rules: dict) -> None:
+    doc = {"id": DOC_ID, "kind": "settings", "values": values, "access": access_rules, "state": {}}
+    store.save(doc)
+    _cache.update(at=time.time(), doc=doc)
 
 
 def model_for(job: str) -> str:
@@ -63,9 +91,27 @@ def save(changes: dict) -> dict:
         if job not in JOBS or value not in JOBS[job]["choices"]:
             raise ValueError(f"Unknown choice {value!r} for {job!r}")
     values = {**get(), **changes}
-    store.save({"id": DOC_ID, "kind": "settings", "values": values, "state": {}})
-    _cache.update(at=time.time(), values=values)
+    _write(values, access())
     return values
+
+
+def save_access(changes: dict) -> dict:
+    """Validate and save who may play and the daily limit; returns the full access rules."""
+    rules = access()
+    if "codes_only" in changes:
+        if not isinstance(changes["codes_only"], bool):
+            raise ValueError("codes_only must be true or false")
+        rules["codes_only"] = changes["codes_only"]
+    if "daily_budget" in changes:
+        try:
+            budget = float(changes["daily_budget"])
+        except (TypeError, ValueError):
+            raise ValueError("The daily limit must be a number of dollars")
+        if budget < 0:
+            raise ValueError("The daily limit can't be negative")
+        rules["daily_budget"] = budget
+    _write(get(), rules)
+    return rules
 
 
 def describe() -> dict:
@@ -79,4 +125,4 @@ def describe() -> dict:
 
 
 def clear_cache() -> None:
-    _cache.update(at=0.0, values=None)
+    _cache.update(at=0.0, values=None, doc=None)

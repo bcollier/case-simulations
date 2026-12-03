@@ -4,14 +4,14 @@ import re
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from .. import debrief, engine, game, roster, scoring, speech, store
+from .. import debrief, engine, game, roster, scoring, settings, speech, store
 from ..scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
                         MENTOR_VOICE_ID, OPENING_PLAN, PERMIT, QUARTERS, STACKS, STAGES)
 from ..views import completion_code, known_numbers, quarter_no, student_label, student_view
-from .common import get_run
+from .common import get_run, is_admin
 
 router = APIRouter()
 
@@ -37,6 +37,7 @@ def scenario():
             "voice_enabled": speech.available() and any(c["voice_id"] for c in CHARACTERS),
             "mentor_voice": speech.available() and bool(MENTOR_VOICE_ID),
             "pre": CHECK_ITEMS["A"], "post": CHECK_ITEMS["B"], "engine_ready": game.ENGINE_READY,
+            "codes_only": settings.access()["codes_only"],
             "constants": {"fleet": engine.FLEET, "lookalikes_per_hazard": engine.LOOKALIKES_PER_HAZARD,
                           "replay_cost": engine.REPLAY_COST, "label_cost": engine.LABEL_COST}}
 
@@ -50,10 +51,12 @@ class NewRun(BaseModel):
 
 
 @router.post("/api/runs")
-def new_run(body: NewRun):
+def new_run(body: NewRun, request: Request):
     """Start a run. A class code resumes that student's existing run, so the code works as their login."""
     if body.code.strip():
         return _start_with_code(body.code)
+    if settings.access()["codes_only"] and not is_admin(request):
+        raise HTTPException(403, "This game is invite-only. Use the class code from your instructor, or request an invitation.")
     first, last = body.first_name.strip(), body.last_name.strip()
     if not (roster.valid_name(first) and roster.valid_name(last)):
         raise HTTPException(400, "Enter your first and last name (letters only), or use a class code from your instructor.")

@@ -561,3 +561,9 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .pcard summary { cursor: pointer; font-size: 15px; }
 .pcard h4 { margin: 14px 0 6px; }
 pre.prompt { white-space: pre-wrap; background: var(--fog-2); border-radius: 8px; padding: 14px; font-size: 12.5px; line-height: 1.5; max-height: 480px; overflow: auto; }
+
+/* Instructor: access and spending */
+.toggle { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.toggle input { margin-top: 4px; width: 18px; height: 18px; }
+.budget-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+.budget-row input { width: 90px; }

@@ -1073,6 +1073,14 @@ I want to see all the prompts and all information available to each character on
 
 **What came back:** A read-only 'Characters and prompts' card on the instructor screen. Each person opens to show their background, personality, voice, what they share freely, the facts they share only when asked (with the label students see), their recorded greetings, and the full prompt sent to the model. Sam's and the board's prompts are there too, with the model each one uses.
 
+### 116. Wed 2026-12-02: protect the API credits
+
+```
+how do I stop this game from draining all my api credits? should I make it invite only and then I'll give hte TA a link to an invited session? i don't want strangers burning api credits
+```
+
+**What came back:** Two protections, both set on the instructor screen in a new "Who can play, and spending" card. Invite-only is on by default: name sign-in is turned off and only class codes can start a game (a code's link signs a TA straight in). A daily AI spending limit (default $50, 0 = no limit) shows today's spending; once reached, characters, Sam and the board switch to scripted replies and voice pauses until midnight, so the game keeps working. The test scripts sign in with the admin key. Claude also suggested setting spending limits at Anthropic and ElevenLabs as a backstop.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

@@ -11,6 +11,7 @@ any failed check. Standard library only.
 """
 import json
 import random
+import os
 import sys
 import urllib.request
 
@@ -25,7 +26,7 @@ def call(path, body=None):
     """GET or POST JSON to the game API."""
     req = urllib.request.Request(BASE + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", "X-Admin-Key": os.environ.get("FOG_ADMIN_KEY", "")})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())
 

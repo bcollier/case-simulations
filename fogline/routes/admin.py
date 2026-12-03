@@ -2,17 +2,16 @@
 the class CSV. Every route needs FOG_ADMIN_KEY (X-Admin-Key header; the CSV also
 accepts ?key= so it can be downloaded with a plain link)."""
 import csv
-import hmac
 import io
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import characters, config, debrief, mentor, roster, scoring, settings, store, usage
+from .. import budget, characters, config, debrief, mentor, roster, scoring, settings, store, usage
 from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
-from .common import get_run
+from .common import get_run, is_admin
 
 router = APIRouter()
 
@@ -25,8 +24,7 @@ CSV_HEADER = ["run_id", "student", "class_code", "course", "phase", "plan", "fac
 
 def require_admin(request: Request, key: str = "") -> None:
     """403 unless the request carries the admin key. With no key configured, the dashboard stays closed."""
-    given = request.headers.get("x-admin-key") or key
-    if not config.ADMIN_KEY or not hmac.compare_digest(given.encode(), config.ADMIN_KEY.encode()):
+    if not is_admin(request, key):
         raise HTTPException(403, "Forbidden")
 
 
@@ -177,6 +175,24 @@ def prompts(request: Request):
                        "note": "Each question also carries a short summary of where the student is (phase, numbers, last quarter)."},
             "board": {"prompt": debrief.SYSTEM, "note": "Each turn also carries the student's run: plans, results and notes."},
             "models": settings.get()}
+
+
+@router.get("/api/admin/access")
+def get_access(request: Request):
+    """Who may play, the daily AI spending limit, and today's spending."""
+    require_admin(request)
+    return {**settings.access(), **budget.status()}
+
+
+@router.post("/api/admin/access")
+def save_access(body: dict, request: Request):
+    require_admin(request)
+    try:
+        settings.save_access(body)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    budget.clear_cache()
+    return {**settings.access(), **budget.status()}
 
 
 @router.get("/api/admin/settings")
