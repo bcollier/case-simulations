@@ -15,11 +15,12 @@ G4 (LO4) evaluation: briefing-folder ratings (4 of 5 match) and replay review in
                      at least 2 quarters.
 LO5 comes from the debrief rubric.
 """
-from . import engine
+from . import engine, game
 from .scenario import CHECK_ITEMS, EVIDENCE_CARDS
 
 OVERFLAG_RECALL = 0.985   # catching more than this means the threshold was set far lower than the floor needed
 NUMBER_TOLERANCE = 0.02   # pre/post numeric answers within this of the key count as right
+RUBRIC_SHOWN_AT, RUBRIC_PARTLY_AT = 4, 2   # LO5: average debrief rubric total (0-6) for "shown" / "partly"
 
 LEVER_STAGES = {"threshold": {"Judgment"}, "fog_service": {"Judgment"}, "team": {"Action"},
                 "invest": {"Prediction", "Data"}, "measure": {"Outcome", "Data"}}
@@ -28,21 +29,29 @@ LEVER_STAGES = {"threshold": {"Judgment"}, "fog_service": {"Judgment"}, "team": 
 def score_check(form: str, answers: dict) -> dict:
     """Score a pre/post check. Returns per-item 0/1 (numbers allow a 0.02 tolerance)
     and per-objective totals. Free-text items are scored separately (rubric)."""
-    items, per_item, per_lo = CHECK_ITEMS[form], {}, {}
-    for it in items:
-        if it["kind"] == "text":
+    per_item, per_lo = {}, {}
+    for item in CHECK_ITEMS[form]:
+        if item["kind"] == "text":
             continue
-        a = answers.get(it["id"])
-        if it["kind"] == "numbers":
-            ok = isinstance(a, dict) and all(
-                _num(a.get(f)) is not None and abs(_num(a.get(f)) - it["answer"][f]) <= NUMBER_TOLERANCE for f in it["fields"])
-        else:
-            ok = a == it["answer"]
-        per_item[it["id"]] = 1 if ok else 0
-        per_lo.setdefault(it["lo"], [0, 0])
-        per_lo[it["lo"]][0] += per_item[it["id"]]
-        per_lo[it["lo"]][1] += 1
+        per_item[item["id"]] = 1 if _is_right(item, answers.get(item["id"])) else 0
+        right_and_total = per_lo.setdefault(item["lo"], [0, 0])
+        right_and_total[0] += per_item[item["id"]]
+        right_and_total[1] += 1
     return {"items": per_item, "by_lo": per_lo, "total": sum(per_item.values()), "max": len(per_item)}
+
+
+def _is_right(item: dict, answer) -> bool:
+    """One check item: number pairs must each be within NUMBER_TOLERANCE; other kinds must match exactly."""
+    if item["kind"] != "numbers":
+        return answer == item["answer"]
+    if not isinstance(answer, dict):
+        return False
+    for field in item["fields"]:
+        typed = _num(answer.get(field))
+        # "not <=" rather than ">" so a typed "nan" is wrong, not right
+        if typed is None or not abs(typed - item["answer"][field]) <= NUMBER_TOLERANCE:
+            return False
+    return True
 
 
 def _num(x):
@@ -71,6 +80,7 @@ def g1_threshold(run: dict) -> dict:
 
 
 def _met_floor_efficiently(results: dict) -> bool:
+    """Caught at least 95% but not far more (OVERFLAG_RECALL), and kept stalls within the permit."""
     recall = round(results["recall"], 3)   # the precision students see, same as the permit check
     return engine.PERMIT_RECALL <= recall < OVERFLAG_RECALL and bool(results["permit"]["stalls_ok"])
 
@@ -93,8 +103,7 @@ def g3_curve(run: dict) -> dict:
         if need["flags"] <= need["capacity"]:
             continue  # the threshold alone could meet both rules: nothing to test
         tested += 1
-        addressed = (not r["operated"]) or d["invest"] in ("radar", "lidar", "fog_data") \
-            or (r["permit"]["recall_ok"] and r["permit"]["stalls_ok"])
+        addressed = game.met_permit(r) or d["invest"] in ("radar", "lidar", "fog_data")
         hits += 1 if addressed else 0
     return {"hits": hits, "of": tested, "status": _status(hits, tested) if tested else "shown"}
 
@@ -112,6 +121,9 @@ def g4_evaluation(run: dict) -> dict:
 def objective_status(run: dict, rubric_avg: float = None) -> dict:
     """Status per learning objective for the final screen."""
     g = {"G1": g1_threshold(run), "G2": g2_stages(run), "G3": g3_curve(run), "G4": g4_evaluation(run)}
-    lo5 = "not yet" if rubric_avg is None else "shown" if rubric_avg >= 4 else "partly" if rubric_avg >= 2 else "not yet"
+    if rubric_avg is None:
+        lo5 = "not yet"
+    else:
+        lo5 = "shown" if rubric_avg >= RUBRIC_SHOWN_AT else "partly" if rubric_avg >= RUBRIC_PARTLY_AT else "not yet"
     return {"measures": g, "objectives": {1: g["G1"]["status"], 2: g["G2"]["status"], 3: g["G3"]["status"],
                                           4: g["G4"]["status"], 5: lo5}}

@@ -1,42 +1,67 @@
+/**
+ * The instructor screen: sign-in with the admin key, then the class operations dashboard
+ * (totals, API spending, who can play, AI models, characters and prompts, class codes,
+ * invitation requests, every run and the latest API calls) and each run's conversations.
+ *
+ * Class analytics are drawn by analytics.js, which uses $, esc, KEY and adminFetch from here.
+ * Plain classic script: everything below is a global shared with analytics.js.
+ */
 "use strict";
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const usd = (n) => "$" + (n || 0).toFixed(n >= 1 ? 2 : 4);
-let KEY = "";
-try { KEY = sessionStorage.getItem("fog_admin") || ""; } catch (e) {}
 
+/** The first element matching a CSS selector. */
+const $ = (s) => document.querySelector(s);
+/** Text made safe to put inside HTML. */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** Dollars: cents from $1 up, four decimals below, because a single API call costs a fraction of a cent. */
+const usd = (n) => "$" + (n || 0).toFixed(n >= 1 ? 2 : 4);
+
+// The admin key lives in sessionStorage so a refresh doesn't ask again, but closing the tab forgets it.
+let KEY = "";
+try { KEY = sessionStorage.getItem("fog_admin") || ""; } catch (e) { /* storage blocked: sign in each time */ }
+
+/** fetch() an admin API path with the instructor's key. */
+function adminFetch(path, opts = {}) {
+  return fetch(path, { ...opts, headers: { "X-Admin-Key": KEY, ...opts.headers } });
+}
+
+/** POST a JSON body to an admin API path. */
+function adminPost(path, body) {
+  return adminFetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
+
+/* ---------------------------------------------------------------- sign-in and the dashboard */
+
+/** The class summary: runs, totals, cost by purpose and recent API calls. Throws a readable message on failure. */
 async function load() {
-  const r = await fetch("/api/admin/summary", { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch("/api/admin/summary");
   if (!r.ok) throw new Error(r.status === 403 ? "That key didn't work." : "Could not load (" + r.status + ")");
   return r.json();
 }
+
+/** Swap the sign-in form for the dashboard, then let each card load its own data. */
 async function show() {
   const d = await load();
   $("#login").hidden = true; $("#dash").hidden = false;
-  const done = d.runs.filter((r) => r.phase === "final").length;
   $("#dash").innerHTML = `
     <section id="analytics" class="analytics"></section>
     <div class="ops-head"><h2>Class operations</h2><p class="muted">Access, spending, AI models, codes, invitations and every run.</p></div>
     <div class="stack">
-      <div class="card"><div class="permit-row" style="grid-template-columns:repeat(4,1fr)">
-        <div class="stat"><div class="v num">${d.runs.length}</div>runs started</div>
-        <div class="stat good"><div class="v num">${done}</div>finished</div>
-        <div class="stat"><div class="v num">${d.total_calls}</div>paid API calls</div>
-        <div class="stat unknown"><div class="v num">${usd(d.total_cost)}</div>estimated API cost</div></div>
-        <div class="foot"><span class="muted small">Costs are estimates from logged tokens and characters at list prices.</span>
-        <span><button class="btn small ghost" id="refresh">Refresh</button> <button class="btn small" id="csv">Download class CSV</button></span></div></div>
-      <div class="card"><h3>Cost by purpose</h3><table class="audit"><tr><th>Vendor</th><th>Purpose</th><th>Model</th><th>Calls</th><th>Errors</th><th>Tokens in / out</th><th>Characters</th><th>Avg time</th><th>Cost</th></tr>
-        ${d.by_purpose.map((b) => `<tr><td>${esc(b.vendor)}</td><td>${esc(b.purpose)}</td><td>${esc(b.model)}</td><td>${b.calls}</td><td>${b.errors || ""}</td><td>${b.input_tokens.toLocaleString()} / ${b.output_tokens.toLocaleString()}</td><td>${b.characters ? b.characters.toLocaleString() : ""}</td><td>${(b.avg_ms / 1000).toFixed(1)}s</td><td><b>${usd(b.cost)}</b></td></tr>`).join("") || `<tr><td colspan="9" class="muted">No calls yet.</td></tr>`}</table></div>
+      ${totalsCard(d)}
+      ${costByPurposeCard(d.by_purpose)}
       <div class="card" id="access"><h3>Who can play, and spending</h3><div id="accessBody" class="small muted">Loading…</div></div>
       <div class="card" id="models"><h3>AI models</h3><div id="modelsBody" class="small muted">Loading…</div></div>
       <div class="card" id="prompts"><h3>Characters and prompts</h3><p class="small muted">Everything each AI is told, read-only. Click a name to open it.</p><div id="promptsBody" class="small muted">Loading…</div></div>
       ${codesCard()}
       <div class="card" id="invites"><h3>Invitation requests</h3><div id="invList" class="small muted">Loading…</div></div>
-      <div class="card"><h3>Runs</h3><table class="audit"><tr><th>Student</th><th>Course</th><th>Phase</th><th>Quarters</th><th>Facts found</th><th>Permit</th><th>Minutes</th><th>API calls</th><th>Cost</th></tr>
-        ${d.runs.map((r) => `<tr><td><button class="linkish" data-run="${r.id}">${esc(r.student)}</button></td><td>${esc(r.course)}</td><td>${esc(r.phase)}</td><td>${r.quarters}</td><td>${r.facts}</td><td>${esc(r.permit)}</td><td>${r.minutes}</td><td>${r.calls}</td><td>${usd(r.cost)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No runs yet.</td></tr>`}</table></div>
-      <div class="card"><h3>Recent API calls</h3><table class="audit"><tr><th>Time</th><th>Run</th><th>Vendor</th><th>Purpose</th><th>Model</th><th>Status</th><th>Tokens in / out</th><th>Time</th><th>Cost</th></tr>
-        ${d.recent.map((c) => `<tr><td>${new Date(c.t * 1000).toLocaleString()}</td><td>${esc(c.run)}</td><td>${esc(c.vendor)}</td><td>${esc(c.purpose)}</td><td>${esc(c.model)}</td><td>${esc(c.status)}</td><td>${c.input_tokens != null ? `${c.input_tokens} / ${c.output_tokens}` : c.characters ? `${c.characters} chars` : c.audio_seconds ? `${c.audio_seconds}s audio` : ""}</td><td>${(c.ms / 1000).toFixed(1)}s</td><td>${usd(c.cost)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No calls yet.</td></tr>`}</table></div>
+      ${runsCard(d.runs)}
+      ${recentCallsCard(d.recent)}
     </div>`;
+  bindDashboard();
+}
+
+/** Wire the dashboard's buttons and start every card's own request. */
+function bindDashboard() {
   $("#refresh").onclick = show;
   bindCodes();
   loadInvites();
@@ -46,30 +71,90 @@ async function show() {
   loadAccess();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
-    const r = await fetch("/api/admin/export.csv", { headers: { "X-Admin-Key": KEY } });
-    const url = URL.createObjectURL(await r.blob());
-    const a = document.createElement("a"); a.href = url; a.download = "fogline-runs.csv"; a.click(); URL.revokeObjectURL(url);
+    const r = await adminFetch("/api/admin/export.csv");
+    saveBlob("fogline-runs.csv", await r.blob());
   };
 }
+
+/** Four headline numbers, the cost note, and the Refresh and CSV buttons. */
+function totalsCard(d) {
+  const finished = d.runs.filter((r) => r.phase === "final").length;
+  return `<div class="card"><div class="permit-row" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="v num">${d.runs.length}</div>runs started</div>
+        <div class="stat good"><div class="v num">${finished}</div>finished</div>
+        <div class="stat"><div class="v num">${d.total_calls}</div>paid API calls</div>
+        <div class="stat unknown"><div class="v num">${usd(d.total_cost)}</div>estimated API cost</div></div>
+        <div class="foot"><span class="muted small">Costs are estimates from logged tokens and characters at list prices.</span>
+        <span><button class="btn small ghost" id="refresh">Refresh</button> <button class="btn small" id="csv">Download class CSV</button></span></div></div>`;
+}
+
+/** A card holding one audit table; `empty` fills the table when there are no rows. */
+function opsTable(title, head, rows, empty) {
+  const headRow = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
+  const bodyRows = rows.map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")
+    || `<tr><td colspan="${head.length}" class="muted">${empty}</td></tr>`;
+  return `<div class="card"><h3>${title}</h3><table class="audit">${headRow}${bodyRows}</table></div>`;
+}
+
+/** API calls and spend grouped by vendor, purpose and model. */
+function costByPurposeCard(groups) {
+  return opsTable("Cost by purpose", ["Vendor", "Purpose", "Model", "Calls", "Errors", "Tokens in / out", "Characters", "Avg time", "Cost"],
+    groups.map((b) => [esc(b.vendor), esc(b.purpose), esc(b.model), b.calls, b.errors || "",
+      `${b.input_tokens.toLocaleString()} / ${b.output_tokens.toLocaleString()}`, b.characters ? b.characters.toLocaleString() : "",
+      `${(b.avg_ms / 1000).toFixed(1)}s`, `<b>${usd(b.cost)}</b>`]),
+    "No calls yet.");
+}
+
+/** Every run; a student's name opens their conversations. */
+function runsCard(runs) {
+  return opsTable("Runs", ["Student", "Course", "Phase", "Quarters", "Facts found", "Permit", "Minutes", "API calls", "Cost"],
+    runs.map((r) => [`<button class="linkish" data-run="${r.id}">${esc(r.student)}</button>`, esc(r.course), esc(r.phase),
+      r.quarters, r.facts, esc(r.permit), r.minutes, r.calls, usd(r.cost)]),
+    "No runs yet.");
+}
+
+/** The latest paid API calls, newest first. */
+function recentCallsCard(calls) {
+  return opsTable("Recent API calls", ["Time", "Run", "Vendor", "Purpose", "Model", "Status", "Tokens in / out", "Time", "Cost"],
+    calls.map((c) => [new Date(c.t * 1000).toLocaleString(), esc(c.run), esc(c.vendor), esc(c.purpose), esc(c.model), esc(c.status),
+      usageText(c), `${(c.ms / 1000).toFixed(1)}s`, usd(c.cost)]),
+    "No calls yet.");
+}
+
+/** What one call used: tokens for a language model, characters for a voice, seconds for speech to text. */
+function usageText(c) {
+  if (c.input_tokens != null) return `${c.input_tokens} / ${c.output_tokens}`;
+  if (c.characters) return `${c.characters} chars`;
+  if (c.audio_seconds) return `${c.audio_seconds}s audio`;
+  return "";
+}
+
+/** Show one run's plan, notes, facts and every conversation in a card at the top of the dashboard. */
 async function openRun(id) {
-  const r = await fetch(`/api/admin/runs/${id}`, { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch(`/api/admin/runs/${id}`);
   const d = await r.json();
-  const turns = (list, them) => list.map((t) => `<div class="msg ${t.role === "student" ? "me" : ""}"><div class="bubble"><b>${t.role === "student" ? esc(d.student) : them}:</b> ${esc(t.text)}${(t.revealed || []).length ? ` <span class="found">fact: ${esc(t.revealed.join(", "))}</span>` : ""}</div></div>`).join("");
-  let box = document.querySelector("#runbox");
-  if (!box) { box = document.createElement("div"); box.id = "runbox"; box.className = "card"; document.querySelector("#dash").prepend(box); }
+  // One chat bubble per turn; the student's turns sit on the right like in the game.
+  const turns = (list, them) => list.map((t) => `<div class="msg ${t.role === "student" ? "me" : "plain"}"><div class="bubble"><b>${t.role === "student" ? esc(d.student) : them}:</b> ${esc(t.text)}${(t.revealed || []).length ? ` <span class="found">fact: ${esc(t.revealed.join(", "))}</span>` : ""}</div></div>`).join("");
+  let box = $("#runbox");
+  if (!box) { box = document.createElement("div"); box.id = "runbox"; box.className = "card"; $("#dash").prepend(box); }
   box.innerHTML = `<div class="foot" style="margin-top:0"><h3>Conversations: ${esc(d.student)} (${esc(d.course || "")}, ${esc(d.phase)})</h3><button class="btn small ghost" id="closerun">Close</button></div>
     <p class="small"><b>Opening plan:</b> ${esc(d.plan?.choice || "")} ${esc(d.plan?.why || "")}<br><b>Notes to the board:</b> ${d.notes.map(esc).join(" | ") || "none"}<br><b>Facts found:</b> ${d.notebook.map((n) => esc(n.label)).join(", ") || "none"}</p>
     ${Object.entries(d.chats).map(([name, t]) => `<h4>${esc(name)}</h4><div class="chat" style="max-height:none">${turns(t, esc(name.split(" ")[0]))}</div>`).join("") || "<p class='muted'>No interviews.</p>"}
     <h4>Mentor (Sam)</h4><div class="chat" style="max-height:none">${turns(d.mentor, "Sam") || "<p class='muted'>None.</p>"}</div>
     <h4>Board debrief</h4><div class="chat" style="max-height:none">${turns(d.debrief, "Board") || "<p class='muted'>Not reached.</p>"}</div>
     ${d.verdict ? `<p><b>Verdict:</b> ${esc(d.verdict)}</p>` : ""}`;
-  document.querySelector("#closerun").onclick = () => box.remove();
+  $("#closerun").onclick = () => box.remove();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 $("#login").onsubmit = async (e) => {
   e.preventDefault(); KEY = $("#key").value.trim();
-  try { await show(); try { sessionStorage.setItem("fog_admin", KEY); } catch (e) {} } catch (err) { $("#err").textContent = err.message; }
+  try {
+    await show();
+    try { sessionStorage.setItem("fog_admin", KEY); } catch (storageErr) { /* not essential */ }
+  } catch (err) { $("#err").textContent = err.message; }
 };
+// A key saved earlier in this tab signs straight in; if it has stopped working, the form stays up.
 if (KEY) show().catch(() => {});
 
 
@@ -87,29 +172,42 @@ function codesCard() {
     <div class="err" id="cerr"></div><div id="cout"></div></div>`;
 }
 
+/** "Make codes": ask the server for codes, then show them with copy and CSV buttons. */
 function bindCodes() {
-  document.querySelector("#cgo").onclick = async () => {
-    const err = document.querySelector("#cerr"); err.textContent = "";
-    const r = await fetch("/api/admin/codes", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": KEY },
-      body: JSON.stringify({ course: document.querySelector("#ccourse").value, count: Number(document.querySelector("#ccount").value) }) });
+  $("#cgo").onclick = async () => {
+    const err = $("#cerr"); err.textContent = "";
+    const r = await adminPost("/api/admin/codes", { course: $("#ccourse").value, count: Number($("#ccount").value) });
     const d = await r.json();
     if (!r.ok) { err.textContent = typeof d.detail === "string" ? d.detail : "Enter a course and a number of students (1-300)."; return; }
     const csv = "seat,code,link\n" + d.codes.map((c) => `${c.seat},${c.code},${c.link}`).join("\n");
-    document.querySelector("#cout").innerHTML = `<div class="foot" style="margin:12px 0 8px"><b>${d.codes.length} codes for ${esc(d.course)}</b>
+    $("#cout").innerHTML = `<div class="foot" style="margin:12px 0 8px"><b>${d.codes.length} codes for ${esc(d.course)}</b>
         <span><button class="btn small ghost" id="ccopy">Copy all</button> <button class="btn small" id="cdl">Download CSV for mail merge</button></span></div>
       <table class="audit"><tr><th>Seat</th><th>Code</th><th>Invite link</th></tr>
       ${d.codes.map((c) => `<tr><td>${c.seat}</td><td><b>${esc(c.code)}</b></td><td class="small">${esc(c.link)}</td></tr>`).join("")}</table>`;
-    document.querySelector("#ccopy").onclick = () => navigator.clipboard.writeText(csv);
-    document.querySelector("#cdl").onclick = () => download(`fogline-codes-${d.course}.csv`, csv);
+    $("#ccopy").onclick = () => navigator.clipboard.writeText(csv);
+    $("#cdl").onclick = () => download(`fogline-codes-${d.course}.csv`, csv);
   };
 }
 
+/** Save text as a CSV file through the browser's download. */
+function download(name, text) {
+  saveBlob(name, new Blob([text], { type: "text/csv" }));
+}
+
+/** Save a blob under a file name by clicking a temporary link. */
+function saveBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+
+
 /* ---------------------------------------------------------------- invitation requests */
 
+/** List the people who asked to play, with a button to approve each one (or email them again). */
 async function loadInvites() {
-  const r = await fetch("/api/admin/invites", { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch("/api/admin/invites");
   const list = (await r.json()).invites || [];
-  const box = document.querySelector("#invList");
+  const box = $("#invList");
   box.classList.remove("muted");
   box.innerHTML = list.length ? `<table class="audit"><tr><th>Requested</th><th>Email</th><th>Name</th><th>Role</th><th>Organization</th><th>Note</th><th></th></tr>
     ${list.map((i) => `<tr><td>${new Date(i.requested * 1000).toLocaleDateString()}</td><td>${esc(i.email)}</td><td>${esc(i.name)}</td><td>${esc(i.role)}</td>
@@ -121,17 +219,13 @@ async function loadInvites() {
   document.querySelectorAll("[data-inv]").forEach((b) => b.onclick = () => approve(b.dataset.inv));
 }
 
+/** Approve a request: the server makes a code and drafts the email; refresh the list once the mail program opens. */
 async function approve(id) {
-  const r = await fetch(`/api/admin/invites/${id}/approve`, { method: "POST", headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch(`/api/admin/invites/${id}/approve`, { method: "POST" });
   const d = await r.json();
   if (!r.ok) return;
   location.href = d.mailto;   // opens the drafted email in the instructor's mail program
   setTimeout(loadInvites, 800);
-}
-
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
-  const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
 }
 
 
@@ -139,31 +233,33 @@ function download(name, text) {
 
 /** One dropdown per AI job; changes save immediately and apply to every student within seconds. */
 async function loadModels() {
-  const r = await fetch("/api/admin/settings", { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch("/api/admin/settings");
   if (!r.ok) return;
   drawModels(await r.json());
 }
 
+/** Draw the job-by-model table and save a job's model as soon as its dropdown changes. */
 function drawModels(d) {
   const priceText = (c) => c.price ? ` · $${c.price.input}/$${c.price.output} per M tokens` : "";
-  document.querySelector("#modelsBody").classList.remove("muted");
-  document.querySelector("#modelsBody").innerHTML = `<table class="audit"><tr><th>Job</th><th>Model</th><th></th></tr>
+  const body = $("#modelsBody");
+  body.classList.remove("muted");
+  body.innerHTML = `<table class="audit"><tr><th>Job</th><th>Model</th><th></th></tr>
     ${Object.entries(d.jobs).map(([job, spec]) => `<tr><td><b>${esc(spec.label)}</b></td>
       <td><select data-job="${job}">${spec.choices.map((c) => `<option value="${c.id}" ${d.values[job] === c.id ? "selected" : ""}>${esc(c.label)} (${esc(c.note)}${priceText(c)})</option>`).join("")}</select></td>
       <td class="small muted">${d.values[job] === d.defaults[job] ? "default" : `default: ${esc(d.defaults[job])}`}</td></tr>`).join("")}</table>
     <p class="small muted" id="modelsSaved">Changes save right away and apply to every student within about 15 seconds. The cost table above shows what each model actually spends.</p>`;
   document.querySelectorAll("[data-job]").forEach((sel) => sel.onchange = async () => {
-    const r = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": KEY },
-      body: JSON.stringify({ [sel.dataset.job]: sel.value }) });
-    if (r.ok) { drawModels(await r.json()); document.querySelector("#modelsSaved").textContent = "Saved. New conversations use this model within about 15 seconds."; }
+    const r = await adminPost("/api/admin/settings", { [sel.dataset.job]: sel.value });
+    if (r.ok) { drawModels(await r.json()); $("#modelsSaved").textContent = "Saved. New conversations use this model within about 15 seconds."; }
   });
 }
 
 
 /* ---------------------------------------------------------------- characters and prompts (read-only) */
 
+/** One collapsible card per character, then Sam and the board, each with the full prompt the model gets. */
 async function loadPrompts() {
-  const r = await fetch("/api/admin/prompts", { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch("/api/admin/prompts");
   const d = await r.json();
   const pre = (text) => `<pre class="prompt">${esc(text)}</pre>`;
   const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
@@ -186,11 +282,13 @@ async function loadPrompts() {
 
 /* ---------------------------------------------------------------- who can play, and the daily spending limit */
 
+/** Load the invite-only switch and the daily AI spending limit. */
 async function loadAccess() {
-  const r = await fetch("/api/admin/access", { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch("/api/admin/access");
   drawAccess(await r.json());
 }
 
+/** Draw the access settings; each change saves at once and redraws from the server's answer. */
 function drawAccess(a) {
   const body = $("#accessBody");
   body.classList.remove("muted");
@@ -205,7 +303,7 @@ function drawAccess(a) {
     <p class="muted" style="margin-top:6px">When today's spending reaches the limit, characters, Sam and the board switch to short scripted replies and voice pauses until midnight (Pittsburgh time). The game keeps working. 0 means no limit.</p>
     <div id="accessSaved" class="small" style="color:var(--teal-ink)"></div>`;
   const save = async (change) => {
-    const r = await fetch("/api/admin/access", { method: "POST", headers: { "X-Admin-Key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(change) });
+    const r = await adminPost("/api/admin/access", change);
     const d = await r.json();
     if (!r.ok) { $("#accessSaved").textContent = d.detail || "Couldn't save."; return; }
     drawAccess(d);

@@ -169,6 +169,32 @@ Until real students have played, a **Sample data** switch shows about 470 simula
 
 More views: [overview](docs/screenshots/20-analytics-top.jpg) · [time and completion](docs/screenshots/22-analytics-time-and-completion.jpg) · [outcomes](docs/screenshots/23-analytics-outcomes.jpg) · [investigation](docs/screenshots/25-analytics-investigation.jpg) · [board debrief](docs/screenshots/26-analytics-the-board-debrief.jpg)
 
+### Running a class
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/screenshots/20-analytics-top.jpg" alt="The top of the instructor screen: six headline numbers over the class analytics"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/31-instructor-codes.jpg" alt="Class codes made for a section, with invite links"></td>
+<td width="50%"><img src="docs/screenshots/34-instructor-transcript.jpg" alt="One student's interviews, with the fact each answer unlocked"></td>
+</tr>
+<tr>
+<td><b>Class codes.</b> One personal link per student. The same link brings them back to their game, and no names ever reach the app.</td>
+<td><b>Every conversation.</b> Click a student to read their interviews, with the fact each answer unlocked, their questions to Sam and the board debrief.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/33-instructor-runs.jpg" alt="The runs table with each student's progress, permit outcome, time and AI cost"></td>
+<td width="50%"><img src="docs/screenshots/32-instructor-invites.jpg" alt="Invitation requests with Approve and email"></td>
+</tr>
+<tr>
+<td><b>Every run.</b> Phase, facts found, permit outcome, time and AI cost, plus a class CSV for grading.</td>
+<td><b>Invitation requests.</b> Approving one creates a guest code and drafts the email in your own mail program.</td>
+</tr>
+</table>
+
+The [instructor guide](docs/instructor-guide.md) walks through every card, with a before-class checklist. (These screenshots come from a local copy with 20 automated playtest games, which is why times and costs read zero.)
+
 ### Control and transparency
 
 - **Invite-only by default.** Only class codes can start a game. Make one code per student, and its link signs that student in and brings them back to the same game later. Anyone else can request an invitation at `/request.html`.
@@ -211,7 +237,7 @@ Because the briefing, the forecasts, the "What I know" conclusions, the results 
 | **Stack** | Python and FastAPI on Vercel. Plain HTML, CSS and JavaScript with no build step. Supabase for storage (SQLite locally). |
 | **AI** | Claude through the Messages API with structured JSON output, for interviews, the mentor and the board. ElevenLabs for each character's voice and for speech-to-text. |
 | **Art** | Character portraits and scene photos made with OpenAI image generation. Tepper School colors and type. |
-| **Tests** | 192 Python tests and 10 JavaScript tests, with every network call mocked. `scripts/playtest.py` plays 20 complete games with varied strategies and checks that every number on every results screen adds up. GitHub Actions runs all of it on every push. |
+| **Tests** | 248 Python tests (unit tests, property-based tests of the engine with Hypothesis, a golden-year snapshot, fuzzing of every API route, and privacy checks that no student name reaches the AI), 10 JavaScript tests, and 5 browser tests in which a real Chromium plays through Q1 and opens the instructor screen with zero console errors and no unlabeled controls. `scripts/playtest.py` plays 20 complete games and checks every results screen. GitHub Actions runs all of it on every push. |
 | **Cost logging** | Every Anthropic and ElevenLabs call is logged on its run with tokens or characters, latency and estimated cost. |
 | **Workflow** | Every change reached `main` through a pull request (38 so far). Every prompt is logged verbatim in [PROMPT_LOG.md](PROMPT_LOG.md). |
 
@@ -267,8 +293,13 @@ Deployment steps are in [DEPLOY.md](DEPLOY.md).
 ### Test
 
 ```bash
-# Python: engine, game rules, scoring, interviews, mentor, debrief, analytics, API, cost logging (no network calls)
-uv run --no-project --with-requirements requirements-dev.txt python -m pytest -q tests
+# Python: engine, game rules, scoring, interviews, mentor, debrief, analytics, API, cost logging, plus
+# property-based tests, the golden-year snapshot, API fuzzing and privacy checks (no network calls)
+uv run --no-project --with-requirements requirements-dev.txt python -m pytest -q tests --ignore=tests/e2e
+
+# Browser: a real Chromium plays the game and opens the instructor screen
+uv run --no-project --with-requirements requirements-dev.txt --with playwright python -m playwright install chromium
+uv run --no-project --with-requirements requirements-dev.txt --with playwright python -m pytest -q tests/e2e
 
 # JavaScript: the practice round's detector math and the chart helpers
 node --test tests/js/*.test.mjs
@@ -283,9 +314,10 @@ FOG_ADMIN_KEY=... python3 scripts/playtest.py http://localhost:8000 --games 20
 
 | Job | What it checks |
 |---|---|
-| Python tests | Every Python file compiles, then the full pytest suite |
+| Python tests | Every Python file compiles, then the full pytest suite: unit tests, engine properties over thousands of random inputs, the golden-year snapshot, API fuzzing (no route may crash on bad input) and privacy checks |
 | JavaScript tests | Every browser script parses, then the node tests |
 | End-to-end playtest | Starts the game server, runs the smoke test and 20 complete games, then checks the security rules on the live server: name sign-in is refused, instructor endpoints need the admin key, and the evidence answer key never reaches the browser |
+| Browser tests | A real Chromium signs in with a class code and plays through Q1 (intro, practice, an interview with notes, the claims, the decision, results, save and continue), requests an invitation, checks phone layouts, and opens the instructor screen and a transcript. Fails on any JavaScript error or accessibility problem |
 | Repository hygiene | No instructor-only material, `.env` files, databases or API keys are committed |
 
 ### Asset and media scripts

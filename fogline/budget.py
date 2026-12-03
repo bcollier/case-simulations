@@ -20,8 +20,9 @@ _cache = {"at": 0.0, "spent": 0.0, "day": None}
 
 
 def day_start(now: float = None) -> float:
-    d = datetime.fromtimestamp(now or time.time(), TZ)
-    return d.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    """Timestamp of the most recent midnight in Pittsburgh (for `now`, default the current time)."""
+    local = datetime.fromtimestamp(now or time.time(), TZ)
+    return local.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
 
 
 def spent_today() -> float:
@@ -33,7 +34,7 @@ def spent_today() -> float:
         runs = store.all_runs()
     except Exception:   # never block a game because the dashboard query failed
         return _cache["spent"]
-    spent = sum(c.get("cost", 0.0) for r in runs for c in r.get("api_log", []) if c.get("t", 0) >= start)
+    spent = sum(call.get("cost", 0.0) for run in runs for call in run.get("api_log", []) if call.get("t", 0) >= start)
     _cache.update(at=time.time(), spent=spent, day=start)
     return spent
 
@@ -45,9 +46,11 @@ def allowed() -> bool:
 
 
 def status() -> dict:
+    """Today's spending, the limit and whether paid calls are paused, for the instructor screen."""
     limit = settings.access()["daily_budget"]
     return {"spent_today": round(spent_today(), 4), "daily_budget": limit, "paused": not allowed()}
 
 
 def clear_cache() -> None:
+    """Forget the cached total so the next check re-reads the store (after the limit changes, and in tests)."""
     _cache.update(at=0.0, spent=0.0, day=None)

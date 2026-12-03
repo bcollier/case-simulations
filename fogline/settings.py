@@ -38,10 +38,11 @@ ACCESS = {
     "daily_budget": {"label": "Daily AI spending limit (US$)", "default": lambda: config.DAILY_BUDGET},
 }
 
-_cache = {"at": 0.0, "values": None, "doc": None}
+_cache = {"at": 0.0, "doc": None}
 
 
 def defaults() -> dict:
+    """The model for each job when the instructor hasn't chosen one (from environment variables)."""
     return {job: spec["default"]() for job, spec in JOBS.items()}
 
 
@@ -53,7 +54,7 @@ def _doc() -> dict:
         saved = store.load(DOC_ID) or {}
     except Exception:   # the store being unreachable must never break a student's game
         saved = {}
-    _cache.update(at=time.time(), doc=saved, values=None)
+    _cache.update(at=time.time(), doc=saved)
     return saved
 
 
@@ -76,12 +77,14 @@ def access() -> dict:
 
 
 def _write(values: dict, access_rules: dict) -> None:
+    """Save the whole settings document and refresh the cache, so the change applies at once."""
     doc = {"id": DOC_ID, "kind": "settings", "values": values, "access": access_rules, "state": {}}
     store.save(doc)
     _cache.update(at=time.time(), doc=doc)
 
 
 def model_for(job: str) -> str:
+    """The model currently chosen for one job, e.g. model_for("mentor_model")."""
     return get()[job]
 
 
@@ -114,15 +117,22 @@ def save_access(changes: dict) -> dict:
     return rules
 
 
+def _choice_view(model_id: str, choice: dict) -> dict:
+    """One model choice for the settings card, with its (input, output) price spelled out."""
+    view = {"id": model_id, **{field: value for field, value in choice.items() if field != "price"}}
+    if "price" in choice:
+        view["price"] = {"input": choice["price"][0], "output": choice["price"][1]}
+    return view
+
+
 def describe() -> dict:
     """Everything the instructor screen needs to draw the settings card."""
-    return {"values": get(), "defaults": defaults(),
-            "jobs": {job: {"label": spec["label"],
-                           "choices": [{"id": k, **{f: v for f, v in c.items() if f != "price"},
-                                        **({"price": {"input": c["price"][0], "output": c["price"][1]}} if "price" in c else {})}
-                                       for k, c in spec["choices"].items()]}
-                     for job, spec in JOBS.items()}}
+    jobs = {job: {"label": spec["label"],
+                  "choices": [_choice_view(model_id, choice) for model_id, choice in spec["choices"].items()]}
+            for job, spec in JOBS.items()}
+    return {"values": get(), "defaults": defaults(), "jobs": jobs}
 
 
 def clear_cache() -> None:
-    _cache.update(at=0.0, values=None, doc=None)
+    """Forget the cached document so the next read goes to the store (tests and after saves)."""
+    _cache.update(at=0.0, doc=None)

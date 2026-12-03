@@ -16,6 +16,7 @@ from . import config
 MAX_CLASS_SIZE = 300
 COURSE_CHARS = 8                      # the course part of a code: up to 8 letters and digits
 SIGNATURE_CHARS = 4
+# course slug (1-COURSE_CHARS) - seat (2-3 digits) - base-32 signature (SIGNATURE_CHARS of A-Z, 2-7)
 CODE_PATTERN = re.compile(r"^([A-Z0-9]{1,8})-(\d{2,3})-([A-Z2-7]{4})$")
 NAME_PATTERN = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'\-]{0,39}$")
 

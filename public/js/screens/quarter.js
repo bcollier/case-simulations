@@ -9,8 +9,8 @@
 
 /** The detector's separation (d') for a stack, matching fogline/engine.py, for the chart. */
 const STACK_DPRIME = { vision: 2.0, hybrid: 2.7, fusion: 3.4 };
-const FOG_DATA_GAIN = 0.2;
-const PERMIT_RECALL = 0.95;
+const FOG_DATA_GAIN = 0.2;     // extra separation per quarter of labeled fog footage (up to 4)
+const PERMIT_RECALL = 0.95;    // the city's rule: double-check 95% of sightings of people
 let lastPreview = null;   // the latest forecast, so the spend table can estimate slower trips
 
 /* ---------------------------------------------------------------- decision screen */
@@ -23,15 +23,20 @@ async function decision() {
   $("#main").innerHTML = `<div class="page">${quarterBanner(Q)}
     <div class="grid2">
       <div class="stack">${thresholdCard(D)}${forecastCard()}${curveCard()}</div>
-      <div class="stack"><div class="card wik" id="wik"><h4>What I know</h4>${notebookHtml()}</div>${teamCard(D)}${fogServiceCard(Q, qi)}${upgradeCard(Q)}${measureCard()}${noteCard()}${spendCard(Q)}</div>
+      <div class="stack"><div class="card wik" id="wik"><h4>What I know</h4>${notebookHtml()}</div>${teamCard(D)}${fogServiceCard(Q, qi)}${upgradeCard()}${measureCard()}${noteCard()}${spendCard(Q)}</div>
     </div></div>`;
   bindPeople($("#main"));
+  // Requests below can finish after the student has moved on (Run, or Save & exit): then this table is gone.
+  const spend = $("#spend");
 
   const curves = await runApi("/curves");
+  if (!spend.isConnected) return;
   let preview = null, timer = null;
+  // Slider drags fire many changes; only ask for a new forecast once they pause for 60 ms.
   const refresh = () => { clearTimeout(timer); timer = setTimeout(loadPreview, 60); renderSpend(D, Q); };
   const loadPreview = async () => {
     preview = lastPreview = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`);
+    if (!spend.isConnected) return;
     renderSpend(D, Q);
     renderForecast(D, Q, preview, curves);
     coachCheck();
@@ -39,6 +44,7 @@ async function decision() {
 
   bindDecisionControls(D, refresh);
   await loadPreview();
+  if (!spend.isConnected) return;
   renderSpend(D, Q);
   if (qi === 0) coachFirstQuarter(D);
 }
@@ -65,21 +71,26 @@ function quarterBanner(Q) {
 const leverTitle = (icon, label, stage) =>
   `<h4><span><img src="/img/${icon}" alt="">${label}</span><span class="chip ${stage}">${stage}</span></h4>`;
 
+/** The threshold lever: the distributions chart and its slider. */
 function thresholdCard(D) {
   return `<div class="card decision" id="dThreshold">${leverTitle("icon-threshold.svg", "How cautious the cars are", "Judgment")}
     <div class="dist" id="dist"></div>
     <input class="slider" id="t" type="range" min="0" max="1" step="0.01" value="${D.threshold}" aria-label="How cautious the cars are (flag threshold)">
     <div class="slider-ends"><span>Flag almost anything</span><span>Flag only when sure</span></div></div>`;
 }
+/** Recall and flags-vs-capacity bars, filled in by renderForecast(). */
 const forecastCard = () => `<div class="card" id="forecast"><h4>Forecast for one fog night</h4><div class="bars" id="bars"></div></div>`;
+/** The precision-recall curve, filled in by renderForecast(). */
 const curveCard = () => `<div class="card" id="curveCard"><h4>Your detector's curve</h4><div id="curve"></div></div>`;
 
+/** The operator stepper, with the team's cost once Marco has told you. */
 function teamCard(D) {
   return `<div class="card decision" id="dTeam">${leverTitle("icon-team.svg", "Remote-assist team", "Action")}
     <div class="stepper"><button id="minus" aria-label="Fewer operators">−</button><span class="n num" id="team">${D.team}</span>
     <button id="plus" aria-label="More operators">+</button><span class="small muted" id="teamcost"></span></div></div>`;
 }
 
+/** Run or pause on fog nights; the pause cost (and the Q4 permit catch) show once Ingrid has told you. */
 function fogServiceCard(Q, qi) {
   const K = V.known;
   const pauseCost = K.pause_per_car_night
@@ -92,12 +103,14 @@ function fogServiceCard(Q, qi) {
       <button class="tile" data-k="pause"><b>Pause on fog nights</b><small>${pauseCost}${permitWarning}</small></button></div></div>`;
 }
 
-function upgradeCard(Q) {
+/** The sensor upgrades (and labeling fog footage), each with its price tag. */
+function upgradeCard() {
   const tiles = Object.entries(S.investments).map(([k, v]) =>
     `<button class="tile" data-k="${k}"><b>${esc(v.label)}</b><small>${esc(v.note)}</small>${priceTag(k)}</button>`).join("");
   return `<div class="card decision" id="dInvest">${leverTitle("icon-invest.svg", "Upgrade the sensor suite", "Prediction")}<div class="tiles" id="inv">${tiles}</div></div>`;
 }
 
+/** How misses are measured: incident reports (free, but they undercount) or replay review. */
 function measureCard() {
   const share = V.known.incident_share;
   const tiles = Object.entries(S.measures).map(([k, v]) => {
@@ -107,6 +120,7 @@ function measureCard() {
   return `<div class="card decision" id="dMeasure">${leverTitle("icon-measure.svg", "How you measure misses", "Outcome")}<div class="tiles" id="meas">${tiles}</div></div>`;
 }
 
+/** The note to the board: the main move, which stage of the AI system it changes, and why. */
 function noteCard() {
   const levers = Object.entries(S.levers).map(([k, l]) => `<option value="${k}">${esc(l.label)}</option>`).join("");
   const stages = S.stages.map((g) => `<option>${g}</option>`).join("");
@@ -118,6 +132,7 @@ function noteCard() {
     <textarea id="note" placeholder="What do you expect to happen, and why?" style="margin-top:10px"></textarea></div>`;
 }
 
+/** The spend table (filled in by renderSpend()) and the Run button. */
 function spendCard(Q) {
   return `<div class="card" id="spendCard"><h4>This quarter's spend, as far as you know</h4><table class="spend" id="spend"></table>
     <div class="err" id="err"></div><div class="foot"><span></span><button class="btn" id="go">Run ${esc(Q.name.split(" ")[0])}</button></div></div>`;
@@ -162,14 +177,16 @@ async function runQuarter(D) {
     $("#err").textContent = "Name your main move and the part of the AI system it changes.";
     return;
   }
-  $("#go").disabled = true;
+  const go = $("#go");
+  go.disabled = true;
   try {
     const r = await runApi("/quarter", D);
     V = r.view;
-    results(r.quarter);
+    if (go.isConnected) results(r.quarter);   // skip if the student left (Save & exit) while it ran
   } catch (e) {
+    if (!go.isConnected) return;
     $("#err").textContent = e.message;
-    $("#go").disabled = false;
+    go.disabled = false;
   }
 }
 
@@ -177,6 +194,7 @@ async function runQuarter(D) {
 function renderForecast(D, Q, pv, curves) {
   const st = V.state;
   const dprime = STACK_DPRIME[st.stack] + FOG_DATA_GAIN * Math.min(st.fog_data, 4);
+  // The chart is the practice round's; swap its practice counts for this quarter's real ones.
   $("#dist").innerHTML = distSvg(dprime, D.threshold)
     .replace("(800 tonight)", `(${Math.round(pv.hazards).toLocaleString()} on a typical fog night)`)
     .replace("(9,600 tonight)", `(${Math.round(pv.lookalikes).toLocaleString()} on a typical fog night)`)
@@ -212,12 +230,14 @@ function flagsBar(pv) {
     <div class="sub">Only ${pct(pv.precision)} of checks are real people. This is precision. ${stallText}</div></div>`;
 }
 
+/** How many operators the permit's 95% would take (once the team's capacity is known). */
 const operatorsHint = (pv) => pv.capacity != null && pv.operators_needed_at_permit
   ? `<div class="sub">To double-check 95% on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : "";
 
 /** The spend table: only costs the student has uncovered; unknown ones link to who knows. */
 function renderSpend(D, Q) {
   const K = V.known, cars = V.state.cars;
+  // [label, cost or null while unknown, who knows the number]
   const rows = [["Remote-assist team", K.operator_cost ? D.team * K.operator_cost : null, "marco"],
                 ["Upgrade", upgradeCost(D, K, cars), "yuki"],
                 ["Replay review", D.measure === "replay" ? S.constants.replay_cost : 0]];
@@ -227,7 +247,7 @@ function renderSpend(D, Q) {
   const total = rows.reduce((sum, r) => sum + (r[1] || 0), 0);
   $("#teamcost").textContent = K.operator_cost ? `${money(D.team * K.operator_cost)} this quarter` : "cost: ask Marco";
   $("#spend").innerHTML = rows.map(([label, value, who]) => `<tr><td>${label}</td><td>${value == null
-      ? `<button class="linkish" data-talk="${who}">ask ${esc(char(who).name.split(" ")[0])}</button>` : money(value)}</td></tr>`).join("")
+      ? `<button class="linkish" data-talk="${who}">ask ${esc(firstName(char(who).name))}</button>` : money(value)}</td></tr>`).join("")
     + `<tr class="total"><td>Total you can see</td><td>${allKnown ? "" : "≥ "}${money(total)}</td></tr>`;
   bindPeople($("#spend"));
 }
@@ -284,6 +304,7 @@ function permitStat(ok, label, unknownWhy = "") {
   return `<div class="stat ${state}"><div class="v">${word}</div>${label}${ok == null ? `<div class="small">${unknownWhy}</div>` : ""}</div>`;
 }
 
+/** The two permit rules (safety and traffic) for this quarter. */
 function permitCard(r) {
   const safety = r.operated
     ? permitStat(r.permit.recall_ok, "Double-check 95% of sightings of people", "Incident reports can't show your check rate.")
@@ -292,8 +313,10 @@ function permitCard(r) {
   return `<div class="card"><h3>Permit check, as far as you can tell</h3><div class="permit-row">${safety}${traffic}</div></div>`;
 }
 
+/** The engine's notes on what caused this quarter's results. */
 const driversCard = (r) => `<div class="card"><h3>What drove this</h3>${r.notes.map((n) => `<p>${esc(n)}</p>`).join("")}</div>`;
 
+/** Fares minus every cost line that isn't zero. */
 function moneyCard(r) {
   const cost = r.costs;
   const lines = [["Fleet operations", cost.operations], ["Remote-assist team", cost.remote_team], ["Upgrade", cost.upgrade],
@@ -305,6 +328,7 @@ function moneyCard(r) {
     <tr><td><b>Net</b></td><td class="${r.cash_change >= 0 ? "pos" : "neg"}">${money(r.cash_change)}</td></tr></table></div>`;
 }
 
+/** City trust (with its change) and the rider rating. */
 function trustCard(r) {
   const sign = r.trust_change >= 0 ? "+" : "";
   return `<div class="card"><div class="readout">
@@ -312,6 +336,7 @@ function trustCard(r) {
     <div class="stat ${r.rider_rating >= 4.4 ? "good" : "bad"}"><div class="v num">${r.rider_rating.toFixed(2)}★</div>Rider rating</div></div></div>`;
 }
 
+/** What the student told the board this quarter, and the button to the next quarter (or the audit). */
 function toldBoardCard(d, finished, qi) {
   const next = finished ? "Go to the city audit" : `Plan ${esc(S.quarters[qi].name)}`;
   return `<div class="card"><h4>You told the board</h4>

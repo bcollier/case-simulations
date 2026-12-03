@@ -65,6 +65,7 @@ function soundCheck() {
   });
   $("#go").onclick = async () => {
     if (talk) await askForMicrophone();   // ask now, while the directions are on screen
+    if (!$(".setup-card")) return;        // the student left (Save & exit) while the browser asked
     voiceMode = talk ? "handsfree" : sound ? "listen" : "text";
     saveSetting("fog_mode", voiceMode);
     saveSetting("fog_intro_muted", sound ? "0" : "1");
@@ -98,8 +99,9 @@ async function story() {
   player.go(0);
 }
 
+/** The intro's page: Ingrid's portrait, the scene art, chapter chips, captions and controls. */
 function introHtml(intro) {
-  const who = char(intro.speaker), muted = loadSetting("fog_intro_muted") === "1";
+  const who = char(intro.speaker), muted = soundIsOff();
   const chips = intro.scenes.map((sc, k) => `<li><button data-k="${k}">${esc(sc.chip)}</button></li>`).join("");
   const mute = intro.audio ? `<button class="btn ghost small" id="mute" aria-pressed="${muted}">${muted ? "Sound off" : "Sound on"}</button>` : "";
   return `<section class="intro" id="intro">
@@ -127,21 +129,27 @@ function introHtml(intro) {
  * next scene shortly after the last word.
  */
 function introPlayer(intro) {
-  const N = intro.scenes.length;
-  const p = { i: 0, paused: false, muted: loadSetting("fog_intro_muted") === "1", words: [], audio: null, raf: 0, clock: 0, last: 0 };
+  const sceneCount = intro.scenes.length;
+  // i: current scene; words: caption timings; clock: seconds into a scene without a recording; last: previous frame time.
+  // shown counts showScene() calls, so a scene whose captions load late doesn't start a second animation loop.
+  const p = { i: 0, paused: false, muted: soundIsOff(), words: [], audio: null, raf: 0, clock: 0, last: 0, shown: 0 };
 
   p.stop = () => { cancelAnimationFrame(p.raf); if (p.audio) { p.audio.pause(); p.audio = null; } };
-  p.go = (k) => { p.stop(); p.i = Math.max(0, Math.min(N - 1, k)); showScene(); };
+  p.go = (k) => { p.stop(); p.i = Math.max(0, Math.min(sceneCount - 1, k)); showScene(); };
 
+  /** Draw scene p.i (art, chips, captions) and start its narration and clock. */
   async function showScene() {
+    const shown = ++p.shown;
     const sc = intro.scenes[p.i];
     $("#slide").innerHTML = sc.avatar
       ? `<div class="slide-card"><img src="/img/logo.svg" alt="Confluence Mobility" style="width:60%"></div>`
       : `<div class="slide-art ${sc.contain ? "contain" : ""}"><img src="/img/${sc.art}" alt=""></div>`;
     $$("#chips li").forEach((li, k) => li.className = k < p.i ? "done" : k === p.i ? "now" : "");
     $("#back").disabled = p.i === 0;
-    $("#next").textContent = p.i === N - 1 ? "Start the warm-up" : "Next";
-    p.words = await sceneWords(intro, p.i, sc.line);
+    $("#next").textContent = p.i === sceneCount - 1 ? "Start the warm-up" : "Next";
+    const words = await sceneWords(intro, p.i, sc.line);
+    if (shown !== p.shown || !$("#intro")) return;   // another scene started, or the intro ended, while this one loaded
+    p.words = words;
     $("#captions").innerHTML = p.words.map((w) => `<span>${esc(w.w)}</span>`).join(" ");
     p.clock = 0; p.last = performance.now();
     $(".speaker").classList.toggle("talking", !p.paused);
@@ -149,10 +157,14 @@ function introPlayer(intro) {
     p.raf = requestAnimationFrame(tick);
   }
 
+  /** Play Ingrid's recording for this scene. If the browser blocks autoplay, ask for a click. */
   function playSceneAudio() {
     p.endedAt = 0;
-    p.audio = new Audio(`/audio/intro-${p.i}.mp3`);
-    if (!p.paused) p.audio.play().catch(() => {   // autoplay blocked: ask for a tap
+    const audio = p.audio = new Audio(`/audio/intro-${p.i}.mp3`);
+    if (!p.paused) audio.play().catch((e) => {
+      // Only a real autoplay block should ask for a click; p.stop() pausing this clip also rejects play().
+      if (e && e.name === "AbortError") return;
+      if (p.audio !== audio) return;
       p.paused = true; p.updatePauseButton(); $("#tap").hidden = false;
     });
   }
@@ -171,6 +183,7 @@ function introPlayer(intro) {
     return p.audio.currentTime;
   }
 
+  /** One animation frame: advance the clock, light up spoken words, and move on after the last one. */
   function tick() {
     const now = performance.now();
     if (!p.paused) p.clock += (now - p.last) / 1000;
@@ -179,7 +192,7 @@ function introPlayer(intro) {
     $$("#captions span").forEach((span, k) => span.classList.toggle("said", p.words[k].s <= t));
     const lastWordEnds = p.words.length ? p.words[p.words.length - 1].e : 0;
     const speechDone = !p.audio || p.audio.ended;
-    if (!p.paused && p.i < N - 1 && speechDone && t >= Math.max(lastWordEnds, p.audio ? p.audio.duration : 0) + ADVANCE_PAUSE) {
+    if (!p.paused && p.i < sceneCount - 1 && speechDone && t >= Math.max(lastWordEnds, p.audio ? p.audio.duration : 0) + ADVANCE_PAUSE) {
       p.go(p.i + 1);
       return;
     }
@@ -208,9 +221,9 @@ function introPlayer(intro) {
     p.stop();
     document.onkeydown = null;
     V = await runApi("/phase", { to: "pre" });
-    route();
+    if ($("#intro")) route();   // skip if the student left (Save & exit) while it saved
   };
-  p.count = N;
+  p.count = sceneCount;
   return p;
 }
 

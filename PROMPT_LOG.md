@@ -1179,6 +1179,22 @@ add a link to the project a blurb here https://ben.collier.phd/projects/
 
 **What came back:** The Fog Line is the newest card on https://ben.collier.phd/projects/ (ben.collier.phd PR #190): a cover from the live title screen, a first-person summary, four design decisions, links to play (class code needed) and to request an invitation, and a five-photo gallery. The game's repo is private, so there is no GitHub link, and the analytics photo is captioned as sample data. Claude worked in a fresh clone of the site because the local checkout had someone's in-progress branch with uncommitted changes.
 
+### 129. Thu 2026-12-03: a rigorous test panel and a clean-code pass
+
+```
+ok, run a rigorous panel of tests on everything inside the app. do a clean code pass on everything to make sure it is easily readable and clean and commented.
+```
+
+**What came back:** Claude measured coverage (already 98% of lines) and added the kinds of testing that were missing: property-based tests of the engine (Hypothesis), a golden-year snapshot of four fixed strategies, fuzzing of every API route with malformed input, privacy tests proving no student name or class code reaches the AI, Supabase storage tests, and five browser tests in which a real Chromium plays through Q1 and opens the instructor screen, failing on any console error or accessibility problem. The tests found real bugs: any request containing Infinity crashed the server with a 500; three race conditions in Sam's guide and the decision screen (a timer firing after the guide closed, a lost timer that could skip a step, and forecasts written to a screen that was gone); and the instructor transcript squeezed replies to one word per line. Three helper agents did a behavior-preserving clean-code pass in parallel (backend, student-facing JavaScript, instructor screen and CSS), proving no change with output hashes and before-and-after pixel comparisons. Their review also found wrong numbers in two results notes ('a quarter of the fleet' for 8%, '$300K' for $150K), an offline-debrief shortcut, two microphone leaks, a piling-up resize listener and a claim button that stuck on errors, all fixed with tests. 248 Python, 10 JavaScript and 5 browser tests pass, and the 20-game playtest passes. The browser tests run in GitHub Actions as a fifth job.
+
+### 130. Thu 2026-12-03: instructor screenshots in the docs
+
+```
+make sure there are good screenshots of the instructor screen in the readme and other documentation
+```
+
+**What came back:** A new docs/instructor-guide.md with a before-class checklist and a screenshot of every instructor card (analytics overview and chapters, who can play and spending, AI models, characters and prompts, class codes, invitation requests, runs, and one student's transcript), plus a 'Running a class' grid in the README. The screenshots come from a local server seeded with 20 playtest games, codes and invitation requests; scripts/make_screenshots.py now captures all of them.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

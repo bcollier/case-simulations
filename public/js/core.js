@@ -37,8 +37,13 @@ const pct = (x) => (x == null ? "?" : Math.round(x * 100) + "%");
 /** localStorage that never throws (private windows and blocked storage just lose the setting). */
 function saveSetting(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not essential */ } }
 function loadSetting(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+/** The id of this browser's game, so the title screen can offer "Continue". */
 const saveId = (id) => saveSetting("fogline_run2", id);
 const loadId = () => loadSetting("fogline_run2");
+
+/** True when the student chose "Sound off" (on the setup card or the intro's mute button). */
+const soundIsOff = () => loadSetting("fog_intro_muted") === "1";
 
 /** A short message at the bottom of the screen. */
 function toast(message) {
@@ -65,7 +70,13 @@ const runApi = (path, body) => api(`/api/runs/${V.id}${path}`, body);
 
 /* ---------------------------------------------------------------- people */
 
+/** A character from the scenario by id ("marco", "dana", ...). */
 const char = (id) => S.characters.find((c) => c.id === id);
+
+/** "Marco Ruiz" → "Marco": characters are addressed by first name everywhere. */
+const firstName = (name) => name.split(" ")[0];
+
+/** "Marco Ruiz" → "MR", shown under the portrait while it loads (or if it fails). */
 const initials = (name) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
 
 /** A round portrait. Initials sit underneath, so a missing photo still looks right. */
@@ -98,8 +109,10 @@ function header(now) {
   mentorButton(V && V.phase !== "story");
 }
 
+/** The company gauges appear once the student is running the company (from the investigation on). */
 const showsCompanyStats = () => V && ["investigate", "quarter", "debrief", "post", "final"].includes(V.phase);
 
+/** The four gauges in the header: cash, city trust, rider rating and team size. */
 function gaugesHtml(st) {
   return [["icon-cash.svg", "Cash", money(st.cash)], ["icon-permit.svg", "City trust", Math.round(st.city_trust)],
           ["icon-riders.svg", "Riders", st.rider_rating.toFixed(1) + "★"], ["icon-team.svg", "Team", st.team]]
@@ -126,6 +139,7 @@ function route() {
   window.scrollTo(0, 0);
   clearCoach();
   if (!V) return welcome();
+  // One screen per phase; the warm-up and the final check share a screen.
   const screens = {
     story, pre: () => check("pre"), briefing: practice, investigate, quarter: decision,
     debrief: debriefView, post: () => check("post"), final: finalView,

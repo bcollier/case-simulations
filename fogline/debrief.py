@@ -7,7 +7,7 @@ The model sees only the run (decisions, results, logs); never the student's name
 """
 import json
 
-from . import config, llm, settings
+from . import llm, settings
 from .scenario import DEBRIEF_QUESTION_TYPES
 
 SYSTEM = f"""You are the board of Confluence Mobility, a fictional Pittsburgh robotaxi startup, debriefing a business-school student who just ran the company for four quarters in a simulation built on a Tesla vs. Waymo teaching case.
@@ -101,13 +101,18 @@ def _quarter_line(q: dict) -> str:
             f"Note to the board: \"{d.get('note', '')}\"")
 
 
+def debrief_record(run: dict) -> dict:
+    """The run's debrief (turns, rubric scores, verdict), created empty the first time it's needed."""
+    return run.setdefault("debrief", {"turns": [], "scores": [], "verdict": None})
+
+
 def next_step(run: dict) -> dict:
     """Produce the board's next message. Appends to run['debrief'] and returns it."""
-    deb = run.setdefault("debrief", {"turns": [], "scores": [], "verdict": None})
+    deb = debrief_record(run)
     board_turns = [t for t in deb["turns"] if t["role"] == "board"]
     stage = PLAN[min(len(board_turns), len(PLAN) - 1)]
     used = [t.get("question_type") for t in board_turns]
-    transcript = "\n".join(f"{'BOARD' if t['role']=='board' else 'STUDENT'}: {t['text']}" for t in deb["turns"])
+    transcript = "\n".join(f"{'BOARD' if t['role'] == 'board' else 'STUDENT'}: {t['text']}" for t in deb["turns"])
     instructions = STAGE_INSTRUCTIONS[stage].format(used=used)
     user = f"RUN FACTS\n{run_facts(run)}\n\nTRANSCRIPT SO FAR\n{transcript or '(none)'}\n\nYOUR TASK NOW\n{instructions}"
     data = _call(user, run, stage)
@@ -132,12 +137,13 @@ def _call(user: str, run: dict = None, stage: str = "") -> dict:
         return llm.json_call(SYSTEM, [{"role": "user", "content": user}], STEP_SCHEMA, settings.model_for("debrief_model"),
                              run=run, purpose=f"debrief:{stage}")
     except llm.Unavailable:
-        return _offline(user)
+        return _offline(stage)
 
 
-def _offline(user: str) -> dict:
-    """Used when no API key is set (local development) or on a refusal."""
-    if "Give a one-sentence verdict" in user:
+def _offline(stage: str) -> dict:
+    """Used when no API key is set (local development) or on a refusal. Decided by the board's stage, not by
+    the prompt's wording (a student answer quoting the verdict instruction must not end the debrief early)."""
+    if stage == "verdict":
         return {"text": "Offline mode: the AI board is not connected.", "question_type": "none",
                 "scores": [], "verdict": "Offline mode: no verdict."}
     return {"text": ("Offline mode (no ANTHROPIC_API_KEY): how would you have known whether your fog threshold "

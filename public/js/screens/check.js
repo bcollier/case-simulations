@@ -1,5 +1,6 @@
 /**
- * Warm-up and final check (the pre/post assessment).
+ * Warm-up and final check (the pre/post assessment). The same kinds of questions are asked
+ * before the practice round and after the debrief, so the instructor can see what changed.
  */
 "use strict";
 
@@ -7,7 +8,7 @@
 function check(which) {
   header(which === "pre" ? "pre" : "post");
   const items = which === "pre" ? S.pre : S.post;
-  const answers = {};
+  const answers = {};   // choice answers are saved on click; the rest are read on submit
   $("#main").innerHTML = `<div class="page" style="max-width:860px">
     <div class="card">
       <h2>${which === "pre" ? "Warm-up: five quick questions" : "Last step: the same kind of questions"}</h2>
@@ -20,20 +21,35 @@ function check(which) {
     $$(`.tile[data-q="${t.dataset.q}"]`).forEach((x) => x.classList.remove("on")); t.classList.add("on"); answers[t.dataset.q] = Number(t.dataset.v);
   });
   $("#submit").onclick = async () => {
-    for (const it of items) {
-      if (it.kind === "numbers") answers[it.id] = Object.fromEntries(it.fields.map((f) => [f, $(`#${it.id}_${f}`).value]));
-      else if (it.kind === "sort") answers[it.id] = it.statements.map((_, i) => $(`#${it.id}_${i}`).value);
-      else if (it.kind === "text") answers[it.id] = $(`#${it.id}`).value;
+    readTypedAnswers(items, answers);
+    const submit = $("#submit");
+    try {
+      V = await runApi(`/${which}`, { answers });
+      if (submit.isConnected) route();   // skip if the student left (Save & exit) while it saved
+    } catch (e) {
+      if (submit.isConnected) $("#err").textContent = e.message;
     }
-    try { V = await runApi(`/${which}`, { answers }); route(); } catch (e) { $("#err").textContent = e.message; }
   };
 }
+
+/** Copy the typed answers (number boxes, stage menus, free text) into `answers`. */
+function readTypedAnswers(items, answers) {
+  for (const it of items) {
+    if (it.kind === "numbers") answers[it.id] = Object.fromEntries(it.fields.map((f) => [f, $(`#${it.id}_${f}`).value]));
+    else if (it.kind === "sort") answers[it.id] = it.statements.map((_, i) => $(`#${it.id}_${i}`).value);
+    else if (it.kind === "text") answers[it.id] = $(`#${it.id}`).value;
+  }
+}
+
 /** One question: number boxes, choice tiles, stage matching, or free text. */
 function qHtml(it, n, total) {
-  let body = "";
-  if (it.kind === "numbers") body = `<div class="nums">${it.fields.map((f) => `<label>${f[0].toUpperCase() + f.slice(1)}<input id="${it.id}_${f}" type="number" step="0.01" min="0" max="1" placeholder="0.00"></label>`).join("")}</div>`;
-  else if (it.kind === "choice") body = `<div class="tiles">${it.options.map((o, i) => `<button type="button" class="tile" data-q="${it.id}" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
-  else if (it.kind === "sort") body = it.statements.map((s, i) => `<div class="sortrow"><select id="${it.id}_${i}"><option value="">Stage…</option>${it.stages.map((g) => `<option>${g}</option>`).join("")}</select><span>${esc(s)}</span></div>`).join("");
-  else body = `<textarea id="${it.id}" placeholder="3–4 sentences"></textarea>`;
-  return `<div class="q"><div class="small muted">Question ${n + 1} of ${total}</div><div class="prompt">${esc(it.prompt)}</div>${body}</div>`;
+  return `<div class="q"><div class="small muted">Question ${n + 1} of ${total}</div><div class="prompt">${esc(it.prompt)}</div>${answerHtml(it)}</div>`;
+}
+
+/** The answer area for one question, by its kind. */
+function answerHtml(it) {
+  if (it.kind === "numbers") return `<div class="nums">${it.fields.map((f) => `<label>${f[0].toUpperCase() + f.slice(1)}<input id="${it.id}_${f}" type="number" step="0.01" min="0" max="1" placeholder="0.00"></label>`).join("")}</div>`;
+  if (it.kind === "choice") return `<div class="tiles">${it.options.map((o, i) => `<button type="button" class="tile" data-q="${it.id}" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
+  if (it.kind === "sort") return it.statements.map((s, i) => `<div class="sortrow"><select id="${it.id}_${i}"><option value="">Stage…</option>${it.stages.map((g) => `<option>${g}</option>`).join("")}</select><span>${esc(s)}</span></div>`).join("");
+  return `<textarea id="${it.id}" placeholder="3–4 sentences"></textarea>`;
 }

@@ -8,9 +8,11 @@ notes always agree with what the game will actually do.
 import math
 
 from . import engine
-from .scenario import QUARTERS
+from .scenario import QUARTERS, START_STATE
 
-TEAM_START = 4
+TEAM_START = START_STATE["team"]
+MAX_OPEN_QUESTIONS = 4   # enough to point the way without turning the panel into a checklist
+LIDAR_PRICE_NOW, LIDAR_PRICE_Q2 = QUARTERS[0]["lidar_price_per_car"], QUARTERS[1]["lidar_price_per_car"]
 
 # What to ask next, in the order a planner needs it: (fact id, question, who knows).
 OPEN_QUESTIONS = [
@@ -34,6 +36,7 @@ def _checks_at_permit(stack: str, hazards: float) -> float:
 
 
 def _money(x: float) -> str:
+    """Dollars the way a planner says them: "$2.1M" or "$420K"."""
     return f"${x / 1e6:.1f}M" if x >= 1e6 else f"${x / 1000:,.0f}K"
 
 
@@ -71,7 +74,7 @@ def conclusions(known: set, quarter_no: int = 1) -> list:
         out.append("If checks come in faster than the team can clear them, cars wait and some block lanes. "
                    "More than 10 stalled cars a night breaks the permit, so capacity matters as much as the slider.")
     if "lidar_price_drop" in known and quarter_no == 1:
-        out.append(f"Waiting until Q2 to buy lidar saves about {_money((15_000 - 6_000) * cars)}.")
+        out.append(f"Waiting until Q2 to buy lidar saves about {_money((LIDAR_PRICE_NOW - LIDAR_PRICE_Q2) * cars)}.")
     if "pause_cost" in known:
         out.append(f"Pausing this quarter's {nights} fog nights would cost about {_money(engine.FOG_NIGHT_REVENUE_PER_CAR * cars * nights)} in fares.")
     if {"pause_cost", "op_cost"} <= known:
@@ -90,9 +93,10 @@ def conclusions(known: set, quarter_no: int = 1) -> list:
 def open_questions(known: set, leads_released: set = None) -> list:
     """The next few things worth asking, with who knows. Only questions about facts the student doesn't have."""
     out = [{"fact": fact, "question": q, "who": who} for fact, q, who in OPEN_QUESTIONS if fact not in known]
-    return out[:4]
+    return out[:MAX_OPEN_QUESTIONS]
 
 
 def what_i_know(run: dict, quarter_no: int) -> dict:
+    """The "What I know" panel: conclusions from the student's notebook and what to ask next."""
     known = set(run.get("notebook", []))
     return {"conclusions": conclusions(known, quarter_no), "open_questions": open_questions(known)}

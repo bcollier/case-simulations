@@ -7,6 +7,7 @@
  */
 "use strict";
 
+/** The five learning objectives, keyed as /final reports them. */
 const OBJECTIVE_LABELS = {
   1: "Choose a threshold that meets a required recall at the lowest false-alarm load",
   2: "Apply Prediction Machines to name what each decision changes",
@@ -32,9 +33,11 @@ async function debriefView() {
   else debriefStep("");   // the board speaks first
 }
 
+/** The audit's headline: the permit outcome and why. */
 const auditOutcome = (a) => `<div class="outcome ${a.outcome}"><div class="kicker-dark" style="color:#fff1cc">City of Pittsburgh permit audit</div>
   <h2>${esc(a.label)}</h2><p style="margin:0">${esc(a.why)}</p></div>`;
 
+/** Every quarter's audit row in one table. */
 function auditTable(a) {
   return `<div class="card"><h3>What you saw vs. what the audit found</h3>
     <table class="audit"><tr><th>Quarter</th><th>You measured</th><th>True check rate</th><th>Stalls/night</th><th></th></tr>
@@ -52,6 +55,7 @@ function auditRow(r) {
   return `<tr><td>${esc(r.name)}</td><td>${measured}</td><td><b>${truth}</b>${unflagged}</td><td>${Math.round(r.stalls_per_night)}</td><td>${verdict}</td></tr>`;
 }
 
+/** The debrief conversation: Ingrid's intro, the turns, and the answer box. */
 const debriefCard = () => `<div class="card"><div class="memo-head">${avatar("ingrid", 48)}<div><h3>The board debrief</h3>
     <p class="muted small" style="margin:0">Ingrid and the board ask two questions and push back once on each. Answer in 2–4 sentences, using your numbers.</p></div></div>
   <div class="chat" id="turns"></div>
@@ -81,15 +85,18 @@ async function debriefStep(answer) {
   try {
     const r = await runApi("/debrief", { answer });
     V = r.view;
+    if (!$("#turns")) return;   // the student left (Save & exit) while the board answered
     showDebrief();
     $("#ans").value = "";
     if (r.phase === "post") finishDebrief();
   } catch (e) {
+    if (!$("#turns")) return;
     $("#err").textContent = e.message;
   }
   $("#send").disabled = false;
 }
 
+/** The debrief is over: hide the answer box and turn Send into the way forward. */
 function finishDebrief() {
   $("#ans").hidden = true;
   $("#send").textContent = "Continue to the last check";
@@ -111,6 +118,7 @@ async function finalView() {
     </div></div></div>`;
 }
 
+/** The certificate's dark band: title, student, course, time played, and the completion code. */
 const certificateTop = (f) => `<div class="cert-top"><div class="row">
   <div><img src="/img/logo-light.svg" alt="Confluence Mobility" style="width:220px"><h2 style="color:#fff;margin:14px 0 4px">${esc(TITLE)}</h2>
     <div style="color:#cfcfcf">${esc(f.student)} · ${esc(f.course)} · ${f.minutes} minutes</div></div>
@@ -129,6 +137,7 @@ function certificateKpis(f) {
   ].join("");
 }
 
+/** Each learning objective with whether the student showed it ("shown", "partly", or not yet). */
 const objectivesList = (objectives) => Object.entries(objectives).map(([k, status]) => {
   const tone = status === "shown" ? "good" : status === "partly" ? "unknown" : "";
   return `<li>${esc(OBJECTIVE_LABELS[k])}: <span class="chip ${tone}">${status}</span></li>`;

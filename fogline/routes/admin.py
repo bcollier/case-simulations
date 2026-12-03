@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import analytics, budget, characters, config, debrief, mentor, roster, scoring, settings, store, usage
+from .. import analytics, budget, characters, debrief, mentor, roster, scoring, settings, store, usage
 from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
 from .common import get_run, is_admin
@@ -16,7 +16,7 @@ from .common import get_run, is_admin
 router = APIRouter()
 
 OK_STATUSES = ("ok", "end_turn", "max_tokens", "refusal")   # API call outcomes that aren't errors
-RECENT_CALLS = 150
+RECENT_CALLS = 150   # newest calls listed on the dashboard
 CSV_HEADER = ["run_id", "student", "class_code", "course", "phase", "plan", "facts_found", "permit_outcome", "final_cash", "final_rating",
               "replay_quarters", "unflagged_true", "stalls", "pre_total", "post_total", "G1", "G2", "G3", "G4", "rubric_avg",
               "completion_code", "api_calls", "api_cost_usd"]
@@ -202,6 +202,7 @@ def get_access(request: Request):
 
 @router.post("/api/admin/access")
 def save_access(body: dict, request: Request):
+    """Change who may play and the daily limit; returns the new rules and today's spending."""
     require_admin(request)
     try:
         settings.save_access(body)

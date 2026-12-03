@@ -13,7 +13,8 @@ import urllib.error
 import urllib.request
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "img")
-MODELS = [os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")]
+IMAGES_URL = "https://api.openai.com/v1/images/generations"
+MODELS = [os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")]   # tried in order; add a fallback model here if needed
 
 STYLE = ("Professional corporate headshot photograph of a fictional person. Head and shoulders, centered, facing the camera "
          "with a slight turn, warm confident expression, natural skin texture, soft diffused studio key light, "
@@ -42,7 +43,7 @@ def generate(cid: str) -> str:
     last = None
     for model in MODELS:
         body = json.dumps({"model": model, "prompt": prompt, "size": "1024x1024", "quality": "high", "n": 1}).encode()
-        req = urllib.request.Request("https://api.openai.com/v1/images/generations", data=body, method="POST",
+        req = urllib.request.Request(IMAGES_URL, data=body, method="POST",
                                      headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
                                               "Content-Type": "application/json"})
         try:
@@ -57,7 +58,12 @@ def generate(cid: str) -> str:
     return f"{cid}: FAILED {last}"
 
 
-if __name__ == "__main__":
+def main():
+    """Generate the characters named on the command line, or all of them."""
     os.makedirs(OUT, exist_ok=True)
     for cid in sys.argv[1:] or PEOPLE:
         print(generate(cid), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -17,13 +17,16 @@ FALLBACK_PRICE = (8.00, 40.00)   # unknown model: price it like the most expensi
 CACHE_WRITE_MULTIPLIER, CACHE_READ_MULTIPLIER = 1.25, 0.1
 TTS_PER_1K_CHARS = float(os.environ.get("ELEVENLABS_TTS_PER_1K_CHARS", "0.10"))
 STT_PER_HOUR = float(os.environ.get("ELEVENLABS_STT_PER_HOUR", "0.40"))
-MAX_LOG = 400
+MAX_LOG = 400   # newest calls kept per run, so a long session cannot grow the run document without limit
 
 
 def anthropic_cost(model: str, usage: dict) -> float:
     """Estimated dollars for one call from its `usage` block (input, output and cache tokens)."""
     price_in, price_out = ANTHROPIC_PRICES.get(model, FALLBACK_PRICE)
-    tokens = lambda k: usage.get(k, 0) or 0  # noqa: E731
+
+    def tokens(kind: str) -> int:
+        return usage.get(kind, 0) or 0   # the API can send null for token kinds it didn't use
+
     dollars_per_million = (tokens("input_tokens") * price_in
                            + tokens("cache_creation_input_tokens") * price_in * CACHE_WRITE_MULTIPLIER
                            + tokens("cache_read_input_tokens") * price_in * CACHE_READ_MULTIPLIER

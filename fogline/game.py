@@ -5,7 +5,7 @@ end-of-year permit audit. Pure functions over plain dicts; no I/O.
 import copy
 import math
 
-from . import engine as ENGINE
+from . import engine
 from .scenario import QUARTERS, START_STATE
 
 ENGINE_READY = True        # reported by /api/scenario; the v1.0 engine is always ready
@@ -24,7 +24,7 @@ def permit_threshold(stack: str, fog_data: int) -> float:
     Rounding down matters: a lower threshold flags more, so setting exactly this value always
     meets the floor. Rounding to nearest could round up and land just under 95%.
     """
-    return math.floor(ENGINE.threshold_for_recall(stack, fog_data) * 1000) / 1000
+    return math.floor(engine.threshold_for_recall(stack, fog_data) * 1000) / 1000
 
 
 def preview(stack: str, threshold: float, fog_data: int, team: int, quarter: int) -> dict:
@@ -33,12 +33,12 @@ def preview(stack: str, threshold: float, fog_data: int, team: int, quarter: int
     Adds the threshold that just meets the permit and how many operators that threshold would need.
     """
     hazards = QUARTERS[max(1, min(quarter, len(QUARTERS))) - 1]["hazards_per_night"]
-    n = ENGINE.night(stack, threshold, fog_data, hazards, team)
+    n = engine.night(stack, threshold, fog_data, hazards, team)
     at_permit = permit_threshold(stack, fog_data)
-    flags_at_permit = ENGINE.night(stack, at_permit, fog_data, hazards, team)["flags"]
+    flags_at_permit = engine.night(stack, at_permit, fog_data, hazards, team)["flags"]
     return {k: round(v, 3) for k, v in n.items()} | {
         "permit_threshold": at_permit,
-        "operators_needed_at_permit": round(flags_at_permit / ENGINE.FLAGS_PER_OPERATOR_NIGHT, 1),
+        "operators_needed_at_permit": round(flags_at_permit / engine.FLAGS_PER_OPERATOR_NIGHT, 1),
     }
 
 
@@ -47,12 +47,13 @@ def curve(stack: str, fog_data: int, points: int = 41) -> list:
     out = []
     for i in range(points):
         t = i / (points - 1)
-        op = ENGINE.operating_point(stack, t, fog_data)
+        op = engine.operating_point(stack, t, fog_data)
         out.append({"threshold": t, "recall": op["recall"], "precision": op["precision"]})
     return out
 
 
 def _normal_pdf(z: float) -> float:
+    """Standard normal density: the height of a score's bell curve at z."""
     return math.exp(-z * z / 2) / math.sqrt(2 * math.pi)
 
 
@@ -61,11 +62,11 @@ def distributions(stack: str, fog_data: int, bins: int = 60) -> dict:
 
     Look-alikes are scaled by how many there are per hazard, so the chart shows true proportions.
     """
-    d = ENGINE.separation(stack, fog_data)
+    d = engine.separation(stack, fog_data)
     xs = [i / (bins - 1) for i in range(bins)]
     return {"x": xs,
-            "hazard": [round(_normal_pdf(ENGINE.cutoff(x) - d), 4) for x in xs],
-            "lookalike": [round(_normal_pdf(ENGINE.cutoff(x)) * ENGINE.LOOKALIKES_PER_HAZARD, 4) for x in xs]}
+            "hazard": [round(_normal_pdf(engine.cutoff(x) - d), 4) for x in xs],
+            "lookalike": [round(_normal_pdf(engine.cutoff(x)) * engine.LOOKALIKES_PER_HAZARD, 4) for x in xs]}
 
 
 # ---------------------------------------------------------------------------
@@ -81,7 +82,7 @@ def play_quarter(run: dict, decision: dict) -> dict:
     """Apply the next quarter to `run` (mutates it) and return the quarter record."""
     quarter = QUARTERS[len(run["quarters"])]
     before = copy.deepcopy(run["state"])
-    new_state, results = ENGINE.step(copy.deepcopy(before), decision, quarter)
+    new_state, results = engine.step(copy.deepcopy(before), decision, quarter)
     record = {"n": quarter["n"], "name": quarter["name"], "decision": decision, "before": before,
               "after": new_state, "results": results,
               "permit_threshold": permit_threshold(before["stack"], before["fog_data"])}
@@ -110,10 +111,16 @@ def visible(record: dict) -> dict:
 # The city's audit
 # ---------------------------------------------------------------------------
 
+def met_permit(results: dict):
+    """Whether a quarter kept both permit rules. A paused quarter ran no fog nights, so it can't break them."""
+    permit = results["permit"]
+    return (not results["operated"]) or (permit["recall_ok"] and permit["stalls_ok"])
+
+
 def _audit_row(q: dict) -> dict:
     """One quarter of the audit table: true numbers next to what the student measured."""
     r, p = q["results"], q["results"]["permit"]
-    ok = (not r["operated"]) or (p["recall_ok"] and p["stalls_ok"])
+    ok = met_permit(r)
     return {"name": q["name"], "operated": r["operated"], "recall": r["recall"],
             "measured_recall": r["measured"]["recall"], "fn_true": r["counts"]["fn"],
             "incidents": r["counts"]["incidents"], "stalls_per_night": r["per_night"]["stalls"] if r["operated"] else 0,

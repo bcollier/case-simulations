@@ -1,0 +1,836 @@
+{
+ "bold_on_cameras": {
+  "audit": {
+   "outcome": "suspended",
+   "violations": 4
+  },
+  "final_state": {
+   "cars": 140,
+   "cash": 9217868,
+   "city_trust": 0.0,
+   "fog_data": 0,
+   "retrofit": false,
+   "rider_rating": 4.25,
+   "stack": "vision",
+   "team": 4
+  },
+  "objectives": {
+   "measures": {
+    "G1": {
+     "hits": 0,
+     "of": 4,
+     "status": "not yet"
+    },
+    "G2": {
+     "hits": 4,
+     "of": 4,
+     "status": "shown"
+    },
+    "G3": {
+     "hits": 0,
+     "of": 4,
+     "status": "not yet"
+    },
+    "G4": {
+     "hits": 0,
+     "of": 4,
+     "replay_quarters": 0,
+     "status": "not yet"
+    }
+   },
+   "objectives": {
+    "1": "not yet",
+    "2": "shown",
+    "3": "not yet",
+    "4": "not yet",
+    "5": "not yet"
+   }
+  },
+  "quarters": [
+   {
+    "cash_change": -322253,
+    "costs": {
+     "check_delays": 32253,
+     "incidents": 540000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 10751,
+     "fn": 2221,
+     "fp": 5772,
+     "hazards": 7200,
+     "incidents": 9,
+     "stalls": 0,
+     "tn": 80628,
+     "tp": 4979
+    },
+    "notes": [
+     "Your team cleared every check: about 1,195 a night against capacity for 2,400.",
+     "9 reported close calls with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 1194.5,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.463,
+    "recall": 0.691,
+    "rider_rating": 4.35,
+    "trust_change": -24.0
+   },
+   {
+    "cash_change": -4334,
+    "costs": {
+     "check_delays": 14334,
+     "incidents": 240000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 4778,
+     "fn": 987,
+     "fp": 2565,
+     "hazards": 3200,
+     "incidents": 4,
+     "stalls": 0,
+     "tn": 35835,
+     "tp": 2213
+    },
+    "notes": [
+     "Your team cleared every check: about 1,195 a night against capacity for 2,400.",
+     "4 reported close calls with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 1194.5,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.463,
+    "recall": 0.691,
+    "rider_rating": 4.6,
+    "trust_change": -9.0
+   },
+   {
+    "cash_change": -6125,
+    "costs": {
+     "check_delays": 16125,
+     "incidents": 240000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 5375,
+     "fn": 1111,
+     "fp": 2886,
+     "hazards": 3600,
+     "incidents": 4,
+     "stalls": 0,
+     "tn": 40314,
+     "tp": 2489
+    },
+    "notes": [
+     "Your team cleared every check: about 1,792 a night against capacity for 2,400.",
+     "4 reported close calls with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 1791.8,
+     "hazards": 1200.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.463,
+    "recall": 0.691,
+    "rider_rating": 4.6,
+    "trust_change": -9.0
+   },
+   {
+    "cash_change": -449420,
+    "costs": {
+     "check_delays": 39420,
+     "incidents": 660000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 13140,
+     "fn": 2715,
+     "fp": 7055,
+     "hazards": 8800,
+     "incidents": 11,
+     "stalls": 0,
+     "tn": 98545,
+     "tp": 6085
+    },
+    "notes": [
+     "Your team cleared every check: about 1,195 a night against capacity for 2,400.",
+     "11 reported close calls with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 1194.5,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.463,
+    "recall": 0.691,
+    "rider_rating": 4.25,
+    "trust_change": -30.0
+   }
+  ]
+ },
+ "cautious_big_team": {
+  "audit": {
+   "outcome": "all_weather",
+   "violations": 1
+  },
+  "final_state": {
+   "cars": 140,
+   "cash": 8825155,
+   "city_trust": 75.3,
+   "fog_data": 0,
+   "retrofit": false,
+   "rider_rating": 4.8,
+   "stack": "vision",
+   "team": 14
+  },
+  "objectives": {
+   "measures": {
+    "G1": {
+     "hits": 0,
+     "of": 4,
+     "status": "not yet"
+    },
+    "G2": {
+     "hits": 4,
+     "of": 4,
+     "status": "shown"
+    },
+    "G3": {
+     "hits": 0,
+     "of": 0,
+     "status": "shown"
+    },
+    "G4": {
+     "hits": 0,
+     "of": 4,
+     "replay_quarters": 0,
+     "status": "not yet"
+    }
+   },
+   "objectives": {
+    "1": "not yet",
+    "2": "shown",
+    "3": "shown",
+    "4": "not yet",
+    "5": "not yet"
+   }
+  },
+  "quarters": [
+   {
+    "cash_change": -331530,
+    "costs": {
+     "check_delays": 181530,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 560000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 60510,
+     "fn": 77,
+     "fp": 53388,
+     "hazards": 7200,
+     "incidents": 0,
+     "stalls": 0,
+     "tn": 33012,
+     "tp": 7123
+    },
+    "notes": [
+     "Your team cleared every check: about 6,723 a night against capacity for 8,400."
+    ],
+    "per_night": {
+     "capacity": 8400,
+     "flags": 6723.4,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.118,
+    "recall": 0.989,
+    "rider_rating": 4.8,
+    "trust_change": 3.0
+   },
+   {
+    "cash_change": -230679,
+    "costs": {
+     "check_delays": 80679,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 560000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 26893,
+     "fn": 34,
+     "fp": 23728,
+     "hazards": 3200,
+     "incidents": 0,
+     "stalls": 0,
+     "tn": 14672,
+     "tp": 3166
+    },
+    "notes": [
+     "Your team cleared every check: about 6,723 a night against capacity for 8,400."
+    ],
+    "per_night": {
+     "capacity": 8400,
+     "flags": 6723.4,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.118,
+    "recall": 0.989,
+    "rider_rating": 4.8,
+    "trust_change": 3.0
+   },
+   {
+    "cash_change": -240765,
+    "costs": {
+     "check_delays": 90765,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 560000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 30255,
+     "fn": 39,
+     "fp": 26694,
+     "hazards": 3600,
+     "incidents": 0,
+     "stalls": 253,
+     "tn": 16506,
+     "tp": 3561
+    },
+    "notes": [
+     "Your cars asked for about 10,085 checks a fog night; your 14 operators can clear 8,400. The backlog left cars waiting, and about 84 a night waited long enough to block a lane."
+    ],
+    "per_night": {
+     "capacity": 8400,
+     "flags": 10085.1,
+     "hazards": 1200.0,
+     "stalls": 84.3
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": false
+    },
+    "precision": 0.118,
+    "recall": 0.989,
+    "rider_rating": 4.5,
+    "trust_change": -3.7
+   },
+   {
+    "cash_change": -371871,
+    "costs": {
+     "check_delays": 221871,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 560000,
+     "replay_review": 0,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 73957,
+     "fn": 94,
+     "fp": 65251,
+     "hazards": 8800,
+     "incidents": 0,
+     "stalls": 0,
+     "tn": 40349,
+     "tp": 8706
+    },
+    "notes": [
+     "Your team cleared every check: about 6,723 a night against capacity for 8,400."
+    ],
+    "per_night": {
+     "capacity": 8400,
+     "flags": 6723.4,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.118,
+    "recall": 0.989,
+    "rider_rating": 4.8,
+    "trust_change": 3.0
+   }
+  ]
+ },
+ "lidar_then_pause": {
+  "audit": {
+   "outcome": "clear_only",
+   "violations": 0
+  },
+  "final_state": {
+   "cars": 140,
+   "cash": 7517598,
+   "city_trust": 79.0,
+   "fog_data": 1,
+   "retrofit": false,
+   "rider_rating": 4.65,
+   "stack": "fusion",
+   "team": 3
+  },
+  "objectives": {
+   "measures": {
+    "G1": {
+     "hits": 3,
+     "of": 3,
+     "status": "shown"
+    },
+    "G2": {
+     "hits": 4,
+     "of": 4,
+     "status": "shown"
+    },
+    "G3": {
+     "hits": 0,
+     "of": 0,
+     "status": "shown"
+    },
+    "G4": {
+     "hits": 0,
+     "of": 4,
+     "replay_quarters": 4,
+     "status": "partly"
+    }
+   },
+   "objectives": {
+    "1": "shown",
+    "2": "shown",
+    "3": "shown",
+    "4": "partly",
+    "5": "not yet"
+   }
+  },
+  "quarters": [
+   {
+    "cash_change": -2269676,
+    "costs": {
+     "check_delays": 119676,
+     "incidents": 60000,
+     "operations": 4000000,
+     "remote_team": 320000,
+     "replay_review": 80000,
+     "upgrade": 2100000
+    },
+    "counts": {
+     "flags": 39892,
+     "fn": 321,
+     "fp": 33012,
+     "hazards": 7200,
+     "incidents": 1,
+     "stalls": 0,
+     "tn": 53388,
+     "tp": 6879
+    },
+    "notes": [
+     "Your team cleared every check: about 4,432 a night against capacity for 4,800.",
+     "1 reported close call with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 4800,
+     "flags": 4432.4,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.172,
+    "recall": 0.955,
+    "rider_rating": 4.75,
+    "trust_change": 0.0
+   },
+   {
+    "cash_change": -308460,
+    "costs": {
+     "check_delays": 15660,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 120000,
+     "replay_review": 80000,
+     "upgrade": 150000
+    },
+    "counts": {
+     "flags": 5220,
+     "fn": 85,
+     "fp": 2360,
+     "hazards": 2944,
+     "incidents": 0,
+     "stalls": 0,
+     "tn": 32968,
+     "tp": 2859
+    },
+    "notes": [
+     "Your team cleared every check: about 1,305 a night against capacity for 1,800.",
+     "About 8% of the fleet was in the shop for the lidar retrofit."
+    ],
+    "per_night": {
+     "capacity": 1800,
+     "flags": 1304.9,
+     "hazards": 736.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.548,
+    "recall": 0.971,
+    "rider_rating": 4.8,
+    "trust_change": 3.0
+   },
+   {
+    "cash_change": 193734,
+    "costs": {
+     "check_delays": 16266,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 120000,
+     "replay_review": 80000,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 5422,
+     "fn": 103,
+     "fp": 1925,
+     "hazards": 3600,
+     "incidents": 0,
+     "stalls": 1,
+     "tn": 41275,
+     "tp": 3497
+    },
+    "notes": [
+     "Your team cleared every check: about 1,807 a night against capacity for 1,800."
+    ],
+    "per_night": {
+     "capacity": 1800,
+     "flags": 1807.3,
+     "hazards": 1200.0,
+     "stalls": 0.4
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.645,
+    "recall": 0.971,
+    "rider_rating": 4.8,
+    "trust_change": 3.0
+   },
+   {
+    "cash_change": -98000,
+    "costs": {
+     "check_delays": 0,
+     "incidents": 0,
+     "operations": 4000000,
+     "remote_team": 120000,
+     "replay_review": 80000,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 0,
+     "fn": 0,
+     "fp": 0,
+     "hazards": 0,
+     "incidents": 0,
+     "stalls": 0,
+     "tn": 0,
+     "tp": 0
+    },
+    "notes": [
+     "You paused service on 11 fog nights: about $0.31M in fares lost, and no fog footage to learn from."
+    ],
+    "per_night": {
+     "capacity": 1800,
+     "flags": 1204.9,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": false,
+     "recall_ok": null,
+     "stalls_ok": true
+    },
+    "precision": null,
+    "recall": null,
+    "rider_rating": 4.65,
+    "trust_change": 3.0
+   }
+  ]
+ },
+ "radar_and_replay": {
+  "audit": {
+   "outcome": "conditions",
+   "violations": 3
+  },
+  "final_state": {
+   "cars": 140,
+   "cash": 9478710,
+   "city_trust": 67.0,
+   "fog_data": 0,
+   "retrofit": false,
+   "rider_rating": 4.7,
+   "stack": "hybrid",
+   "team": 4
+  },
+  "objectives": {
+   "measures": {
+    "G1": {
+     "hits": 1,
+     "of": 4,
+     "status": "not yet"
+    },
+    "G2": {
+     "hits": 4,
+     "of": 4,
+     "status": "shown"
+    },
+    "G3": {
+     "hits": 0,
+     "of": 0,
+     "status": "shown"
+    },
+    "G4": {
+     "hits": 0,
+     "of": 4,
+     "replay_quarters": 4,
+     "status": "partly"
+    }
+   },
+   "objectives": {
+    "1": "not yet",
+    "2": "shown",
+    "3": "shown",
+    "4": "partly",
+    "5": "not yet"
+   }
+  },
+  "quarters": [
+   {
+    "cash_change": -585662,
+    "costs": {
+     "check_delays": 115662,
+     "incidents": 60000,
+     "operations": 4000000,
+     "remote_team": 320000,
+     "replay_review": 80000,
+     "upgrade": 420000
+    },
+    "counts": {
+     "flags": 38554,
+     "fn": 349,
+     "fp": 31703,
+     "hazards": 7200,
+     "incidents": 1,
+     "stalls": 0,
+     "tn": 54697,
+     "tp": 6851
+    },
+    "notes": [
+     "Your team cleared every check: about 4,284 a night against capacity for 4,800.",
+     "1 reported close call with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 4800,
+     "flags": 4283.7,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": true,
+     "stalls_ok": true
+    },
+    "precision": 0.178,
+    "recall": 0.952,
+    "rider_rating": 4.75,
+    "trust_change": 0.0
+   },
+   {
+    "cash_change": 84230,
+    "costs": {
+     "check_delays": 25770,
+     "incidents": 60000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 80000,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 8590,
+     "fn": 162,
+     "fp": 5552,
+     "hazards": 3200,
+     "incidents": 1,
+     "stalls": 0,
+     "tn": 32848,
+     "tp": 3038
+    },
+    "notes": [
+     "Your team cleared every check: about 2,147 a night against capacity for 2,400.",
+     "1 reported close call with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 2147.5,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.354,
+    "recall": 0.949,
+    "rider_rating": 4.75,
+    "trust_change": 0.0
+   },
+   {
+    "cash_change": 1008,
+    "costs": {
+     "check_delays": 28992,
+     "incidents": 60000,
+     "operations": 4000000,
+     "remote_team": 240000,
+     "replay_review": 80000,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 9664,
+     "fn": 182,
+     "fp": 6246,
+     "hazards": 3600,
+     "incidents": 1,
+     "stalls": 0,
+     "tn": 36954,
+     "tp": 3418
+    },
+    "notes": [
+     "Your team cleared every check: about 3,221 a night against capacity for 3,600.",
+     "1 reported close call with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 3600,
+     "flags": 3221.2,
+     "hazards": 1200.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.354,
+    "recall": 0.949,
+    "rider_rating": 4.75,
+    "trust_change": 0.0
+   },
+   {
+    "cash_change": -20866,
+    "costs": {
+     "check_delays": 70866,
+     "incidents": 120000,
+     "operations": 4000000,
+     "remote_team": 160000,
+     "replay_review": 80000,
+     "upgrade": 0
+    },
+    "counts": {
+     "flags": 23622,
+     "fn": 444,
+     "fp": 15267,
+     "hazards": 8800,
+     "incidents": 2,
+     "stalls": 0,
+     "tn": 90333,
+     "tp": 8356
+    },
+    "notes": [
+     "Your team cleared every check: about 2,147 a night against capacity for 2,400.",
+     "2 reported close calls with a pedestrian or cyclist the car didn't ask a human to double-check."
+    ],
+    "per_night": {
+     "capacity": 2400,
+     "flags": 2147.5,
+     "hazards": 800.0,
+     "stalls": 0.0
+    },
+    "permit": {
+     "operated": true,
+     "recall_ok": false,
+     "stalls_ok": true
+    },
+    "precision": 0.354,
+    "recall": 0.949,
+    "rider_rating": 4.7,
+    "trust_change": -3.0
+   }
+  ]
+ }
+}

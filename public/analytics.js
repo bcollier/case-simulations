@@ -8,54 +8,69 @@
  * and a table view. Colors: Carnegie Red for the one thing that matters, grays for context,
  * a validated 3-hue categorical set for sensors, one-hue teal ramps for ordered levels.
  *
- * Uses $, esc and KEY from instructor.js.
+ * Uses $, esc and adminFetch from instructor.js, which loads first. Under node (tests/js) the
+ * page code is skipped and only the pure helpers listed at the bottom are exported.
  */
 "use strict";
 
+// Page state: the last response, the filters, and the class size typed into the cost projection.
 const AN = { data: null, source: null, course: "", semester: "", classSize: 50 };
 
+// Chart colors (see the header for the rules behind them).
 const C = {
-  ink: "#000000", text2: "#6d6e71", grid: "#ececec", axis: "#c9c9cb", surface: "#ffffff",
-  pre: "#8a8b8f", accent: "#c41230", context: "#4a4b4e", wash: "rgba(196,18,48,.07)",
+  axis: "#c9c9cb", pre: "#8a8b8f", accent: "#c41230", context: "#4a4b4e", wash: "rgba(196,18,48,.07)",
   sensor: { vision: "#257de0", hybrid: "#f47230", fusion: "#00b894" },               // validated: all-pairs CVD ΔE ≥ 12.6
   outcome: { all_weather: "#00575a", conditions: "#7fbcbd", clear_only: "#c9c9cb", suspended: "#c41230" },
   level: { shown: "#00575a", partly: "#2f8f90", not_yet: "#7fbcbd" },                // validated one-hue ordinal ramp
 };
+// Text color that stays readable on each fill, for labels drawn inside bars.
 const INK_ON = { "#00575a": "#ffffff", "#2f8f90": "#ffffff", "#c41230": "#ffffff", "#7fbcbd": "#0b0b0b", "#c9c9cb": "#0b0b0b",
                  "#257de0": "#ffffff", "#f47230": "#0b0b0b", "#00b894": "#0b0b0b" };
 
+/* ---------------------------------------------------------------- number formats ("—" for a missing value) */
+
+/** A share as a whole percent: 0.404 -> "40%". */
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
+/** A change in shares as signed percentage points: 0.213 -> "+21 pts". */
 const pts = (x) => (x == null ? "—" : `${x >= 0 ? "+" : "−"}${Math.abs(Math.round(x * 100))} pts`);
-const money = (x) => (x == null ? "—" : x >= 100 ? `$${Math.round(x).toLocaleString()}` : x >= 1 ? `$${x.toFixed(2)}` : `$${x.toFixed(2)}`);
+/** Dollars: whole dollars with separators from $100 up, cents below. */
+const money = (x) => (x == null ? "—" : x >= 100 ? `$${Math.round(x).toLocaleString()}` : `$${x.toFixed(2)}`);
+/** Minutes, rounded. */
 const mins = (x) => (x == null ? "—" : `${Math.round(x)} min`);
+/** A section label with a short semester, for narrow charts: "45-884 A · Spring 2026" -> "45-884 A · S26". */
 const shortSection = (s) => s.replace(/(Spring|Summer|Fall) \d{2}(\d{2})$/, (m, season, yy) => ({ Spring: "S", Summer: "U", Fall: "F" }[season] + yy));
+/** A label with its first letter lower-cased, so it reads mid-sentence in a chart title. */
+const lowerFirst = (s) => s.replace(/^./, (c) => c.toLowerCase());
 
 /* ---------------------------------------------------------------- loading */
 
+/** Fetch analytics for the current source and filters, then draw them. Sample data is the default. */
 async function loadAnalytics() {
   const host = $("#analytics");
   if (!host) return;
   if (!AN.source) {
     let saved = null;
-    try { saved = sessionStorage.getItem("fog_an_source"); } catch (e) {}
+    try { saved = sessionStorage.getItem("fog_an_source"); } catch (e) { /* storage blocked: use the default */ }
     AN.source = saved || "sample";
   }
   host.innerHTML = `<div class="an-loading muted">Loading class analytics…</div>`;
   const q = new URLSearchParams({ source: AN.source, course: AN.course, semester: AN.semester });
-  const r = await fetch(`/api/admin/analytics?${q}`, { headers: { "X-Admin-Key": KEY } });
+  const r = await adminFetch(`/api/admin/analytics?${q}`);
   if (!r.ok) { host.innerHTML = `<p class="err">Couldn't load analytics (${r.status}).</p>`; return; }
   AN.data = await r.json();
   drawAnalytics();
 }
 
+/** Switch between "sample" and "real" data. The filters reset because the two have different sections. */
 function setSource(source) {
   AN.source = source; AN.course = ""; AN.semester = "";
-  try { sessionStorage.setItem("fog_an_source", source); } catch (e) {}
+  try { sessionStorage.setItem("fog_an_source", source); } catch (e) { /* only remembered until reload */ }
   loadAnalytics();
 }
 
 /* ---------------------------------------------------------------- page */
 
+/** Draw the header, filters and sample-data note, then every chapter (or the empty state). */
 function drawAnalytics() {
   const d = AN.data, host = $("#analytics");
   const sample = d.source === "sample";
@@ -80,48 +95,90 @@ function drawAnalytics() {
   if (d.n_runs) { plotAll(d); bindProjection(d); }
 }
 
+/** Shown on "Your classes" before any student has played. */
 const emptyState = () => `<div class="card an-empty"><h3>No runs yet</h3>
   <p>When students play, their learning gains, choices and costs appear here. Until then, <button class="linkish" data-src="sample">explore the sample data</button> to see what you'll get.</p></div>`;
 
+/** The KPI strip and every chapter, as HTML. The charts are drawn into it afterwards by plotAll(). */
 function body(d) {
   return `${kpiStrip(d)}
-  ${chapter("Learning", "Did students get better at the decisions the game teaches? Pre and post checks are five scored items each.",
-    figure("fDumbbell", learningTitle(d), "Average share of check items right, before and after the game, by section", { span: 7, legend: legend([["Before the game", C.pre, "dot"], ["After", C.accent, "dot"]]) }, tableDumbbell(d))
+  ${learningChapter(d)}
+  ${timeChapter(d)}
+  ${outcomesChapter(d)}
+  ${decisionsChapter(d)}
+  ${investigationChapter(d)}
+  ${rubricChapter(d)}
+  ${costChapter(d)}`;
+}
+
+/** Pre/post checks: gains by section, confidence intervals, gains by objective and mastery. */
+function learningChapter(d) {
+  const beforeAfter = (before) => legend([[before, C.pre, "dot"], ["After", C.accent, "dot"]]);
+  return chapter("Learning", "Did students get better at the decisions the game teaches? Pre and post checks are five scored items each.",
+    figure("fDumbbell", learningTitle(d), "Average share of check items right, before and after the game, by section", { span: 7, legend: beforeAfter("Before the game") }, tableDumbbell(d))
     + figure("fForest", `Mean gain ${pts(d.learning.overall.mean)} (95% CI ${pts(d.learning.overall.lo)} to ${pts(d.learning.overall.hi)})`,
       "Gain per student, percentage points, with 95% confidence intervals", { span: 5 }, tableForest(d))
-    + figure("fLo", loTitle(d), "Share of items right for each learning objective (LO 5 is scored in the debrief)", { span: 6, legend: legend([["Before", C.pre, "dot"], ["After", C.accent, "dot"]]) }, tableLo(d))
-    + figure("fMastery", masteryTitle(d), "Final-screen status for each objective, share of students who reached the debrief", { span: 6, legend: legend([["Shown", C.level.shown], ["Partly", C.level.partly], ["Not yet", C.level.not_yet]]) }, tableMastery(d)))}
-  ${chapter("Time and completion", "How long the game takes and where students stop.",
+    + figure("fLo", loTitle(d), "Share of items right for each learning objective (LO 5 is scored in the debrief)", { span: 6, legend: beforeAfter("Before") }, tableLo(d))
+    + figure("fMastery", masteryTitle(d), "Final-screen status for each objective, share of students who reached the debrief", { span: 6, legend: legend([["Shown", C.level.shown], ["Partly", C.level.partly], ["Not yet", C.level.not_yet]]) }, tableMastery(d)));
+}
+
+/** Where students stop, and how long the game takes. */
+function timeChapter(d) {
+  return chapter("Time and completion", "How long the game takes and where students stop.",
     figure("fFunnel", funnelTitle(d), "Students reaching each part of the game", { span: 6 }, tableFunnel(d))
     + figure("fHist", `A typical game takes ${mins(d.time.median)}`, "Minutes from sign-in to the final screen, students who finished", { span: 6 }, tableHist(d.time.histogram, "Minutes"))
     + figure("fBoxSection", "Time by section", "Minutes to finish; box = middle half of students, line = median", { span: 6 }, tableBox(d.time.by_course, "section"))
-    + figure("fBoxOutcome", timeOutcomeTitle(d), "Minutes to finish, by the city's permit decision", { span: 6 }, tableBox(d.time.by_outcome, "label")))}
-  ${chapter("Outcomes", "The city's audit and the company's year.",
+    + figure("fBoxOutcome", timeOutcomeTitle(d), "Minutes to finish, by the city's permit decision", { span: 6 }, tableBox(d.time.by_outcome, "label")));
+}
+
+/** The permit decision, final cash and rider rating. */
+function outcomesChapter(d) {
+  return chapter("Outcomes", "The city's audit and the company's year.",
     figure("fMix", mixTitle(d), "Permit decision after the year, share of students who finished, by section", { span: 12, legend: legend(d.outcomes.order.map((o) => [d.outcomes.labels[o], C.outcome[o]])) }, tableMix(d))
     + figure("fCash", `Students finish with ${money(d.outcomes.cash_median)}M in cash at the median`, "Final cash, $ millions (the company starts with $10M)", { span: 6 }, tableHist(d.outcomes.cash, "Cash ($M)"))
-    + figure("fRating", `Median rider rating ${d.outcomes.rating_median?.toFixed(2) ?? "—"}`, "Final rider rating (stars)", { span: 6 }, tableHist(d.outcomes.rating, "Rating")))}
-  ${chapter("Decisions", "What students actually set each quarter, and what it got them.",
-    figure("fScatter", "Better sensors let students relax the threshold and still clear 95%", "Each dot is one student-quarter run on fog nights: the threshold they set and the true share of real people double-checked", { span: 12, legend: legend(Object.entries(d.decisions.stack_labels).map(([k, l]) => [l, C.sensor[k], "dot"])) }, tableScatter(d))
-    + figure("fStack", stackTitle(d), "Sensor suite in use each quarter (upgrades take effect the quarter after purchase)", { span: 4, legend: legend(Object.entries(d.decisions.stack_labels).map(([k, l]) => [l, C.sensor[k]])) }, tableStack(d))
+    + figure("fRating", `Median rider rating ${d.outcomes.rating_median?.toFixed(2) ?? "—"}`, "Final rider rating (stars)", { span: 6 }, tableHist(d.outcomes.rating, "Rating")));
+}
+
+/** Thresholds against true recall, sensor upgrades, team size and replay review. */
+function decisionsChapter(d) {
+  // The same sensor legend twice: dots for the scatter plot, squares for the stacked columns.
+  const sensorLegend = (shape) => legend(Object.entries(d.decisions.stack_labels).map(([k, l]) => [l, C.sensor[k], shape]));
+  return chapter("Decisions", "What students actually set each quarter, and what it got them.",
+    figure("fScatter", "Better sensors let students relax the threshold and still clear 95%", "Each dot is one student-quarter run on fog nights: the threshold they set and the true share of real people double-checked", { span: 12, legend: sensorLegend("dot") }, tableScatter(d))
+    + figure("fStack", stackTitle(d), "Sensor suite in use each quarter (upgrades take effect the quarter after purchase)", { span: 4, legend: sensorLegend() }, tableStack(d))
     + figure("fTeam", teamTitle(d), "Remote-assist operators staffed; line = median, band = middle half", { span: 4 }, tableTeam(d))
-    + figure("fReplay", replayTitle(d), "Share renewed for all weather, by quarters paid for replay review", { span: 4 }, tableReplay(d)))}
-  ${chapter("Investigation", "Interviews are where students find the numbers.",
+    + figure("fReplay", replayTitle(d), "Share renewed for all weather, by quarters paid for replay review", { span: 4 }, tableReplay(d)));
+}
+
+/** Facts found in interviews against outcomes and gains, and who students talk to. */
+function investigationChapter(d) {
+  return chapter("Investigation", "Interviews are where students find the numbers.",
     figure("fFactsOutcome", factsTitle(d), "Share renewed for all weather, by facts found in interviews", { span: 4 }, tableFacts(d, "all_weather"))
     + figure("fFactsGain", "…and learned more", "Mean pre-to-post gain, percentage points, by facts found", { span: 4 }, tableFacts(d, "gain"))
-    + figure("fPeople", peopleTitle(d), "Share of students who interviewed each person", { span: 4 }, tablePeople(d)))}
-  ${chapter("The board debrief", "The AI board scores two answers on three dimensions, 0 to 2 each.",
-    figure("fRubric", rubricTitle(d), "Mean rubric score by section (0-2)", { span: 12 }, tableRubric(d)))}
-  ${chapter("Cost", "What the AI costs to run, and how close you get to the daily limit.",
+    + figure("fPeople", peopleTitle(d), "Share of students who interviewed each person", { span: 4 }, tablePeople(d)));
+}
+
+/** The board's rubric scores by section. */
+function rubricChapter(d) {
+  return chapter("The board debrief", "The AI board scores two answers on three dimensions, 0 to 2 each.",
+    figure("fRubric", rubricTitle(d), "Mean rubric score by section (0-2)", { span: 12 }, tableRubric(d)));
+}
+
+/** Daily spend against the limit, the class-cost projection, and spend by service and section. */
+function costChapter(d) {
+  return chapter("Cost", "What the AI costs to run, and how close you get to the daily limit.",
     figure("fDaily", dailyTitle(d), `Spend per day students played, with the daily limit ($${d.cost.daily_limit})`, { span: 8 }, tableDaily(d))
     + projectionCard(d)
     + figure("fParts", partsTitle(d), "Total spend by service and model", { span: 6 }, tableParts(d))
-    + figure("fPerSection", perSectionTitle(d), "All AI spend in the section ÷ students who started", { span: 6 }, tablePerSection(d)))}`;
+    + figure("fPerSection", perSectionTitle(d), "All AI spend in the section ÷ students who started", { span: 6 }, tablePerSection(d)));
 }
 
+/** A chapter: a ruled heading with a one-line deck, then a 12-column grid of figures. */
 function chapter(title, deck, inner) {
   return `<section class="an-chapter"><div class="an-chead"><h3>${title}</h3><p class="muted">${deck}</p></div><div class="an-grid">${inner}</div></section>`;
 }
 
+/** One chart card: a title that states the finding, a subtitle, an optional legend, the plot area and its table. */
 function figure(id, title, sub, opts, table) {
   return `<figure class="viz card" style="grid-column: span ${opts.span || 6}" id="${id}">
     <figcaption><h4>${esc(title)}</h4><p>${esc(sub)}</p></figcaption>${opts.legend || ""}
@@ -129,11 +186,13 @@ function figure(id, title, sub, opts, table) {
     <details class="vtable"><summary>Table</summary>${table}</details></figure>`;
 }
 
+/** A legend from [label, color, shape] items; shape is "dot" or the default square. */
 function legend(items) {
   return `<ul class="legend">${items.map(([label, color, shape]) =>
     `<li><span class="key ${shape || "sq"}" style="background:${color}"></span>${esc(label)}</li>`).join("")}</ul>`;
 }
 
+/** Six headline numbers across the top. */
 function kpiStrip(d) {
   const k = d.kpis;
   const tile = (label, value, note) => `<div class="kpi"><div class="kpi-l">${label}</div><div class="kpi-v num">${value}</div><div class="kpi-n">${note}</div></div>`;
@@ -148,28 +207,33 @@ function kpiStrip(d) {
 
 /* ---------------------------------------------------------------- titles that state the finding */
 
+/** How many sections improved, and which gained most. */
 function learningTitle(d) {
   const rows = d.learning.by_course;
   if (!rows.length) return "Learning gains appear once students finish";
   const up = rows.filter((r) => r.post > r.pre).length;
   return `${up === rows.length ? "Every section" : `${up} of ${rows.length} sections`} improved; ${rows[0].section} gained most (${pts(rows[0].gain.mean)})`;
 }
+/** The objective with the biggest pre-to-post gain. */
 function loTitle(d) {
   const lo = [...d.learning.by_lo].sort((a, b) => (b.post - b.pre) - (a.post - a.pre));
-  return lo.length ? `Biggest gain: ${lo[0].label.replace(/^./, (c) => c.toLowerCase())} (${pts(lo[0].post - lo[0].pre)})` : "Gains by objective";
+  return lo.length ? `Biggest gain: ${lowerFirst(lo[0].label)} (${pts(lo[0].post - lo[0].pre)})` : "Gains by objective";
 }
+/** The objectives most and least often marked "shown". */
 function masteryTitle(d) {
   const m = d.learning.mastery.filter((x) => x.n);
   if (!m.length) return "Objective mastery appears after the debrief";
   const s = [...m].sort((a, b) => b.shown / b.n - a.shown / a.n);
-  return `Strongest: ${s[0].label.replace(/^./, (c) => c.toLowerCase())}; weakest: ${s[s.length - 1].label.replace(/^./, (c) => c.toLowerCase())}`;
+  return `Strongest: ${lowerFirst(s[0].label)}; weakest: ${lowerFirst(s[s.length - 1].label)}`;
 }
+/** The finish rate and the step where the most students drop out. */
 function funnelTitle(d) {
   const f = d.funnel, start = f[0].count || 1;
   let worst = null;
   for (let i = 1; i < f.length; i++) { const drop = f[i - 1].count - f[i].count; if (!worst || drop > worst.drop) worst = { drop, at: f[i].label }; }
-  return `${pct(f[f.length - 1].count / start)} finish; the biggest drop comes just before the ${worst.at.replace(/^./, (c) => c.toLowerCase())}`;
+  return `${pct(f[f.length - 1].count / start)} finish; the biggest drop comes just before the ${lowerFirst(worst.at)}`;
 }
+/** Whether all-weather students took longer than suspended ones (under 5 minutes apart counts as no real difference). */
 function timeOutcomeTitle(d) {
   const b = d.time.by_outcome, aw = b.find((x) => x.outcome === "all_weather"), sus = b.find((x) => x.outcome === "suspended");
   if (!aw || !sus) return "Time by permit decision";
@@ -177,6 +241,7 @@ function timeOutcomeTitle(d) {
   return Math.abs(gap) < 5 ? `Time barely predicts the outcome: medians differ by ${Math.abs(gap)} min`
     : `All-weather students took ${Math.abs(gap)} min ${gap > 0 ? "longer" : "less"} than suspended ones`;
 }
+/** The all-weather rate overall and the section that led. */
 function mixTitle(d) {
   const mix = d.outcomes.mix;
   if (!mix.length) return "Permit outcomes appear after the audit";
@@ -184,27 +249,33 @@ function mixTitle(d) {
   const best = [...mix].sort((a, b) => share(b) - share(a))[0];
   return `${pct(d.kpis.all_weather)} renewed for all weather; ${best.section} led at ${pct(share(best))}`;
 }
+/** The share running upgraded sensors by Q4. */
 function stackTitle(d) {
   const q4 = d.decisions.stack_mix[3], n = q4.vision + q4.hybrid + q4.fusion;
   return n ? `By Q4, ${pct((q4.hybrid + q4.fusion) / n)} had upgraded sensors` : "Sensor choices";
 }
+/** The largest median team and the quarter it happens in. */
 function teamTitle(d) {
   const t = d.decisions.team.filter((x) => x.median != null);
   return t.length ? `Teams peak at ${Math.round(Math.max(...t.map((x) => x.median)))} operators in Q${t.reduce((a, b) => (b.median > a.median ? b : a)).quarter}` : "Team size";
 }
+/** All-weather rates with replay review every quarter vs never. */
 function replayTitle(d) {
   const r = d.decisions.replay;
   if (r.length < 2) return "Replay review and the audit";
   return `Replay every quarter: ${pct(r[r.length - 1].all_weather)} all-weather vs ${pct(r[0].all_weather)} with none`;
 }
+/** The all-weather rate for students who found the most facts (the next chart's title finishes the sentence). */
 function factsTitle(d) {
   const f = d.investigation.by_facts;
   return f.length > 1 ? `Students who found 12+ facts renewed all-weather ${pct(f[f.length - 1].all_weather)} of the time…` : "Facts found and outcomes";
 }
+/** The character students interview least (the list arrives sorted, most interviewed first). */
 function peopleTitle(d) {
   const p = d.investigation.people;
   return p.length ? `${p[p.length - 1].name.split(" ")[0]} is the least-interviewed character (${pct(p[p.length - 1].share)})` : "Who students interview";
 }
+/** The weakest rubric dimension, averaged over every answer (sections weighted by their answer counts). */
 function rubricTitle(d) {
   const g = d.rubric.grid;
   if (!g.length) return "Debrief rubric scores appear after the board debrief";
@@ -212,25 +283,31 @@ function rubricTitle(d) {
   const lo = [...dims].sort((a, b) => a.mean - b.mean)[0];
   return `"${lo.label}" is the weakest dimension (${lo.mean.toFixed(2)} of 2)`;
 }
+/** The busiest day's spend as a share of the daily limit. */
 function dailyTitle(d) {
   const days = d.cost.daily;
   if (!days.length) return "No AI spend yet";
   const peak = days.reduce((a, b) => (b.cost > a.cost ? b : a));
   return `Peak day: ${money(peak.cost)} (${pct(peak.cost / d.cost.daily_limit)} of the daily limit)`;
 }
+/** The biggest single cost (the list arrives sorted, largest first). */
 function partsTitle(d) {
   const p = d.cost.by_part, total = p.reduce((s, x) => s + x.cost, 0);
   return p.length ? `${partName(p[0])} is ${pct(p[0].cost / total)} of all spend` : "Where the money goes";
 }
+/** The most expensive section per student (sorted by the server). */
 function perSectionTitle(d) {
   const r = d.cost.per_course;
   return r.length ? `Most expensive: ${r[0].section} at ${money(r[0].per_student)} per student` : "Cost per student by section";
 }
+/** A plain name for what an API call was for. */
 const partName = (p) => `${{ interview: "Interviews", debrief: "Board debrief", mentor: "Sam (mentor)", tts: "Character voices", stt: "Speech to text" }[p.purpose] || p.purpose}`;
+/** A readable model name: "claude-haiku-4-5" -> "Claude Haiku 4.5", "eleven_flash_v2_5" -> "ElevenLabs Flash". */
 const modelName = (m) => m.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " $1.$2").replace("eleven_flash_v2_5", "ElevenLabs Flash").replace("eleven_multilingual_v2", "ElevenLabs Multilingual").replace("scribe_v2", "ElevenLabs Scribe").replace(/\b(haiku|sonnet|opus|fable)\b/, (w) => w[0].toUpperCase() + w.slice(1));
 
 /* ---------------------------------------------------------------- the projection card */
 
+/** "What will my class cost?": a class-size input whose answer bindProjection() fills in. */
 function projectionCard(d) {
   const s = d.cost.per_run_stats;
   return `<div class="card viz proj" style="grid-column: span 4">
@@ -239,6 +316,7 @@ function projectionCard(d) {
     <div class="proj-out" id="projOut"></div>` : `<p class="muted">Appears once students finish.</p>`}</div>`;
 }
 
+/** Recompute the projected class cost, and its share of the daily limit, as the class size changes. */
 function bindProjection(d) {
   const s = d.cost.per_run_stats, input = $("#projN");
   if (!s || !input) return;
@@ -258,7 +336,9 @@ function bindProjection(d) {
 
 /* ---------------------------------------------------------------- tables (the accessible view of every chart) */
 
+/** A plain table from a header list and rows of values (every value is escaped). */
 const table = (head, rows) => `<table class="audit"><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+// One table per chart, named after its figure: tableDumbbell is the "Table" view of #fDumbbell, and so on.
 const tableDumbbell = (d) => table(["Section", "Students", "Before", "After", "Gain"], d.learning.by_course.map((r) => [r.section, r.n, pct(r.pre), pct(r.post), pts(r.gain.mean)]));
 const tableForest = (d) => table(["Section", "Gain", "95% CI low", "95% CI high"], d.learning.by_course.map((r) => [r.section, pts(r.gain.mean), pts(r.gain.lo), pts(r.gain.hi)]));
 const tableLo = (d) => table(["Objective", "Before", "After"], d.learning.by_lo.map((r) => [`LO${r.lo} ${r.label}`, pct(r.pre), pct(r.post)]));
@@ -283,18 +363,24 @@ const tablePerSection = (d) => table(["Section", "Students", "Total", "Per stude
 
 /* ---------------------------------------------------------------- SVG primitives */
 
+/** A linear scale from the data range [d0, d1] to the pixel range [r0, r1]. */
 const lin = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / ((d1 - d0) || 1)) * (r1 - r0);
+/** A round tick step (1, 2, 5 or 10 times a power of ten) giving about `count` ticks over `span`. */
 function step(span, count) {
   const raw = span / Math.max(1, count), mag = 10 ** Math.floor(Math.log10(raw || 1)), e = raw / mag;
   return mag * (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1);
 }
+/** Tick values on round numbers from lo to hi. The 1e-9 nudges absorb floating-point error at the ends. */
 function ticks(lo, hi, count = 5) {
   const s = step(hi - lo, count), out = [];
   for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + 1e-9; v += s) out.push(+v.toFixed(10));
   return out;
 }
+/** The opening <svg> tag, labeled for screen readers. */
 const svgOpen = (w, h, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">`;
+/** An SVG text label; o.anchor, o.cls, o.fill and o.base set alignment, class, color and baseline. */
 const text = (x, y, s, o = {}) => `<text x="${x}" y="${y}" ${o.anchor ? `text-anchor="${o.anchor}"` : ""} class="${o.cls || "tick"}" ${o.fill ? `fill="${o.fill}"` : ""} ${o.base ? `dominant-baseline="${o.base}"` : ""}>${esc(s)}</text>`;
+/** The attribute that gives a mark its hover tooltip. */
 const tip = (s) => `data-tip="${esc(s)}"`;
 
 /** A horizontal bar from x0 to x1 with a 4px rounded data end (square at the baseline). */
@@ -311,29 +397,37 @@ function colV(x, y1, w, y0, r = 4) {
 }
 /** A block with all four corners rounded (segments of a 100% bar, heatmap cells). */
 const block = (x, y, w, h, r = 4) => (w <= 0 ? "" : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(r, w / 2)}"`);
+/** Whether a plot is too narrow for full-length row labels. */
 const narrow = (el) => el.clientWidth < 560;
 /** Row labels shorten on narrow screens ("45-884 A · S26"). */
 const fit = (el, label) => (narrow(el) ? shortSection(String(label)) : label);
+/** The row-label column's width: as asked for, but at most 118px on narrow screens. */
+const labelWidth = (el, labelW) => (narrow(el) ? Math.min(labelW, 118) : labelW);
+/** A rough text width in pixels (about 0.56em per character), to decide whether a label fits inside a bar. */
 const textWidth = (s, size = 12) => String(s).length * size * 0.56;
+/** A right-aligned row label ending at x. */
+const rowLabel = (x, y, label) => text(x, y, label, { anchor: "end", base: "middle", cls: "rowlabel" });
 
+/** Vertical gridlines with tick labels below, for a horizontal value axis. */
 function xAxis(x, ts, y0, y1, fmt) {
   return ts.map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="${y0}" y2="${y1}" class="gridline"/>${text(x(v), y1 + 16, fmt(v), { anchor: "middle" })}`).join("");
 }
+/** Horizontal gridlines with tick labels on the left, for a vertical value axis. */
 function yAxis(y, ts, x0, x1, fmt) {
   return ts.map((v) => `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" class="gridline"/>${text(x0 - 8, y(v), fmt(v), { anchor: "end", base: "middle" })}`).join("");
 }
 
 /* ---------------------------------------------------------------- chart forms */
 
-/** Before → after per row. */
+/** Before → after per row: a gray dot, a connecting line and a red dot, with a label at the right end. */
 function dumbbell(el, rows, { fmt = pct, labelW = 190 } = {}) {
-  const W = el.clientWidth, rowH = 32, top = 24, H = top + rows.length * rowH + 26, L = narrow(el) ? Math.min(labelW, 118) : labelW, R = 56;
+  const W = el.clientWidth, rowH = 32, top = 24, H = top + rows.length * rowH + 26, L = labelWidth(el, labelW), R = 56;
   const lo = Math.max(0, Math.floor(Math.min(...rows.map((r) => r.a)) * 10) / 10 - 0.1), hi = Math.min(1, Math.ceil(Math.max(...rows.map((r) => r.b)) * 10) / 10 + 0.05);
   const x = lin(lo, hi, L, W - R), ts = ticks(lo, hi, 5);
   let s = svgOpen(W, H, "Before and after") + xAxis(x, ts, top, H - 26, fmt);
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
-    s += text(L - 12, y, fit(el, r.label), { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - 12, y, fit(el, r.label));
     s += `<line x1="${x(r.a)}" x2="${x(r.b)}" y1="${y}" y2="${y}" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round"/>`;
     s += `<circle cx="${x(r.a)}" cy="${y}" r="5.5" fill="${C.pre}" stroke="#fff" stroke-width="2" ${tip(r.tipA)}/>`;
     s += `<circle cx="${x(r.b)}" cy="${y}" r="6.5" fill="${C.accent}" stroke="#fff" stroke-width="2" ${tip(r.tipB)}/>`;
@@ -356,7 +450,7 @@ function forest(el, rows, overall) {
   }
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
-    s += text(L - 10, y, shortSection(r.label), { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - 10, y, shortSection(r.label));
     if (r.lo != null) s += `<line x1="${x(r.lo)}" x2="${x(r.hi)}" y1="${y}" y2="${y}" stroke="${C.context}" stroke-width="2" stroke-linecap="round"/>`;
     s += `<circle cx="${x(r.mean)}" cy="${y}" r="5.5" fill="${C.accent}" stroke="#fff" stroke-width="2" ${tip(`${r.label}\nGain ${pts(r.mean)}\n95% CI ${pts(r.lo)} to ${pts(r.hi)}\n${r.n} students`)}/>`;
     s += text(W - R + 10, y, `${pts(r.mean)}`, { base: "middle", cls: "endlabel" });
@@ -366,12 +460,12 @@ function forest(el, rows, overall) {
 
 /** 100% bars, one row per group, segments labeled inside when they fit. */
 function stacked100(el, rows, keys, { labelW = 190, barH: bh = 26 } = {}) {
-  const W = el.clientWidth, gap = 12, H = rows.length * (bh + gap) + 4, L = narrow(el) ? Math.min(labelW, 118) : labelW, R = 8;
+  const W = el.clientWidth, gap = 12, H = rows.length * (bh + gap) + 4, L = labelWidth(el, labelW), R = 8;
   const x = lin(0, 1, L, W - R);
   let s = svgOpen(W, H, "Shares");
   rows.forEach((r, i) => {
     const y = i * (bh + gap) + 2, total = keys.reduce((t, k) => t + (r[k.id] || 0), 0) || 1;
-    s += text(L - 12, y + bh / 2, fit(el, r.label), { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - 12, y + bh / 2, fit(el, r.label));
     let acc = 0;
     keys.forEach((k) => {
       const v = (r[k.id] || 0) / total; if (!v) return;
@@ -404,15 +498,15 @@ function histogramChart(el, bins, { fmtX = (v) => v, marker, color = C.context, 
   el.innerHTML = s + "</svg>";
 }
 
-/** Horizontal box plots. */
+/** Horizontal box plots: whisker min to max, box for the middle half, red tick at the median. */
 function boxRows(el, rows, key, { fmt = (v) => Math.round(v), labelW = 190 } = {}) {
-  const W = el.clientWidth, rowH = 30, T = 6, H = T + rows.length * rowH + 26, L = narrow(el) ? Math.min(labelW, 118) : labelW, R = 46;
+  const W = el.clientWidth, rowH = 30, T = 6, H = T + rows.length * rowH + 26, L = labelWidth(el, labelW), R = 46;
   const lo = Math.min(...rows.map((r) => r.min)), hi = Math.max(...rows.map((r) => r.max));
   const x = lin(Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10, L, W - R), ts = ticks(Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10, 6);
   let s = svgOpen(W, H, "Box plots") + xAxis(x, ts, T, H - 26, fmt);
   rows.forEach((r, i) => {
     const y = T + i * rowH + rowH / 2;
-    s += text(L - 12, y, fit(el, r[key]), { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - 12, y, fit(el, r[key]));
     s += `<line x1="${x(r.min)}" x2="${x(r.max)}" y1="${y}" y2="${y}" stroke="#bdbdbd" stroke-width="1.5"/>`;
     s += `${block(x(r.q1), y - 8, Math.max(2, x(r.q3) - x(r.q1)), 16)} fill="#e4e4e6" ${tip(`${r[key]}\nMedian ${fmt(r.median)} · middle half ${fmt(r.q1)}–${fmt(r.q3)}\nRange ${fmt(r.min)}–${fmt(r.max)} · ${r.n} students`)}/>`;
     s += `<line x1="${x(r.median)}" x2="${x(r.median)}" y1="${y - 9}" y2="${y + 9}" stroke="${C.accent}" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -424,13 +518,13 @@ function boxRows(el, rows, key, { fmt = (v) => Math.round(v), labelW = 190 } = {
 
 /** Horizontal bars with values at the tip (optional avatar per row). */
 function barsH(el, rows, { fmt = pct, max, labelW = 190, color = C.context, avatars = false } = {}) {
-  const W = el.clientWidth, rowH = avatars ? 40 : 30, H = rows.length * rowH + 4, L = narrow(el) ? Math.min(labelW, 118) : labelW, R = 64, bh = 14;
+  const W = el.clientWidth, rowH = avatars ? 40 : 30, H = rows.length * rowH + 4, L = labelWidth(el, labelW), R = 64, bh = 14;
   const x = lin(0, max ?? Math.max(...rows.map((r) => r.value)), L, W - R);
   let s = svgOpen(W, H, "Bars");
   rows.forEach((r, i) => {
     const y = i * rowH + rowH / 2;
     if (avatars) s += `<image href="/img/${r.avatar}" x="${L - 40}" y="${y - 15}" width="30" height="30" clip-path="circle(15px at 15px 15px)"/>`;
-    s += text(L - (avatars ? 50 : 12), y, r.label, { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - (avatars ? 50 : 12), y, r.label);
     s += `<path d="${barH(L, y - bh / 2, x(r.value), bh)}" fill="${r.color || color}" ${tip(r.tip || `${r.label}: ${fmt(r.value)}`)}/>`;
     s += text(x(r.value) + 8, y, fmt(r.value), { base: "middle", cls: "endlabel" });
   });
@@ -520,13 +614,14 @@ function scatter(el, points, permit) {
 function heatmap(el, rows, dims, max) {
   const W = el.clientWidth, L = narrow(el) ? 118 : 200, T = 30, cellH = 30, gap = 2, H = T + rows.length * (cellH + gap);
   const cw = (W - L) / dims.length;
-  const shade = (v) => { const t = Math.max(0, Math.min(1, v / max)); const a = [227, 241, 241], b = [0, 87, 90];
-    return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",")})`; };
+  // Blend from a pale teal (0) to the darkest teal (max), channel by channel.
+  const shade = (v) => { const t = Math.max(0, Math.min(1, v / max)); const pale = [227, 241, 241], dark = [0, 87, 90];
+    return `rgb(${pale.map((c, i) => Math.round(c + (dark[i] - c) * t)).join(",")})`; };
   let s = svgOpen(W, H, "Rubric heatmap");
   dims.forEach((d, j) => { s += text(L + j * cw + cw / 2, T - 12, d.label, { anchor: "middle", cls: "rowlabel" }); });
   rows.forEach((r, i) => {
     const y = T + i * (cellH + gap);
-    s += text(L - 12, y + cellH / 2, fit(el, r.section), { anchor: "end", base: "middle", cls: "rowlabel" });
+    s += rowLabel(L - 12, y + cellH / 2, fit(el, r.section));
     dims.forEach((d, j) => {
       const v = r[d.id], fill = shade(v);
       s += `${block(L + j * cw + 1, y, cw - 2, cellH)} fill="${fill}" ${tip(`${r.section}\n${d.label}: ${v.toFixed(2)} of ${max} (${r.n} answers)`)}/>`;
@@ -546,6 +641,7 @@ function dailyChart(el, days, limit) {
   days.forEach((d, i) => {
     const x0 = L + band * i + (band - w) / 2, hot = d.cost > 0.8 * limit;
     s += `<path d="${colV(x0, y(d.cost), w, y(0))}" fill="${hot ? C.accent : C.context}" ${tip(`${d.date}: ${money(d.cost)}\n${pct(d.cost / limit)} of the daily limit`)}/>`;
+    // Label the axis once per month, at the first day played in it.
     const month = d.date.slice(0, 7);
     if (month !== lastMonth) { s += text(x0, H - B + 16, new Date(d.date + "T12:00").toLocaleDateString(undefined, { month: "short", year: "2-digit" })); lastMonth = month; }
   });
@@ -558,72 +654,98 @@ function dailyChart(el, days, limit) {
 
 /* ---------------------------------------------------------------- drawing everything */
 
+/** Draw every chart into its figure. Charts measure their figure, so this runs after the HTML is in the page (and on resize). */
 function plotAll(d) {
-  const P = (id) => $(`#${id} .plot`);
-  const L = d.learning;
-  if (L.by_course.length) {
-    dumbbell(P("fDumbbell"), L.by_course.map((r) => ({ label: r.section, a: r.pre, b: r.post, end: pct(r.post),
-      tipA: `${r.section}\nBefore: ${pct(r.pre)} right`, tipB: `${r.section}\nAfter: ${pct(r.post)} right\n${r.n} students`})));
-    forest(P("fForest"), L.by_course.map((r) => ({ label: r.section, mean: r.gain.mean, lo: r.gain.lo, hi: r.gain.hi, n: r.n })), L.overall);
-  } else ["fDumbbell", "fForest"].forEach((id) => empty(P(id), "Needs students who finished both checks."));
-  if (L.by_lo.length) dumbbell(P("fLo"), L.by_lo.map((r) => ({ label: `LO${r.lo} ${r.label}`, a: r.pre, b: r.post, end: pts(r.post - r.pre),
-    tipA: `LO${r.lo} before: ${pct(r.pre)}`, tipB: `LO${r.lo} after: ${pct(r.post)}` })), { labelW: 170 });
-  else empty(P("fLo"), "Needs students who finished both checks.");
-  if (L.mastery.some((m) => m.n)) stacked100(P("fMastery"), L.mastery.map((m) => ({ label: `LO${m.lo} ${m.label}`, ...m })),
-    [{ id: "shown", label: "Shown", color: C.level.shown }, { id: "partly", label: "Partly", color: C.level.partly }, { id: "not_yet", label: "Not yet", color: C.level.not_yet }], { labelW: 170 });
-  else empty(P("fMastery"), "Appears after students reach the debrief.");
-
-  const start = d.funnel[0].count || 1;
-  barsH(P("fFunnel"), d.funnel.map((f, i) => ({ label: f.label, value: f.count / start, color: i === d.funnel.length - 1 ? C.accent : C.context,
-    tip: `${f.label}: ${f.count} students (${pct(f.count / start)} of starters)` })), { max: 1, labelW: 120 });
-  if (d.time.by_course.length) {
-    histogramChart(P("fHist"), d.time.histogram, { fmtX: (v) => v, marker: { value: d.time.median, label: `Median ${mins(d.time.median)}` } });
-    boxRows(P("fBoxSection"), d.time.by_course, "section");
-    boxRows(P("fBoxOutcome"), d.time.by_outcome, "label", { labelW: 150 });
-  } else ["fHist", "fBoxSection", "fBoxOutcome"].forEach((id) => empty(P(id), "Appears once students finish."));
-
-  const O = d.outcomes;
-  if (O.mix.length) {
-    stacked100(P("fMix"), O.mix.map((m) => ({ label: m.section, ...m })), O.order.map((o) => ({ id: o, label: O.labels[o], color: C.outcome[o] })), { labelW: 200 });
-    histogramChart(P("fCash"), O.cash, { fmtX: (v) => `$${v}`, marker: { value: O.cash_median, label: `Median $${O.cash_median.toFixed(1)}M` }, every: 4 });
-    histogramChart(P("fRating"), O.rating, { fmtX: (v) => v.toFixed(1), marker: { value: O.rating_median, label: `Median ${O.rating_median.toFixed(2)}` }, every: 4 });
-  } else ["fMix", "fCash", "fRating"].forEach((id) => empty(P(id), "Appears after the city's audit."));
-
-  const D = d.decisions, sensors = Object.entries(D.stack_labels).map(([id, label]) => ({ id, label, color: C.sensor[id] }));
-  if (D.points.length) {
-    scatter(P("fScatter"), D.points, D.permit_recall);
-    stackedColumns(P("fStack"), D.stack_mix, sensors);
-    lineBand(P("fTeam"), D.team);
-  } else ["fScatter", "fStack", "fTeam"].forEach((id) => empty(P(id), "Appears once students play a quarter."));
-  if (D.replay.length) columns(P("fReplay"), D.replay.map((r) => ({ label: `${r.replays}`, value: r.all_weather, n: r.n, tip: `${r.replays} replay quarters: ${pct(r.all_weather)} all weather (${r.n} students)` })),
-    { highlight: D.replay.length - 1, max: 1 });
-  else empty(P("fReplay"), "Appears after the audit.");
-
-  const I = d.investigation;
-  if (I.by_facts.length) {
-    columns(P("fFactsOutcome"), I.by_facts.map((r) => ({ label: r.label, value: r.all_weather, n: r.n, tip: `${r.label} facts: ${pct(r.all_weather)} all weather (${r.n})` })), { highlight: I.by_facts.length - 1, max: 1 });
-    columns(P("fFactsGain"), I.by_facts.map((r) => ({ label: r.label, value: r.gain, n: r.n, tip: `${r.label} facts: mean gain ${pts(r.gain)}` })), { highlight: I.by_facts.length - 1, signed: true });
-  } else ["fFactsOutcome", "fFactsGain"].forEach((id) => empty(P(id), "Appears after the audit."));
-  barsH(P("fPeople"), I.people.map((p) => ({ label: p.name.split(" ")[0], value: p.share, avatar: p.avatar, tip: `${p.name}, ${p.role}: ${pct(p.share)} of students` })),
-    { max: 1, labelW: 120, avatars: true });
-
-  if (d.rubric.grid.length) heatmap(P("fRubric"), d.rubric.grid, d.rubric.dimensions, d.rubric.max);
-  else empty(P("fRubric"), "Appears after the board debrief.");
-
-  const K = d.cost;
-  if (K.daily.length) {
-    dailyChart(P("fDaily"), K.daily, K.daily_limit);
-    const total = K.by_part.reduce((s, p) => s + p.cost, 0);
-    barsH(P("fParts"), K.by_part.slice(0, 8).map((p, i) => ({ label: `${partName(p)} · ${modelName(p.model)}`, value: p.cost, color: i === 0 ? C.accent : C.context,
-      tip: `${partName(p)} on ${modelName(p.model)}: ${money(p.cost)} (${pct(p.cost / total)})` })), { fmt: money, labelW: 250 });
-    barsH(P("fPerSection"), K.per_course.map((r) => ({ label: r.section, value: r.per_student, tip: `${r.section}: ${money(r.per_student)} per student\n${money(r.total)} for ${r.students} students` })), { fmt: money });
-  } else ["fDaily", "fParts", "fPerSection"].forEach((id) => empty(P(id), "No AI spend yet."));
+  plotLearning(d.learning);
+  plotTime(d);
+  plotOutcomes(d.outcomes);
+  plotDecisions(d.decisions);
+  plotInvestigation(d.investigation);
+  if (d.rubric.grid.length) heatmap(plotEl("fRubric"), d.rubric.grid, d.rubric.dimensions, d.rubric.max);
+  else empty(plotEl("fRubric"), "Appears after the board debrief.");
+  plotCost(d.cost);
 }
 
+/** The plot area of figure `id`. */
+const plotEl = (id) => $(`#${id} .plot`);
+/** A short note in place of a chart that has no data yet. */
 const empty = (el, msg) => { el.innerHTML = `<p class="muted small an-none">${esc(msg)}</p>`; };
+/** The same note in several figures. */
+const emptyAll = (ids, msg) => ids.forEach((id) => empty(plotEl(id), msg));
+
+/** Learning chapter: gains by section, the forest plot, gains by objective, mastery. */
+function plotLearning(L) {
+  if (L.by_course.length) {
+    dumbbell(plotEl("fDumbbell"), L.by_course.map((r) => ({ label: r.section, a: r.pre, b: r.post, end: pct(r.post),
+      tipA: `${r.section}\nBefore: ${pct(r.pre)} right`, tipB: `${r.section}\nAfter: ${pct(r.post)} right\n${r.n} students`})));
+    forest(plotEl("fForest"), L.by_course.map((r) => ({ label: r.section, mean: r.gain.mean, lo: r.gain.lo, hi: r.gain.hi, n: r.n })), L.overall);
+  } else emptyAll(["fDumbbell", "fForest"], "Needs students who finished both checks.");
+  if (L.by_lo.length) dumbbell(plotEl("fLo"), L.by_lo.map((r) => ({ label: `LO${r.lo} ${r.label}`, a: r.pre, b: r.post, end: pts(r.post - r.pre),
+    tipA: `LO${r.lo} before: ${pct(r.pre)}`, tipB: `LO${r.lo} after: ${pct(r.post)}` })), { labelW: 170 });
+  else empty(plotEl("fLo"), "Needs students who finished both checks.");
+  if (L.mastery.some((m) => m.n)) stacked100(plotEl("fMastery"), L.mastery.map((m) => ({ label: `LO${m.lo} ${m.label}`, ...m })),
+    [{ id: "shown", label: "Shown", color: C.level.shown }, { id: "partly", label: "Partly", color: C.level.partly }, { id: "not_yet", label: "Not yet", color: C.level.not_yet }], { labelW: 170 });
+  else empty(plotEl("fMastery"), "Appears after students reach the debrief.");
+}
+
+/** Time chapter: the funnel (always drawn), the time histogram and the two box plots. */
+function plotTime(d) {
+  const start = d.funnel[0].count || 1;
+  barsH(plotEl("fFunnel"), d.funnel.map((f, i) => ({ label: f.label, value: f.count / start, color: i === d.funnel.length - 1 ? C.accent : C.context,
+    tip: `${f.label}: ${f.count} students (${pct(f.count / start)} of starters)` })), { max: 1, labelW: 120 });
+  if (d.time.by_course.length) {
+    histogramChart(plotEl("fHist"), d.time.histogram, { fmtX: (v) => v, marker: { value: d.time.median, label: `Median ${mins(d.time.median)}` } });
+    boxRows(plotEl("fBoxSection"), d.time.by_course, "section");
+    boxRows(plotEl("fBoxOutcome"), d.time.by_outcome, "label", { labelW: 150 });
+  } else emptyAll(["fHist", "fBoxSection", "fBoxOutcome"], "Appears once students finish.");
+}
+
+/** Outcomes chapter: permit mix by section, final cash and rider rating. */
+function plotOutcomes(O) {
+  if (O.mix.length) {
+    stacked100(plotEl("fMix"), O.mix.map((m) => ({ label: m.section, ...m })), O.order.map((o) => ({ id: o, label: O.labels[o], color: C.outcome[o] })), { labelW: 200 });
+    histogramChart(plotEl("fCash"), O.cash, { fmtX: (v) => `$${v}`, marker: { value: O.cash_median, label: `Median $${O.cash_median.toFixed(1)}M` }, every: 4 });
+    histogramChart(plotEl("fRating"), O.rating, { fmtX: (v) => v.toFixed(1), marker: { value: O.rating_median, label: `Median ${O.rating_median.toFixed(2)}` }, every: 4 });
+  } else emptyAll(["fMix", "fCash", "fRating"], "Appears after the city's audit.");
+}
+
+/** Decisions chapter: threshold vs recall, sensor mix, team size and replay review. */
+function plotDecisions(D) {
+  const sensors = Object.entries(D.stack_labels).map(([id, label]) => ({ id, label, color: C.sensor[id] }));
+  if (D.points.length) {
+    scatter(plotEl("fScatter"), D.points, D.permit_recall);
+    stackedColumns(plotEl("fStack"), D.stack_mix, sensors);
+    lineBand(plotEl("fTeam"), D.team);
+  } else emptyAll(["fScatter", "fStack", "fTeam"], "Appears once students play a quarter.");
+  if (D.replay.length) columns(plotEl("fReplay"), D.replay.map((r) => ({ label: `${r.replays}`, value: r.all_weather, n: r.n, tip: `${r.replays} replay quarters: ${pct(r.all_weather)} all weather (${r.n} students)` })),
+    { highlight: D.replay.length - 1, max: 1 });
+  else empty(plotEl("fReplay"), "Appears after the audit.");
+}
+
+/** Investigation chapter: facts found against outcome and gain, and who gets interviewed (always drawn). */
+function plotInvestigation(I) {
+  if (I.by_facts.length) {
+    columns(plotEl("fFactsOutcome"), I.by_facts.map((r) => ({ label: r.label, value: r.all_weather, n: r.n, tip: `${r.label} facts: ${pct(r.all_weather)} all weather (${r.n})` })), { highlight: I.by_facts.length - 1, max: 1 });
+    columns(plotEl("fFactsGain"), I.by_facts.map((r) => ({ label: r.label, value: r.gain, n: r.n, tip: `${r.label} facts: mean gain ${pts(r.gain)}` })), { highlight: I.by_facts.length - 1, signed: true });
+  } else emptyAll(["fFactsOutcome", "fFactsGain"], "Appears after the audit.");
+  barsH(plotEl("fPeople"), I.people.map((p) => ({ label: p.name.split(" ")[0], value: p.share, avatar: p.avatar, tip: `${p.name}, ${p.role}: ${pct(p.share)} of students` })),
+    { max: 1, labelW: 120, avatars: true });
+}
+
+/** Cost chapter: daily spend, spend by service and model (top 8), and cost per student by section. */
+function plotCost(K) {
+  if (K.daily.length) {
+    dailyChart(plotEl("fDaily"), K.daily, K.daily_limit);
+    const total = K.by_part.reduce((s, p) => s + p.cost, 0);
+    barsH(plotEl("fParts"), K.by_part.slice(0, 8).map((p, i) => ({ label: `${partName(p)} · ${modelName(p.model)}`, value: p.cost, color: i === 0 ? C.accent : C.context,
+      tip: `${partName(p)} on ${modelName(p.model)}: ${money(p.cost)} (${pct(p.cost / total)})` })), { fmt: money, labelW: 250 });
+    barsH(plotEl("fPerSection"), K.per_course.map((r) => ({ label: r.section, value: r.per_student, tip: `${r.section}: ${money(r.per_student)} per student\n${money(r.total)} for ${r.students} students` })), { fmt: money });
+  } else emptyAll(["fDaily", "fParts", "fPerSection"], "No AI spend yet.");
+}
 
 /* ---------------------------------------------------------------- tooltip */
 
+/** Show the shared tooltip near the pointer, flipped left or up when it would run off the window. */
 function showTip(e, s) {
   let t = $("#vizTip");
   if (!t) { t = document.createElement("div"); t.id = "vizTip"; t.setAttribute("role", "tooltip"); document.body.appendChild(t); }
@@ -635,7 +757,11 @@ function showTip(e, s) {
   if (y + h > innerHeight - 8) y = e.clientY - h - pad;
   t.style.left = `${x}px`; t.style.top = `${y}px`;
 }
+/** Hide the tooltip. */
 function hideTip() { const t = $("#vizTip"); if (t) t.hidden = true; }
+
+// One page-wide listener instead of one per mark: any [data-tip] inside a chart shows its text.
+// The scatter plot is skipped because it runs its own nearest-dot hover. The guard keeps node tests DOM-free.
 let anResize = null;
 if (typeof document !== "undefined") {
   document.addEventListener("mousemove", (e) => {
@@ -643,6 +769,7 @@ if (typeof document !== "undefined") {
     if (el && el.closest(".viz")) showTip(e, el.getAttribute("data-tip"));
     else if (!e.target.closest?.(".scatter-dots")) hideTip();
   });
+  // Charts are sized in pixels from their figure, so redraw them (debounced) when the window changes size.
   window.addEventListener("resize", () => { clearTimeout(anResize); anResize = setTimeout(() => { if (AN.data?.n_runs) plotAll(AN.data); }, 150); });
 }
 

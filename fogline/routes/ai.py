@@ -123,7 +123,7 @@ def debrief_step(run_id: str, body: Answer):
     run = get_run(run_id)
     if run["phase"] != "debrief":
         raise HTTPException(400, "Not in debrief")
-    deb = run.setdefault("debrief", {"turns": [], "scores": [], "verdict": None})
+    deb = debrief.debrief_record(run)
     if body.answer.strip():
         deb["turns"].append({"role": "student", "text": body.answer.strip()})
     turn = debrief.next_step(run)

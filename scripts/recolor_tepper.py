@@ -23,23 +23,34 @@ RED_FILES = ("car-", "logo")
 def neutral(hexc: str) -> str:
     """Blue-grays become a neutral gray of the same lightness; saturated accent colors are left alone."""
     r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    if s > 0.45 and not (0.5 < h < 0.75):      # a real accent color, not a blue-gray
+    hue, _lightness, saturation = colorsys.rgb_to_hls(r, g, b)
+    if saturation > 0.45 and not (0.5 < hue < 0.75):      # a real accent color, not a blue-gray
         return hexc
-    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    v = round(lum * 255)
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b     # perceived brightness (Rec. 709 weights)
+    v = round(luminance * 255)
     return f"#{v:02x}{v:02x}{v:02x}"
 
 
-for path in glob.glob(os.path.join(IMG, "*.svg")):
-    name = os.path.basename(path)
-    svg = open(path).read()
+def recolor(name: str, svg: str) -> str:
+    """Every #rrggbb color in one SVG mapped to the palette (car and logo files get the red accents)."""
+    def replace(match: re.Match) -> str:
+        color = match.group(0).lower()
+        if name.startswith(RED_FILES) and color in RED_ACCENT:
+            return RED_ACCENT[color]
+        return FIXED.get(color) or neutral(color)
+    return re.sub(r"#[0-9a-fA-F]{6}\b", replace, svg)
 
-    def sub(m):
-        c = m.group(0).lower()
-        if name.startswith(RED_FILES) and c in RED_ACCENT:
-            return RED_ACCENT[c]
-        return FIXED.get(c) or neutral(c)
 
-    open(path, "w").write(re.sub(r"#[0-9a-fA-F]{6}\b", sub, svg))
-    print("recolored", name)
+def main():
+    """Recolor every SVG in public/img in place."""
+    for path in glob.glob(os.path.join(IMG, "*.svg")):
+        name = os.path.basename(path)
+        with open(path) as f:
+            svg = f.read()
+        with open(path, "w") as f:
+            f.write(recolor(name, svg))
+        print("recolored", name)
+
+
+if __name__ == "__main__":
+    main()

@@ -9,7 +9,7 @@
 
 const JINGLE = [523.25, 659.25, 783.99, 1046.5];   // C5 E5 G5 C6: a quick rising arpeggio
 const CONFETTI_COLORS = ["#c41230", "#fdb515", "#008f91", "#ffffff", "#6d6e71"];
-let audioContext = null;
+let audioContext = null;   // created on first use (browsers allow audio only after a click)
 
 /** Celebrate a finished step at `target` with a short message. */
 function celebrate(target, message) {
@@ -20,7 +20,7 @@ function celebrate(target, message) {
 
 /** A bright four-note arpeggio, skipped when the student chose "Sound off". */
 function playJingle() {
-  if (loadSetting("fog_intro_muted") === "1") return;
+  if (soundIsOff()) return;
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
     const start = audioContext.currentTime + 0.02;
@@ -43,12 +43,12 @@ function playJingle() {
 function burstConfetti(target) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const el = typeof target === "string" ? $(target) : target;
-  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const box = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };   // no target: the screen's center
+  const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
   for (let i = 0; i < 60; i++) {
     const bit = document.createElement("i");
     bit.className = "confetti";
-    const angle = Math.random() * Math.PI * 2, distance = 80 + Math.random() * 170;
+    const angle = Math.random() * Math.PI * 2, distance = 80 + Math.random() * 170;   // the CSS animation flies each piece out, up and down
     bit.style.cssText = `left:${cx}px;top:${cy}px;background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]};`
       + `--dx:${Math.cos(angle) * distance}px;--dy:${Math.sin(angle) * distance - 120}px;--rot:${Math.random() * 720 - 360}deg;`
       + `animation-delay:${Math.random() * 80}ms`;
