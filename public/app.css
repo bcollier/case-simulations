@@ -1,4 +1,4 @@
-/* The Fog Line. Palette: Pittsburgh at night — river-fog grays, sodium-lamp amber, river teal, brick. */
+/* The Fog Line. CMU/Tepper palette (brand.cmu.edu): Carnegie Red, black, Iron Gray, Steel Gray; Teal and Gold Thread as accents. */
 :root {
   /* Carnegie Mellon / Tepper core palette (brand.cmu.edu): Carnegie Red leads; black and grays support.
      Teal Thread and Gold Thread appear only as small accents (good / unknown). */
@@ -405,3 +405,9 @@ main { min-height: calc(100vh - 64px); }
 .outcome.conditions, .outcome.clear_only { background: #6b4a00; }
 .btn.ghost { box-shadow: inset 0 0 0 2px currentColor; }
 .hero::before { background: linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.65) 38%, rgba(0,0,0,0) 70%); }
+.intro.setup { place-items: center; grid-template-rows: 1fr; }
+.setup-card { position: relative; z-index: 2; background: #fff; color: var(--ink); border-radius: var(--r-lg); padding: 28px 30px; max-width: 620px; width: 100%; border-top: 6px solid var(--red); animation: pop .35s ease both; }
+.setup-icon { width: 56px; height: 56px; }
+.setup-q { font-weight: 700; margin: 16px 0 8px; }
+.tiles.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .tiles.two { grid-template-columns: 1fr; } }
