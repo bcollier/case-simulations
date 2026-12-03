@@ -7,6 +7,7 @@ STT: POST https://api.elevenlabs.io/v1/speech-to-text, multipart: file, model_id
      (scribe_v2; checked against elevenlabs.io/docs Dec 2026); JSON with "text".
 The student's audio goes to ElevenLabs for transcription only; nothing else about them is sent.
 """
+import re
 import time
 
 import httpx
@@ -36,12 +37,24 @@ def _extension(content_type: str) -> str:
     return next((ext for marker, ext in AUDIO_EXTENSIONS if marker in content_type), "wav")
 
 
+_UNITS = {"K": "thousand", "M": "million", "B": "billion"}
+_MONEY_SHORT = re.compile(r"(\$)?(\d+(?:[.,]\d+)?)\s?([KMB])\b")
+
+
+def speakable(text: str) -> str:
+    """Spell out shorthand a voice would read letter by letter: "$2.1M" -> "2.1 million dollars"."""
+    def expand(m):
+        dollar, number, unit = m.groups()
+        return f"{number} {_UNITS[unit]}" + (" dollars" if dollar else "")
+    return _MONEY_SHORT.sub(expand, text)
+
+
 def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> bytes:
     """Speak `text` in `voice_id`; returns MP3 bytes. Logs characters and cost on `run`."""
     voice_model = settings.model_for("voice_model")
     if not available() or not voice_id:
         raise SpeechError("Voice is not configured")
-    started, text = time.time(), text[:MAX_TTS_CHARS]
+    started, text = time.time(), speakable(text)[:MAX_TTS_CHARS]
     try:
         r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": "mp3_44100_128"},
                        headers={"xi-api-key": config.ELEVENLABS_API_KEY, "content-type": "application/json"},

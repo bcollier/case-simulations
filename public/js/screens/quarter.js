@@ -129,7 +129,7 @@ function priceTag(k) {
   if (k === "none") return "";
   if (k === "fog_data") return `<span class="price">${money(S.constants.label_cost)}${K.label_needs_fog ? " · only if you run on fog nights" : ""}</span>`;
   const perCar = k === "radar" ? K.radar_per_car : K.lidar_per_car;
-  if (!perCar) return `<span class="price unknown">Price unknown: ask Kenji</span>`;
+  if (!perCar) return `<span class="price unknown">Price unknown: ask Yuki</span>`;
   const downtime = k === "lidar" && K.lidar_downtime ? " · a quarter of the fleet in the shop next quarter" : "";
   return `<span class="price">${money(perCar * cars)} for the fleet${downtime}</span>`;
 }
@@ -219,7 +219,7 @@ const operatorsHint = (pv) => pv.capacity != null && pv.operators_needed_at_perm
 function renderSpend(D, Q) {
   const K = V.known, cars = V.state.cars;
   const rows = [["Remote-assist team", K.operator_cost ? D.team * K.operator_cost : null, "marco"],
-                ["Upgrade", upgradeCost(D, K, cars), "kenji"],
+                ["Upgrade", upgradeCost(D, K, cars), "yuki"],
                 ["Replay review", D.measure === "replay" ? S.constants.replay_cost : 0]];
   if (D.fog_service === "operate" && lastPreview) rows.push(["Slower trips from checks", K.check_cost ? Math.round(lastPreview.flags * Q.fog_nights * K.check_cost) : null, "marco"]);
   if (D.fog_service === "pause") rows.push(["Fares lost on fog nights", K.pause_per_car_night ? K.pause_per_car_night * cars * Q.fog_nights : null, "ingrid"]);

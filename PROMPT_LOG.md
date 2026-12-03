@@ -1017,6 +1017,22 @@ whether to upgrade should be specific whether to upgrade our sensor sweet
 
 **What came back:** Renamed to 'Whether to upgrade our sensor suite' (radar or lidar on every car, with labeling fog footage as the smaller option), and the decision card to 'Upgrade the sensor suite'.
 
+### 109. Wed 2026-12-02: replace Kenji
+
+```
+I don't like Kenji's voice, either user a different voice or make a differnet character (try asian female voice?)
+```
+
+**What came back:** Kenji became Yuki Tanaka, a Japanese sales engineer at Hikari Sensors with the same role and facts (radar and lidar prices, lidar's price drop, retrofit downtime, the lidar commission). She speaks with 'Lia', a calm Japanese-accented English voice from the ElevenLabs library, has a new photo-style portrait, and three newly recorded greetings. Every mention of Kenji (code, tests, design doc, the secret cheat sheet) was updated.
+
+### 110. Wed 2026-12-02: say 'million', not 'M'
+
+```
+the voice just 2.1 "M" instead of million
+```
+
+**What came back:** Before any live reply is spoken, shorthand is spelled out: '$2.1M' is read as '2.1 million dollars' and '$840K' as '840 thousand dollars'. The written text on screen stays short. Pre-recorded narration had no shorthand. A test covers it.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
