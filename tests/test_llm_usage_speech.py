@@ -143,3 +143,10 @@ def test_stt_returns_trimmed_text_and_logs_audio_seconds(monkeypatch, voice_key)
 def test_stt_rejects_long_recordings(voice_key):
     with pytest.raises(speech.SpeechError):
         speech.stt(b"x" * (speech.MAX_AUDIO_BYTES + 1), "audio/webm")
+
+
+def test_voice_reads_money_shorthand_in_full():
+    from fogline.speech import speakable
+    assert speakable("about $2.1M for your 140 cars") == "about 2.1 million dollars for your 140 cars"
+    assert speakable("roughly $840K for the fleet") == "roughly 840 thousand dollars for the fleet"
+    assert speakable("4,200 checks, 95%, Q2 and $15,000 per car") == "4,200 checks, 95%, Q2 and $15,000 per car"

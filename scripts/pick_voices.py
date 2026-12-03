@@ -19,7 +19,7 @@ WANT = {
     "dana": {"gender": "female", "age": "middle_aged", "accents": ["british", "african"], "words": "warm precise professional"},
     "marco": {"gender": "male", "age": "middle_aged", "accents": ["latin american", "mexican", "spanish"], "words": "calm practical"},
     "priya": {"gender": "female", "age": "middle_aged", "accents": ["indian"], "words": "clear professional"},
-    "kenji": {"gender": "male", "age": "young", "accents": ["japanese"], "words": "friendly professional"},
+    "yuki": {"gender": "male", "age": "young", "accents": ["japanese"], "words": "friendly professional"},
     "ingrid": {"gender": "female", "age": "old", "accents": ["swedish", "norwegian", "scandinavian", "danish"], "words": "calm authoritative"},
 }
 

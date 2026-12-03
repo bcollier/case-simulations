@@ -120,7 +120,7 @@ EVIDENCE_CARDS = [
      "conditions": "40 fog nights in your winter pilot.",
      "note": "Only about 1 in 250 sightings that skip a double-check turns into a reported close call. A clean log can hide hundreds of unchecked sightings. It isn't the same as meeting the permit."},
     {"id": "lidar_price", "title": "Lidar prices have fallen about 60% in three years",
-     "source": "Industry market report", "key": "rely", "advisor": "kenji",
+     "source": "Industry market report", "key": "rely", "advisor": "yuki",
      "decision": "You may buy better sensors. Would you budget an upgrade around this trend?",
      "who": "An independent market research firm.",
      "counts": "The average price per lidar unit sold to carmakers, across many buyers.",
@@ -140,7 +140,7 @@ OPENING_PLAN = {
 
 # Interviewable characters. Voices: ElevenLabs Voice Library voices matched on gender and accent
 # (scripts/pick_voices.py), chosen 2026-12-02: Ingrid=Nina (Swedish), Dana=Sally Ford (British),
-# Marco=Mauricio (Latin American), Priya=Tripti (Indian), Kenji=Taro (Japanese); Sam=Joe Davis (American).
+# Marco=Mauricio (Latin American), Priya=Tripti (Indian), Yuki=Lia (Japanese-accented English); Sam=Joe Davis (American).
 # "facts" the character shares freely; "secrets" only when the student asks
 # about that topic specifically. Secret ids unlock numbers on the decision screen.
 CHARACTERS = [
@@ -151,7 +151,7 @@ CHARACTERS = [
      "facts": [
          "You hired the student as Head of Autonomy after the Hot Metal Bridge near-miss.",
          "The company has $10M in cash and 140 cars. The city permit comes up for renewal after Q4.",
-         "She expects the student to talk to Marco, Dana, Priya and Kenji before deciding anything.",
+         "She expects the student to talk to Marco, Dana, Priya and Yuki before deciding anything.",
      ],
      "secrets": {
          "pause_cost": "Fog nights fall in the evening peak. Pausing costs about $200 in fares per car per fog night: roughly $250K in Q1 and $310K in Q4.",
@@ -201,10 +201,10 @@ CHARACTERS = [
          "incident_undercount": "Only about 1 in 250 unchecked sightings of a person turns into a reported close call. A clean incident log can hide a check rate below 95%.",
          "pause_rule": "If the company pauses fog-night service in Q4, the city can only renew the permit for clear weather.",
      }},
-    {"id": "kenji", "name": "Kenji Watanabe", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
-     "avatar": "avatar-kenji.jpg", "gender": "male", "accent": "japanese", "origin": "Japanese, based in Tokyo, often in Detroit",
-     "voice_id": "UznIBkKIQe3ZG2tGydre",
-     "persona": "Polite, enthusiastic about his products, honest when pressed. Steers toward lidar, which pays him commission; admits radar is the better value for some fleets if asked directly.",
+    {"id": "yuki", "name": "Yuki Tanaka", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
+     "avatar": "avatar-yuki.jpg", "gender": "female", "accent": "japanese", "origin": "Japanese, based in Tokyo, often in Detroit",
+     "voice_id": "u6a6bRv82Zfi9NzoIqvt",
+     "persona": "Polite, enthusiastic about her products, honest when pressed. Steers toward lidar, which pays her commission; admits radar is the better value for some fleets if asked directly.",
      "facts": [
          "Hikari sells radar and lidar retrofits for robotaxi fleets.",
          "Upgrades take effect the quarter after purchase.",
@@ -228,13 +228,13 @@ LEADS = [
     {"id": "board", "quarter": 0, "to": "ingrid", "informs": "fog_service",
      "ask": "Come talk to me about what the board will be looking for, and what it would mean to stop driving on foggy nights.",
      "secrets": ["pause_cost", "board_criteria"]},
-    {"id": "prices", "quarter": 0, "to": "kenji", "informs": "invest",
-     "ask": "Kenji sells radar and lidar. Before you buy anything, find out what it would really cost us. He's a salesman, so listen carefully.",
+    {"id": "prices", "quarter": 0, "to": "yuki", "informs": "invest",
+     "ask": "Yuki sells radar and lidar. Before you buy anything, find out what it would really cost us. She's in sales, so listen carefully.",
      "secrets": ["radar_price", "lidar_price_drop"]},
     {"id": "audit", "quarter": 2, "to": "priya", "informs": "measure",
      "ask": "Our insurer wants to know our real safety record in fog. Find out how the city is going to judge us.",
      "secrets": ["audit_method", "incident_undercount"]},
-    {"id": "retrofit", "quarter": 2, "to": "kenji", "informs": "invest",
+    {"id": "retrofit", "quarter": 2, "to": "yuki", "informs": "invest",
      "ask": "Lidar just got cheaper. Find out what a retrofit would do to the fleet while it's happening.",
      "secrets": ["lidar_downtime"]},
     {"id": "data", "quarter": 3, "to": "dana", "informs": "invest",
@@ -348,7 +348,7 @@ GREETINGS = {
     "priya": ["Good afternoon. I'm happy to explain how the city sees things, but I can't make your decisions for you. What would you like to know?",
               "Hello. Thanks for coming in person. That's more than most companies do. What can I help with?",
               "Welcome. My job is to look out for the people of Pittsburgh, so I'll be straight with you. What's on your mind?"],
-    "kenji": ["Hello, hello! So nice to finally meet you. I think we can do great things for your fleet. What are you looking for?",
+    "yuki": ["Hello, hello! So nice to finally meet you. I think we can do great things for your fleet. What are you looking for?",
               "Thank you for making time! I just flew in from Detroit, and I have lots to show you. What would be most useful?",
               "Ah, welcome! I hear the fog has been tough this season. How can Hikari help?"],
     "mentor": ["Hey there, it's Sam. No such thing as a dumb question in here. Where are you stuck?",

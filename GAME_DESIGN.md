@@ -35,7 +35,7 @@ Sign-in with a name or a class code → sound and type-or-talk setup → Ingrid'
 | Marco Ruiz | Remote-assist operations lead | Mexican, from Monterrey | Checks one operator can clear; operator cost; what a stall does |
 | Dana Osei | Head of perception | Ghanaian-British, London | False alarms at 95% for cameras, radar and lidar; when labeled fog data helps; statistic traps |
 | Priya Raman | City permit officer | Indian-American | How the audit counts misses; how much incident reports undercount; what pausing in Q4 means |
-| Kenji Watanabe | Sensor sales engineer (Hikari) | Japanese, Tokyo | Radar price; lidar price drop in Q2; lidar retrofit downtime; earns commission on lidar |
+| Yuki Tanaka | Sensor sales engineer (Hikari) | Japanese, Tokyo | Radar price; lidar price drop in Q2; lidar retrofit downtime; earns commission on lidar |
 
 **Ways to talk:** type; type and listen (ElevenLabs voice per character); or talk, with a live transcript (ElevenLabs speech-to-text). Avatars are generated with OpenAI's image API.
 

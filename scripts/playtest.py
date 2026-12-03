@@ -39,7 +39,7 @@ def strategy(rng: random.Random, n: int) -> dict:
                               ["radar", "fog_data", "none", "fog_data"], ["fog_data", "fog_data", "fog_data", "none"]]),
         "pause": [rng.random() < 0.12 for _ in range(4)],
         "measure": rng.choice(["incidents", "replay", "mixed"]),
-        "interviews": rng.sample(["marco", "dana", "ingrid", "kenji", "priya"], k=rng.randint(0, 4)),
+        "interviews": rng.sample(["marco", "dana", "ingrid", "yuki", "priya"], k=rng.randint(0, 4)),
         "name": f"Tester {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(n - 1) % 26]}",
     }
 
@@ -48,7 +48,7 @@ QUESTIONS = {
     "marco": "I'm sizing the team for Q1. How many flags can one operator answer on a fog night, and what does an operator cost?",
     "dana": "How many flags do the cameras send at 95%, and what would radar or lidar change in false alarms?",
     "ingrid": "What would pausing fog nights cost us, and how will the board judge the year?",
-    "kenji": "What does a radar retrofit cost per car, and what is the lidar price now?",
+    "yuki": "What does a radar retrofit cost per car, and what is the lidar price now?",
     "priya": "How will the city audit the 95% rule? Do incident reports count everything?",
 }
 

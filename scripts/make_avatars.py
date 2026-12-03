@@ -27,8 +27,8 @@ PEOPLE = {
              "trimmed beard, navy work shirt with sleeves rolled, a slim headset resting around his neck.",
     "priya": "An Indian-American woman in her mid 40s, a city government permit officer. Shoulder-length dark hair, "
              "navy blazer over a light blouse, a simple city ID badge on a lanyard.",
-    "kenji": "A Japanese man in his mid 30s, a sensor-company sales engineer. Neat short black hair, "
-             "light gray suit jacket, open-collar white shirt, no tie.",
+    "yuki": "A Japanese woman in her mid 30s, a sensor-company sales engineer. Shoulder-length straight black hair, "
+            "light gray tailored jacket over a white blouse, small silver earrings, friendly confident smile.",
     "ingrid": "A Norwegian woman in her late 50s, board chair of a startup. Silver-blond hair in a neat bob, "
               "black tailored blazer, small pearl earrings.",
     "sam": "A Black American man in his early 60s, a retired transportation-safety director who now mentors new executives. "

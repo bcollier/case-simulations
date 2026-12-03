@@ -55,7 +55,7 @@ def test_model_reveals_are_filtered_to_this_character_and_capped_at_one(monkeypa
     monkeypatch.setattr(llm, "json_call", fake)
     run = new_run()
     out = characters.chat(run, "marco", "capacity and cost?")
-    assert out["reply"] == "Sure." and out["revealed"] == ["op_cost"]   # radar_price is Kenji's
+    assert out["reply"] == "Sure." and out["revealed"] == ["op_cost"]   # radar_price is Yuki's
     assert seen["purpose"] == "interview:marco"
 
 
@@ -71,7 +71,7 @@ def test_conversation_opened_by_a_greeting_starts_with_a_user_turn(monkeypatch):
 def test_notebook_entries_carry_labels_and_who_said_it():
     run = new_run(notebook=["op_capacity", "radar_price"])
     entries = {e["id"]: e for e in characters.notebook_entries(run)}
-    assert entries["op_capacity"]["who"] == "marco" and entries["radar_price"]["who"] == "kenji"
+    assert entries["op_capacity"]["who"] == "marco" and entries["radar_price"]["who"] == "yuki"
     assert entries["op_capacity"]["label"] == FACT_LABELS["op_capacity"]
 
 
