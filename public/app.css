@@ -381,3 +381,5 @@ main { min-height: calc(100vh - 64px); }
 @keyframes bpIn { from { opacity: 0; transform: translateX(-30px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes bpNudge { 50% { transform: translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .bigpoint, .bp-arrow { animation: none; } }
+.notebook { padding-left: 18px; } .notebook li span { color: var(--muted); font-weight: 400; font-size: 13px; }
+.msg .found { font-weight: 700; }

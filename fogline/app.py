@@ -382,6 +382,18 @@ def admin_summary(request: Request):
             "prices": {"anthropic_per_million": {m: {"input": p[0], "output": p[1]} for m, p in usage.ANTHROPIC_PRICES.items()}}}
 
 
+@app.get("/api/admin/runs/{run_id}")
+def admin_run(run_id: str, request: Request):
+    """Everything said in one run: interviews, mentor and the board debrief."""
+    _admin(request)
+    run = _get(run_id)
+    return {"id": run["id"], "andrew_id": run.get("andrew_id"), "course": run.get("course"), "phase": run.get("phase"),
+            "plan": run.get("plan"), "evidence": run.get("evidence"), "notebook": characters.notebook_entries(run),
+            "chats": {characters.BY_ID[c]["name"]: t for c, t in run.get("chats", {}).items() if c in characters.BY_ID},
+            "mentor": run.get("mentor", []), "debrief": (run.get("debrief") or {}).get("turns", []),
+            "verdict": (run.get("debrief") or {}).get("verdict"), "notes": [q["decision"].get("note", "") for q in run.get("quarters", [])]}
+
+
 @app.get("/api/admin/export.csv", response_class=PlainTextResponse)
 def export(request: Request, key: str = ""):
     _admin(request, key)

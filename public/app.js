@@ -372,13 +372,14 @@ function investigate() {
     </div>
     <div class="stack">
       <div class="card" id="people"><h3>People you can interview</h3>${S.characters.map(personHtml).join("")}</div>
-      <div class="card"><h3>Your notebook</h3>${notebookHtml()}</div>
+      <div class="card" id="notebook"><h3>Your notebook</h3>${notebookHtml()}</div>
     </div></div></div>`;
   bindPeople();
   folder();
   planCard(ratedAll);
   if (!invGuided && (!V.chats || !Object.keys(V.chats).length)) { invGuided = true; coach([
     { target: "#leads", text: "Start here. Ingrid has listed who you should talk to and what to ask them. When someone tells you a number, it shows up on your decision screen.", next: "Next" },
+    { target: "#notebook", text: "This is your notebook. When someone tells you something useful, it's saved here automatically, and any number appears on your decision screen. Until you find a number, the decision screen shows a question mark and who to ask.", next: "Next" },
     { target: "#people", text: "Click Interview to talk to anyone on the list. You can type, listen to their answers, or talk out loud. Ask specific questions, because people won't volunteer everything they know.", next: "Next" },
     { target: "#folder", text: "Your board gave you a folder of claims about self-driving cars. Dana will walk you through one famous claim first, showing how to check who measured it, what it counts and under what conditions. Then you'll judge four on your own.", next: "Next" },
     { target: "#mentorBtn", text: "If you get stuck, click here to ask your mentor, Sam. Sam knows how the game works and can help you figure out what to do next.", next: "Let's go" },
@@ -418,8 +419,8 @@ function leadHtml(l) {
 const personHtml = (c) => `<div class="person">${avatar(c.id, 48)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.role)} · ${esc(c.org)}</small></div><button class="btn small ghost" data-talk="${c.id}">Interview</button></div>`;
 function bindPeople(root = document) { $$("[data-talk]", root).forEach((b) => b.onclick = () => openDrawer({ kind: "character", id: b.dataset.talk })); }
 function notebookHtml() {
-  if (!V.notes.length) return `<p class="muted small">Facts you learn in interviews land here, and the numbers appear on your decision screen.</p>`;
-  return `<ul class="notebook">${V.notes.map((n) => `<li><span>${esc(n.name.split(" ")[0])}:</span> ${esc(n.text)}</li>`).join("")}</ul>`;
+  if (!V.notes.length) return `<p class="muted small">Empty for now. When someone tells you something useful in an interview, it's saved here, and any number they give you appears on your decision screen. Numbers you haven't found show as question marks.</p>`;
+  return `<ul class="notebook">${V.notes.map((n) => `<li><b>${esc(n.label)}</b> <span>(from ${esc(n.name.split(" ")[0])})</span><br>${esc(n.text)}</li>`).join("")}</ul>`;
 }
 let exampleSeen = false;
 function folder() {
@@ -734,7 +735,7 @@ function renderDrawer() {
   const lead = !isMentor && V.leads.find((l) => l.to === st.id && !l.done);
   D.innerHTML = `<div class="dhead">${avatar(isMentor ? "mentor" : c.id, 72)}<div><b style="font-family:var(--display);font-size:20px">${esc(c.name)}</b><small>${esc(c.role)}${c.org ? " · " + esc(c.org) : ""}</small></div><button class="x" id="dx" aria-label="Close">×</button></div>
     ${isMentor ? "" : `<div class="modes" role="tablist">${[["text", "Type"], ["listen", "Type + listen"], ["talk", "Talk"]].map(([k, l]) => `<button data-mode="${k}" class="${mode === k ? "on" : ""}" ${voiceOK || k === "text" ? "" : "disabled title='Voice is not set up yet'"}>${l}</button>`).join("")}</div>`}
-    <div class="dbody"><div class="dhint">${isMentor ? "Ask what to do next, what a number means, or how to think about a decision. Sam coaches; you decide." : lead ? `Your lead: ${esc(lead.ask)}` : "Ask precise questions. People share what they know when you ask about it directly."}</div>
+    <div class="dbody"><div class="dhint">${isMentor ? "Ask what to do next, what a number means, or how to think about a decision. Sam coaches; you decide." : `${lead ? `<b>Ingrid's note:</b> ${esc(lead.ask)}<br>` : ""}Talk to ${esc(c.name.split(" ")[0])} the way you would a colleague: say what you're trying to decide. When you learn something useful, it goes in your notebook and shows up on your decision screen.`}</div>
       <div class="chat" id="dchat">${turns.map((t) => turnHtml(t, isMentor ? "mentor" : st.id, turns.indexOf(t))).join("")}</div></div>
     <div class="dfoot">${mode === "talk" ? `<button class="mic" id="mic">Tap to talk</button><div class="small muted" style="margin-top:8px">Your audio is transcribed by ElevenLabs. Tap again to send.</div>`
       : `<div class="row"><textarea id="dmsg" placeholder="${isMentor ? "Ask Sam…" : `Ask ${esc(c.name.split(" ")[0])}…`}"></textarea><button class="btn" id="dsend">Send</button></div>`}<div class="err" id="derr"></div></div>`;
@@ -752,7 +753,7 @@ function renderDrawer() {
 }
 function turnHtml(t, who, i) {
   if (t.role === "student") return `<div class="msg me"><div class="bubble">${esc(t.text)}</div></div>`;
-  const found = (t.revealed || []).length ? `<span class="found">New fact for your notebook ✓</span>` : "";
+  const found = (t.revealed || []).length ? `<span class="found">Added to your notebook: ${esc((t.revealed || []).map((r) => V.notes.find((n) => n.id === r)?.label || r).join(", "))}. You'll see it on your decision screen.</span>` : "";
   const play = who !== "mentor" && S.voice_enabled && char(who)?.voice ? `<button class="play" data-play="${i}">▶ Play</button>` : "";
   return `<div class="msg">${avatar(who, 36)}<div class="bubble">${esc(t.text)}${play}${found}</div></div>`;
 }
@@ -771,7 +772,7 @@ async function sendMessage(msg) {
       const r = await runApi(`/chat/${st.id}`, { message: msg });
       V = r.view; renderDrawer();
       if (voiceMode !== "text" && S.voice_enabled && char(st.id).voice) playTurn(st.id, r.index);
-      if (r.revealed.length && V.phase === "quarter") toast("New number unlocked on your decision screen.");
+      if (r.revealed.length) toast(`Added to your notebook: ${r.revealed_labels.join(", ")}`);
     }
   } catch (e) { $("#typing")?.remove(); $("#derr").textContent = e.message; if (box) box.disabled = false; }
 }
