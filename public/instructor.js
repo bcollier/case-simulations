@@ -26,6 +26,7 @@ async function show() {
       <div class="card"><h3>Cost by purpose</h3><table class="audit"><tr><th>Vendor</th><th>Purpose</th><th>Model</th><th>Calls</th><th>Errors</th><th>Tokens in / out</th><th>Characters</th><th>Avg time</th><th>Cost</th></tr>
         ${d.by_purpose.map((b) => `<tr><td>${esc(b.vendor)}</td><td>${esc(b.purpose)}</td><td>${esc(b.model)}</td><td>${b.calls}</td><td>${b.errors || ""}</td><td>${b.input_tokens.toLocaleString()} / ${b.output_tokens.toLocaleString()}</td><td>${b.characters ? b.characters.toLocaleString() : ""}</td><td>${(b.avg_ms / 1000).toFixed(1)}s</td><td><b>${usd(b.cost)}</b></td></tr>`).join("") || `<tr><td colspan="9" class="muted">No calls yet.</td></tr>`}</table></div>
       <div class="card" id="models"><h3>AI models</h3><div id="modelsBody" class="small muted">Loading…</div></div>
+      <div class="card" id="prompts"><h3>Characters and prompts</h3><p class="small muted">Everything each AI is told, read-only. Click a name to open it.</p><div id="promptsBody" class="small muted">Loading…</div></div>
       ${codesCard()}
       <div class="card" id="invites"><h3>Invitation requests</h3><div id="invList" class="small muted">Loading…</div></div>
       <div class="card"><h3>Runs</h3><table class="audit"><tr><th>Student</th><th>Course</th><th>Phase</th><th>Quarters</th><th>Facts found</th><th>Permit</th><th>Minutes</th><th>API calls</th><th>Cost</th></tr>
@@ -37,6 +38,7 @@ async function show() {
   bindCodes();
   loadInvites();
   loadModels();
+  loadPrompts();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
     const r = await fetch("/api/admin/export.csv", { headers: { "X-Admin-Key": KEY } });
@@ -150,4 +152,28 @@ function drawModels(d) {
       body: JSON.stringify({ [sel.dataset.job]: sel.value }) });
     if (r.ok) { drawModels(await r.json()); document.querySelector("#modelsSaved").textContent = "Saved. New conversations use this model within about 15 seconds."; }
   });
+}
+
+
+/* ---------------------------------------------------------------- characters and prompts (read-only) */
+
+async function loadPrompts() {
+  const r = await fetch("/api/admin/prompts", { headers: { "X-Admin-Key": KEY } });
+  const d = await r.json();
+  const pre = (text) => `<pre class="prompt">${esc(text)}</pre>`;
+  const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  const person = (c) => `<details class="pcard"><summary><b>${esc(c.name)}</b> · ${esc(c.role)}, ${esc(c.org)}</summary>
+    <p><b>Background:</b> ${esc(c.origin)}<br><b>Personality:</b> ${esc(c.persona)}<br><b>Voice:</b> ${esc(c.voice)}</p>
+    <h4>Shares freely</h4>${list(c.facts)}
+    <h4>Shares only when asked about the topic (these become facts in the student's notes)</h4>
+    <table class="audit"><tr><th>Fact</th><th>What they say</th></tr>${c.secrets.map((s) => `<tr><td><b>${esc(s.label)}</b><br><span class="muted">${esc(s.id)}</span></td><td>${esc(s.text)}</td></tr>`).join("")}</table>
+    <h4>Recorded greetings</h4>${list(c.greetings)}
+    <h4>Full prompt sent to the model (${esc(d.models.interview_model)})</h4>
+    <p class="muted">Shown for a student who hasn't learned anything yet. In a game, the "already learned" section lists that student's notes.</p>${pre(c.prompt)}</details>`;
+  $("#promptsBody").classList.remove("muted");
+  $("#promptsBody").innerHTML = d.characters.map(person).join("")
+    + `<details class="pcard"><summary><b>Sam Whitaker</b> · mentor (${esc(d.models.mentor_model)})</summary>
+         <h4>Recorded greetings</h4>${list(d.mentor.greetings)}<p class="muted">${esc(d.mentor.note)}</p>${pre(d.mentor.prompt)}</details>`
+    + `<details class="pcard"><summary><b>The board</b> · debrief and scoring (${esc(d.models.debrief_model)})</summary>
+         <p class="muted">${esc(d.board.note)}</p>${pre(d.board.prompt)}</details>`;
 }

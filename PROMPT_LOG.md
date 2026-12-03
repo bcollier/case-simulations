@@ -1057,6 +1057,22 @@ characters need to help you end the conversatoin. they should say I have to run 
 
 **What came back:** When the student signals they're done, or the talk is going in circles, the character says goodbye like a busy colleague and gives one concrete next step, usually someone the student hasn't talked to and what to ask them ("I've got to get back to the floor. Go see Priya about how the city checks the 95%, then come back..."). The chat then shows a wrap-up card: "Go see Priya", "Back to my plan", or "I have one more question". Hands-free stops listening after a goodbye. Characters also now round headcounts up (8 operators, not 7).
 
+### 114. Wed 2026-12-02: save and come back
+
+```
+there is no quit or exit button or save button on this game, how do I save and return
+```
+
+**What came back:** The game already saved every action on the server and reopened on the same browser, but never said so. Now a 'Save & exit' button in the top bar says the game is saved and where you are, gives a link to continue on another computer (or says to use the class code), and exits to the title screen. The title screen shows 'Welcome back' with Continue or Start a new game.
+
+### 115. Wed 2026-12-02: see every character's prompt
+
+```
+I want to see all the prompts and all information available to each character on the instructor screen. i don't ahve to edit it, just see them
+```
+
+**What came back:** A read-only 'Characters and prompts' card on the instructor screen. Each person opens to show their background, personality, voice, what they share freely, the facts they share only when asked (with the label students see), their recorded greetings, and the full prompt sent to the model. Sam's and the board's prompts are there too, with the model each one uses.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

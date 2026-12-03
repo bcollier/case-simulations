@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import characters, config, debrief, roster, scoring, settings, store, usage
+from .. import characters, config, debrief, mentor, roster, scoring, settings, store, usage
+from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
 from .common import get_run
 
@@ -158,6 +159,25 @@ def make_codes(body: CodeRequest, request: Request):
 # ---------------------------------------------------------------------------
 # AI model settings
 # ---------------------------------------------------------------------------
+
+@router.get("/api/admin/prompts")
+def prompts(request: Request):
+    """Everything each AI character is told, for reading on the instructor screen (not editable).
+    The interview prompt is shown as it is for a student who hasn't learned anything yet; during
+    a game, the 'already learned' section fills in from that student's notes."""
+    require_admin(request)
+    sample = {"notebook": [], "chats": {}}
+    people = [{"id": c["id"], "name": c["name"], "role": c["role"], "org": c["org"], "origin": c["origin"],
+               "voice": c.get("voice_name", c["voice_id"]), "persona": c["persona"], "facts": c["facts"],
+               "secrets": [{"id": k, "label": FACT_LABELS.get(k, k), "text": v} for k, v in c["secrets"].items()],
+               "greetings": GREETINGS.get(c["id"], []), "prompt": characters.system_prompt(c, sample)}
+              for c in characters.CHARACTERS]
+    return {"characters": people,
+            "mentor": {"prompt": mentor.SYSTEM, "greetings": GREETINGS.get("mentor", []),
+                       "note": "Each question also carries a short summary of where the student is (phase, numbers, last quarter)."},
+            "board": {"prompt": debrief.SYSTEM, "note": "Each turn also carries the student's run: plans, results and notes."},
+            "models": settings.get()}
+
 
 @router.get("/api/admin/settings")
 def get_settings(request: Request):
