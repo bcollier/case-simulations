@@ -133,14 +133,15 @@ OPENING_PLAN = {
     },
 }
 
-# Interviewable characters. Voices: ElevenLabs voice IDs chosen by
-# scripts/pick_voices.py to match each character's gender and accent.
+# Interviewable characters. Voices: ElevenLabs Voice Library voices matched on gender and accent
+# (scripts/pick_voices.py), chosen 2026-12-02: Ingrid=Nina (Swedish), Dana=Sally Ford (British),
+# Marco=Mauricio (Latin American), Priya=Tripti (Indian), Kenji=Taro (Japanese); Sam=Joe Davis (American).
 # "facts" the character shares freely; "secrets" only when the student asks
 # about that topic specifically. Secret ids unlock numbers on the decision screen.
 CHARACTERS = [
     {"id": "ingrid", "name": "Ingrid Larsen", "role": "Board chair, your boss", "org": "Confluence Mobility",
      "avatar": "avatar-ingrid.jpg", "gender": "female", "accent": "scandinavian", "origin": "Norwegian, former shipping-logistics CFO from Bergen",
-     "voice_id": "",
+     "voice_id": "othsitkiTCdLyCKCIC1P",
      "persona": "Direct, numbers-first, calm. Asks for the payback of every spend. Wants year-round service and sees pausing fog nights as a last resort.",
      "facts": [
          "You hired the student as Head of Autonomy after the Hot Metal Bridge near-miss.",
@@ -153,7 +154,7 @@ CHARACTERS = [
      }},
     {"id": "marco", "name": "Marco Ruiz", "role": "Remote-assist operations lead", "org": "Confluence Mobility",
      "avatar": "avatar-marco.jpg", "gender": "male", "accent": "latin american", "origin": "Mexican, from Monterrey, in Pittsburgh for six years",
-     "voice_id": "",
+     "voice_id": "94zOad0g7T7K4oa7zhDq",
      "persona": "Practical, protective of his team, dry humor. Thinks in shifts and queues. Says plainly when a plan will burn his people out.",
      "facts": [
          "His team watches flags from the cars on fog nights and tells each car what to do.",
@@ -167,7 +168,7 @@ CHARACTERS = [
      }},
     {"id": "dana", "name": "Dana Osei", "role": "Head of perception", "org": "Confluence Mobility",
      "avatar": "avatar-dana.jpg", "gender": "female", "accent": "british", "origin": "Ghanaian-British, raised in London",
-     "voice_id": "",
+     "voice_id": "kBag1HOZlaVBH7ICPE8x",
      "persona": "Precise, warm, impatient with hype. Explains with examples from real fog nights. Pushes the student to ask what a number counts.",
      "facts": [
          "The detector gives every shape a hazard score. Above the threshold, the car slows and flags it to remote assist.",
@@ -181,7 +182,7 @@ CHARACTERS = [
      }},
     {"id": "priya", "name": "Priya Raman", "role": "Autonomous vehicle permit officer", "org": "City of Pittsburgh, Department of Mobility",
      "avatar": "avatar-priya.jpg", "gender": "female", "accent": "indian", "origin": "Indian-American, grew up in Chennai and Cleveland",
-     "voice_id": "",
+     "voice_id": "MwUMLXurEzSN7bIfIdXF",
      "persona": "Fair, firm, careful with words. Represents residents, not the company. Never tells the student what to choose, but explains exactly what the city checks.",
      "facts": [
          "Permit rule 1: on fog nights the car must flag at least 95% of real hazards.",
@@ -195,7 +196,7 @@ CHARACTERS = [
      }},
     {"id": "kenji", "name": "Kenji Watanabe", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
      "avatar": "avatar-kenji.jpg", "gender": "male", "accent": "japanese", "origin": "Japanese, based in Tokyo, often in Detroit",
-     "voice_id": "",
+     "voice_id": "UznIBkKIQe3ZG2tGydre",
      "persona": "Polite, enthusiastic about his products, honest when pressed. Steers toward lidar, which pays him commission; admits radar is the better value for some fleets if asked directly.",
      "facts": [
          "Hikari sells radar and lidar retrofits for robotaxi fleets.",
@@ -321,3 +322,5 @@ DEBRIEF_QUESTION_TYPES = {
     "curve": "Ask them to explain, with their own numbers, when they moved along the curve (threshold) versus moved the curve (sensors, labeled data), and whether that was the right call.",
     "transfer": "Ask them to name another AI product with a review team and a required catch rate (fraud, content moderation, medical alerts) and how the same trade-off shows up there.",
 }
+
+MENTOR_VOICE_ID = "ch0vU2DwfJVmFG2iZy89"   # Sam Whitaker: Joe Davis, older American, warm

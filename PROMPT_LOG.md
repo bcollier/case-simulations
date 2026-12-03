@@ -797,6 +797,22 @@ in the orientation give a quick thing that says the game is best played with sou
 
 **What came back:** The intro now opens with a short "Before we start" card: the game is best with sound on and headphones, and I choose sound on or off and whether to type or talk out loud (typing suits a library). My choices set the defaults for the intro and every conversation, and I can switch inside any conversation.
 
+### 83. Wed 2026-12-02: ElevenLabs key on Vercel
+
+```
+elevenlabs key is deployed on vercel
+```
+
+**What came back:** Claude explained that choosing voices and recording the intro run on this computer, created a gitignored .env with an empty ELEVENLABS_API_KEY line, and opened it in TextEdit for me to paste into. Claude never saw or handled the key value in chat.
+
+### 84. Wed 2026-12-02: key pasted locally
+
+```
+i pasted key local
+```
+
+**What came back:** Claude searched the ElevenLabs Voice Library by gender, age and accent and added six voices to my library: Ingrid = Nina (Swedish), Dana = Sally Ford (British), Marco = Mauricio (Latin American), Priya = Tripti (Indian), Kenji = Taro (Japanese), Sam = Joe Davis (older American). It recorded Ingrid's six-scene intro once (about 80 seconds, saved with the site), gave Sam a voice in the mentor chat, and checked every voice by having each character speak a line and transcribing it back (all matched word for word, about $0.05).
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import characters, config, debrief, engine, game, mentor, scoring, speech, store, usage
-from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
+from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, MENTOR_VOICE_ID, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
                        PERMIT, QUARTERS, STACKS, STAGES)
 
 app = FastAPI(title="The Fog Line")
@@ -92,6 +92,7 @@ def scenario():
             "characters": [{k: c[k] for k in ("id", "name", "role", "org", "avatar")} | {"voice": bool(c["voice_id"])}
                            for c in CHARACTERS],
             "voice_enabled": speech.available() and any(c["voice_id"] for c in CHARACTERS),
+            "mentor_voice": speech.available() and bool(MENTOR_VOICE_ID),
             "pre": CHECK_ITEMS["A"], "post": CHECK_ITEMS["B"], "engine_ready": game.ENGINE_READY,
             "constants": {"fleet": engine.FLEET, "lookalikes_per_hazard": engine.LOOKALIKES_PER_HAZARD,
                           "replay_cost": engine.REPLAY_COST, "label_cost": engine.LABEL_COST}}
@@ -186,6 +187,21 @@ def chat_audio(run_id: str, cid: str, i: int):
         raise HTTPException(404, "No such reply")
     try:
         audio = speech.tts(characters.BY_ID[cid]["voice_id"], turns[i]["text"], run, f"tts:{cid}")
+    except speech.SpeechError as e:
+        store.save(run)
+        raise HTTPException(503, str(e))
+    store.save(run)
+    return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/api/runs/{run_id}/mentor/audio")
+def mentor_audio(run_id: str, i: int):
+    run = _get(run_id)
+    turns = run.get("mentor", [])
+    if not (0 <= i < len(turns)) or turns[i]["role"] != "mentor":
+        raise HTTPException(404, "No such reply")
+    try:
+        audio = speech.tts(MENTOR_VOICE_ID, turns[i]["text"], run, "tts:mentor")
     except speech.SpeechError as e:
         store.save(run)
         raise HTTPException(503, str(e))
