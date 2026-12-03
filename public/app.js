@@ -741,8 +741,20 @@ async function finalView() {
 }
 
 // ---------- drawer: people, interviews, mentor ----------
-function openDrawer(state) {
-  drawerState = state; renderDrawer();
+async function openDrawer(state) {
+  drawerState = state;
+  if (state.kind !== "people") {
+    const cid = state.kind === "mentor" ? "mentor" : state.id;
+    const history = cid === "mentor" ? (V.mentor || []) : (V.chats?.[cid] || []);
+    if (!history.length) {
+      try {
+        const g = await runApi(`/greet/${cid}`);
+        V = g.view;
+        if (g.greeted && voiceMode !== "text" && (cid === "mentor" ? S.mentor_voice : S.voice_enabled)) playUrl(g.audio);
+      } catch (e) { /* the conversation still works without a greeting */ }
+    }
+  }
+  renderDrawer();
   $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").hidden = false;
 }
 function closeDrawer() {
@@ -813,7 +825,14 @@ function screenSummary() {
   return `${V.phase}${V.phase === "quarter" ? ` (planning Q${q + 1})` : ""}; open leads: ${V.leads.filter((l) => !l.done).length}; folder cards rated: ${Object.keys(V.evidence || {}).length}`;
 }
 let audioEl = null;
+function playUrl(url) {
+  if (audioEl) audioEl.pause();
+  audioEl = new Audio(url);
+  audioEl.play().catch(() => {});
+}
 function playTurn(cid, i) {
+  const turns = cid === "mentor" ? (V.mentor || []) : (V.chats?.[cid] || []);
+  if (turns[i]?.greeting != null) return playUrl(`/audio/greet-${cid}-${turns[i].greeting}.mp3`);
   if (audioEl) audioEl.pause();
   audioEl = new Audio(cid === "mentor" ? `/api/runs/${V.id}/mentor/audio?i=${i}` : `/api/runs/${V.id}/chat/${cid}/audio?i=${i}`);
   audioEl.play().catch(() => { const e = $("#derr"); if (e) e.textContent = "Couldn't play audio. Check your sound, or switch to Type."; });

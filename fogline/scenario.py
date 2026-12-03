@@ -324,3 +324,27 @@ DEBRIEF_QUESTION_TYPES = {
 }
 
 MENTOR_VOICE_ID = "ch0vU2DwfJVmFG2iZy89"   # Sam Whitaker: Joe Davis, older American, warm
+
+# Greetings, recorded once with each character's voice (scripts/make_greetings.py).
+# One plays when the student first opens an interview. They never give away a fact.
+GREETINGS = {
+    "ingrid": ["Come in, sit down. I've got about ten minutes. What's on your mind?",
+               "Good, you found me. Before you dive into the numbers, what are you trying to figure out?",
+               "Hello again. The board meets soon, so let's make this count. What do you need from me?"],
+    "marco": ["Hey, welcome to the night shift. Grab a coffee. What brings you down here?",
+              "Oh, the new boss. Good to meet you. My team's watching the feeds, so talk to me while I keep an eye out. What's up?",
+              "Hi there. Quiet night so far, knock on wood. What are you working on?"],
+    "dana": ["Hello! You caught me mid-review of last night's fog footage. What can I help you think through?",
+             "Hi, come in. Fair warning, I'll probably ask what you mean by every number. What are you working on?",
+             "Ah, good timing. I was hoping someone from leadership would come by. What's the question?"],
+    "priya": ["Good afternoon. I'm happy to explain how the city sees things, but I can't make your decisions for you. What would you like to know?",
+              "Hello. Thanks for coming in person. That's more than most companies do. What can I help with?",
+              "Welcome. My job is to look out for the people of Pittsburgh, so I'll be straight with you. What's on your mind?"],
+    "kenji": ["Hello, hello! So nice to finally meet you. I think we can do great things for your fleet. What are you looking for?",
+              "Thank you for making time! I just flew in from Detroit, and I have lots to show you. What would be most useful?",
+              "Ah, welcome! I hear the fog has been tough this season. How can Hikari help?"],
+    "mentor": ["Hey there, it's Sam. No such thing as a dumb question in here. Where are you stuck?",
+               "Good to see you. Tell me what you're looking at, and we'll figure out the next step together.",
+               "Hi, it's Sam. Take a breath. What's the decision in front of you right now?"],
+}
+

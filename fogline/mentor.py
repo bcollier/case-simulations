@@ -59,6 +59,7 @@ def ask(run: dict, message: str, screen: str) -> str:
     hist.append({"role": "student", "text": message})
     msgs = [{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in hist[-12:]]
     msgs[-1] = {"role": "user", "content": f"WHERE THE STUDENT IS NOW\n{context(run, screen)}\n\nSTUDENT\n{message}"}
+    msgs = llm.student_first(msgs)
     try:
         reply = llm.json_call(SYSTEM, msgs, SCHEMA, config.CHAT_MODEL, effort="low", max_tokens=2000, run=run, purpose="mentor")["reply"].strip()
     except llm.Unavailable:

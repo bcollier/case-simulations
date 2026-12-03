@@ -61,7 +61,7 @@ def chat(run: dict, cid: str, message: str) -> dict:
         reply = f"I need to get back to work. You have what I know. Try someone else if you need more."
         return {"reply": reply, "revealed": [], "turns_left": 0}
     history.append({"role": "student", "text": message})
-    msgs = [{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in history]
+    msgs = llm.student_first([{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in history])
     try:
         data = llm.json_call(system_prompt(c), msgs, SCHEMA, config.CHAT_MODEL, effort="low", max_tokens=2000,
                              run=run, purpose=f"interview:{cid}")
