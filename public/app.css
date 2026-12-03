@@ -471,3 +471,26 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .hf[data-state="paused"] .orb-core, .hf[data-state="blocked"] .orb-core { background: var(--muted); }
 .modes { grid-template-columns: repeat(4, 1fr); }
 .modes button { font-size: 13px; }
+
+/* investigation: mission and readiness */
+.mission { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 24px; align-items: start; margin-bottom: 22px; border-top: 5px solid var(--red); }
+.mission h2 { margin: 2px 0 8px; }
+.mission p { margin: 0; }
+.step-label { font-size: 13px; font-weight: 800; color: var(--red); margin-bottom: 6px; }
+.ready { background: var(--fog-2); border-radius: var(--r-md); padding: 14px 16px; }
+.ready-top { display: flex; justify-content: space-between; align-items: baseline; }
+.ready-top span { font-size: 14px; color: var(--muted); }
+.ready-bar { height: 8px; border-radius: 999px; background: var(--fog); margin: 8px 0 10px; overflow: hidden; }
+.ready-bar i { display: block; height: 100%; background: var(--teal); border-radius: 999px; transition: width .4s ease; }
+.ready ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ready li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; }
+.ready li .tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+.ready li.done .tick { background: var(--teal); border-color: var(--teal); }
+.ready li b { display: block; font-size: 15px; } .ready li small { color: var(--muted); font-size: 13px; }
+.decision-q { font-weight: 700; margin: 14px 0 10px; }
+@media (max-width: 960px) { .mission { grid-template-columns: 1fr; } }
+
+.pstatus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pstatus .chip { font-size: 12px; padding: 2px 8px; }
+.leads-done { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; color: var(--teal-ink); }
+.leads-done span { font-weight: 600; color: var(--ink); margin-right: 6px; }
