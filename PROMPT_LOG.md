@@ -983,6 +983,14 @@ what is all this text? I can't read this format
 
 **What came back:** That was Claude's raw test log of the cheat-sheet questions. Claude turned it into a readable page (each question, the character's actual answer, and what it unlocked) and removed the raw file.
 
+### 105. Wed 2026-12-02: a "What I know" notepad
+
+```
+there should be a data "notepad" or something that give hints, like I will need to know the cost of a waiting car somehow as well as the cost of human interventions. just some notes that are "reasonable conclusions" based on what people have told us so far maybe in a "what I know "section" of notes
+```
+
+**What came back:** The notebook became "What I know", with three parts: what people told me (the facts), what that means (conclusions worked out from the facts I have, such as operators needed at 95% for each sensor, what that staffing costs, the cost of slower trips from checks, when radar pays for itself, and what pausing really costs), and still need to know (the next questions, each with an Ask button). Conclusions only use facts I've found, and every figure comes from the game's own numbers. Marco got a new fact (each human check costs about $3 in slower trips) so the cost of interventions can be discovered. The panel also appears on each quarter's decision screen, and the spend table now includes slower trips once known.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
