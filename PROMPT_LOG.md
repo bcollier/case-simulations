@@ -773,6 +773,22 @@ are these conversatoins logged somewhere?
 
 **What came back:** Yes: every interview, the mentor chat and the board debrief are saved on the run in Supabase. Claude added a Conversations view to the instructor dashboard: click a student's Andrew ID to read everything they said and heard, which facts they found, and their notes to the board.
 
+### 80. Wed 2026-12-02: Tepper colors and design language
+
+```
+the game should be tepper colors and generally use the tepper design language and asthetic where possible. it should still be a fun animated game, but the reds, blacks, grays, etc. of the tepper vibe would be great
+```
+
+**What came back:** Claude looked up the official CMU brand guide (brand.cmu.edu) and re-themed the game: Carnegie Red #C41230 for actions and highlights, black and Iron/Steel Gray everywhere else, Teal Thread and Gold Thread only as small accents, Open Sans for text and Source Serif 4 for headlines. A small script recolored every illustration to the same palette (black night sky, red-and-gold sunrise, red stripes on the cars). Animations stay.
+
+### 81. Wed 2026-12-02: where the Vercel key goes; reset the admin key
+
+```
+where do I put key in vercel, and give me link why do I have to say over and over give me link. how do I reset the FOG_ADMIN_KEY
+```
+
+**What came back:** Claude found the project's settings in my Vercel account, opened https://vercel.com/cmu-demos/case-simulations/settings/environment-variables in Chrome, and gave step-by-step instructions with links for adding ELEVENLABS_API_KEY, rotating FOG_ADMIN_KEY with openssl rand -hex 24, and redeploying. It saved the Vercel links so future answers include them.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
