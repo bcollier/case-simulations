@@ -12,6 +12,14 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 TIMEOUT = httpx.Timeout(60.0, connect=5.0)
 
 
+def student_first(messages: list) -> list:
+    """The Messages API needs the conversation to open with a user turn. When a character
+    greeted the student first, open with a short stage direction instead."""
+    if messages and messages[0]["role"] == "assistant":
+        return [{"role": "user", "content": "(The student walks in.)"}] + messages
+    return messages
+
+
 class Unavailable(RuntimeError):
     """No API key, or the model declined."""
 

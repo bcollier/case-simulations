@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import characters, config, debrief, engine, game, mentor, scoring, speech, store, usage
-from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, MENTOR_VOICE_ID, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
+from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, GREETINGS, MENTOR_VOICE_ID, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
                        PERMIT, QUARTERS, STACKS, STAGES)
 
 app = FastAPI(title="The Fog Line")
@@ -177,6 +177,21 @@ def chat(run_id: str, cid: str, body: ChatIn):
     out = characters.chat(run, cid, body.message.strip())
     store.save(run)
     return {**out, "index": len(run["chats"][cid]) - 1, "view": _view(run)}
+
+
+@app.post("/api/runs/{run_id}/greet/{cid}")
+def greet(run_id: str, cid: str):
+    """First time a student opens an interview: the character (or Sam) speaks first with a recorded greeting."""
+    run = _get(run_id)
+    if cid not in GREETINGS:
+        raise HTTPException(404, "Unknown character")
+    history = run.setdefault("mentor", []) if cid == "mentor" else run.setdefault("chats", {}).setdefault(cid, [])
+    if history:
+        return {"greeted": False, "view": _view(run)}
+    n = int(uuid.uuid4().int % len(GREETINGS[cid]))
+    history.append({"role": "mentor" if cid == "mentor" else "character", "text": GREETINGS[cid][n], "revealed": [], "greeting": n})
+    store.save(run)
+    return {"greeted": True, "audio": f"/audio/greet-{cid}-{n}.mp3", "view": _view(run)}
 
 
 @app.get("/api/runs/{run_id}/chat/{cid}/audio")

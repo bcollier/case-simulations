@@ -813,6 +813,26 @@ i pasted key local
 
 **What came back:** Claude searched the ElevenLabs Voice Library by gender, age and accent and added six voices to my library: Ingrid = Nina (Swedish), Dana = Sally Ford (British), Marco = Mauricio (Latin American), Priya = Tripti (Indian), Kenji = Taro (Japanese), Sam = Joe Davis (older American). It recorded Ingrid's six-scene intro once (about 80 seconds, saved with the site), gave Sam a voice in the mentor chat, and checked every voice by having each character speak a line and transcribing it back (all matched word for word, about $0.05).
 
+### 85. Wed 2026-12-02: 20 test runs, a test harness, clean code
+
+```
+once you are done, run through the full game 20 times as a test. show the results screen and make sure the results show correctly.
+
+put a full test harness on all code that matters.
+
+lastly, go through all code and make sure it complies with clean code principles. break up larger blocks of code into smaller ones, use comments, docstrings, etc. the code should be beautiful to read by humans
+```
+
+**What came back:** Queued after the voice work: a full test harness first (so the cleanup has a safety net), then a clean-code pass, then 20 full play-throughs with every results screen checked.
+
+### 86. Wed 2026-12-02: characters greet you
+
+```
+each of the characters should great the user when they click interview, so record a few greetings for each character as well
+```
+
+**What came back:** Claude wrote three greetings per character (and for Sam), in each one's voice and personality, recorded all 18 once with ElevenLabs, and saved them with the site. The first time I open an interview, the character speaks first with one of them, chosen at random, and asks what I'm working on. Greetings never give away a fact.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
