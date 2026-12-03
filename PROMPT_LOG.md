@@ -965,6 +965,24 @@ I talked to Marco, there should be some visual indication that I talked to him s
 
 **What came back:** Each person now shows Talked ✓, how many facts I've found, and 'Has something you need' while a lead is open; the button changes to 'Talk again'. Finished leads drop out of Ingrid's list into a 'Done ✓' line, and a half-answered lead says what's left ('1 of 2 found · still ask about operator cost').
 
+### 103. Wed 2026-12-02: choose the AI models; where's the cheat sheet?
+
+```
+I should be able to set which models are being used on the instructor screen 
+
+how do I see the cheat sheet where is it
+```
+
+**What came back:** The instructor screen has an AI models card: one dropdown each for character interviews, Sam the mentor, the board debrief and scoring, and live character voices, showing each model's price per million tokens (Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10, Opus 5.5 $4/$20, Fable 5.2 $8/$40). Changes save to the database and apply to every student within about 15 seconds; environment variables only set the defaults. The cheat sheet is on my Mac at ~/Code/final-project-15114/instructor-only/fog-line-cheat-sheet.md (never in GitHub); Claude opened it and showed it in Finder.
+
+### 104. Wed 2026-12-02: what is this text file?
+
+```
+what is all this text? I can't read this format
+```
+
+**What came back:** That was Claude's raw test log of the cheat-sheet questions. Claude turned it into a readable page (each question, the character's actual answer, and what it unlocked) and removed the raw file.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

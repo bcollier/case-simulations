@@ -9,7 +9,7 @@ os.environ["FOG_ADMIN_KEY"] = "test-admin-key"
 
 import pytest  # noqa: E402
 
-from fogline import config  # noqa: E402
+from fogline import config, settings  # noqa: E402
 from helpers import ADMIN_KEY  # noqa: E402
 
 
@@ -22,6 +22,7 @@ def offline(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "SUPABASE_KEY", "")
     monkeypatch.setattr(config, "ADMIN_KEY", ADMIN_KEY)
     monkeypatch.setattr(config, "SQLITE_PATH", str(tmp_path / "runs.db"))
+    settings.clear_cache()   # model choices are cached between calls; start every test from the defaults
 
 
 @pytest.fixture

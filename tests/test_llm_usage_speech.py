@@ -78,7 +78,7 @@ def test_anthropic_cost_counts_cache_reads_and_writes():
 
 
 def test_unknown_model_is_priced_conservatively():
-    assert usage.anthropic_cost("mystery", {"input_tokens": 1_000_000}) == pytest.approx(4.0)
+    assert usage.anthropic_cost("mystery", {"input_tokens": 1_000_000}) == pytest.approx(usage.FALLBACK_PRICE[0])   # priced like the most expensive model
 
 
 def test_record_appends_and_caps_the_log(monkeypatch):

@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import characters, config, debrief, roster, scoring, store, usage
+from .. import characters, config, debrief, roster, scoring, settings, store, usage
 from ..views import completion_code, student_label
 from .common import get_run
 
@@ -153,3 +153,26 @@ def make_codes(body: CodeRequest, request: Request):
     base = str(request.base_url).rstrip("/")
     return {"course": roster.course_slug(body.course),
             "codes": [{"seat": n, "code": c, "link": f"{base}/?code={c}"} for n, c in enumerate(codes, 1)]}
+
+
+# ---------------------------------------------------------------------------
+# AI model settings
+# ---------------------------------------------------------------------------
+
+@router.get("/api/admin/settings")
+def get_settings(request: Request):
+    """Which model does each AI job, the choices, and their prices."""
+    require_admin(request)
+    return settings.describe()
+
+
+@router.post("/api/admin/settings")
+def save_settings(body: dict, request: Request):
+    """Change one or more jobs' models. Applies to every student within a few seconds."""
+    require_admin(request)
+    try:
+        settings.save({k: str(v) for k, v in body.items()})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return settings.describe()
+

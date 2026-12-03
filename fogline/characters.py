@@ -5,7 +5,7 @@ numbers on the decision screen (the student's notebook).
 
 The model never sees the student's Andrew ID or name.
 """
-from . import config, llm
+from . import config, llm, settings
 from .scenario import CHARACTERS, FACT_LABELS, LEADS
 
 BY_ID = {c["id"]: c for c in CHARACTERS}
@@ -81,7 +81,7 @@ def _reply(run: dict, character: dict, history: list, message: str) -> tuple:
     messages = llm.student_first([{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]}
                                   for t in history])
     try:
-        data = llm.json_call(system_prompt(character), messages, SCHEMA, config.CHAT_MODEL, effort="low",
+        data = llm.json_call(system_prompt(character), messages, SCHEMA, settings.model_for("interview_model"), effort="low",
                              max_tokens=2000, run=run, purpose=f"interview:{character['id']}")
     except llm.Unavailable:
         return _offline(character, message)

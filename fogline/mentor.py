@@ -2,7 +2,7 @@
 student is, and coaches the next step without making decisions for them or
 giving away facts the characters hold (it says who to ask instead).
 """
-from . import config, llm
+from . import config, llm, settings
 from .scenario import CHARACTERS, LEADS, LEVERS, PERMIT, QUARTERS
 
 SCHEMA = {"type": "object", "properties": {"reply": {"type": "string"}}, "required": ["reply"], "additionalProperties": False}
@@ -76,7 +76,7 @@ def ask(run: dict, message: str, screen: str) -> str:
                 for t in history[-HISTORY_TURNS:]]
     messages[-1] = {"role": "user", "content": f"WHERE THE STUDENT IS NOW\n{context(run, screen)}\n\nSTUDENT\n{message}"}
     try:
-        reply = llm.json_call(SYSTEM, llm.student_first(messages), SCHEMA, config.CHAT_MODEL, effort="low",
+        reply = llm.json_call(SYSTEM, llm.student_first(messages), SCHEMA, settings.model_for("mentor_model"), effort="low",
                               max_tokens=2000, run=run, purpose="mentor")["reply"].strip()
     except llm.Unavailable:
         reply = OFFLINE_REPLY

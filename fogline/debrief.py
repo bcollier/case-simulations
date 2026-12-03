@@ -7,7 +7,7 @@ The model sees only the run (decisions, results, logs); never the student's name
 """
 import json
 
-from . import config, llm
+from . import config, llm, settings
 from .scenario import DEBRIEF_QUESTION_TYPES
 
 SYSTEM = f"""You are the board of Confluence Mobility, a fictional Pittsburgh robotaxi startup, debriefing a business-school student who just ran the company for four quarters in a simulation built on a Tesla vs. Waymo teaching case.
@@ -129,7 +129,7 @@ def rubric_average(run: dict):
 def _call(user: str, run: dict = None, stage: str = "") -> dict:
     """One board turn from the model, or the offline stand-in."""
     try:
-        return llm.json_call(SYSTEM, [{"role": "user", "content": user}], STEP_SCHEMA, config.MODEL,
+        return llm.json_call(SYSTEM, [{"role": "user", "content": user}], STEP_SCHEMA, settings.model_for("debrief_model"),
                              run=run, purpose=f"debrief:{stage}")
     except llm.Unavailable:
         return _offline(user)

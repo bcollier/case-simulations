@@ -11,7 +11,7 @@ import time
 
 import httpx
 
-from . import config, usage
+from . import config, settings, usage
 
 TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
@@ -38,18 +38,19 @@ def _extension(content_type: str) -> str:
 
 def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> bytes:
     """Speak `text` in `voice_id`; returns MP3 bytes. Logs characters and cost on `run`."""
+    voice_model = settings.model_for("voice_model")
     if not available() or not voice_id:
         raise SpeechError("Voice is not configured")
     started, text = time.time(), text[:MAX_TTS_CHARS]
     try:
         r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": "mp3_44100_128"},
                        headers={"xi-api-key": config.ELEVENLABS_API_KEY, "content-type": "application/json"},
-                       json={"text": text, "model_id": config.ELEVENLABS_TTS_MODEL}, timeout=TIMEOUT)
+                       json={"text": text, "model_id": voice_model}, timeout=TIMEOUT)
     except httpx.HTTPError as exc:
-        usage.record(run, "elevenlabs", purpose, config.ELEVENLABS_TTS_MODEL, started, f"error {type(exc).__name__}")
+        usage.record(run, "elevenlabs", purpose, voice_model, started, f"error {type(exc).__name__}")
         raise SpeechError("Voice service unreachable") from exc
     ok = r.status_code == 200
-    usage.record(run, "elevenlabs", purpose, config.ELEVENLABS_TTS_MODEL, started, "ok" if ok else f"error {r.status_code}",
+    usage.record(run, "elevenlabs", purpose, voice_model, started, "ok" if ok else f"error {r.status_code}",
                  len(text) / 1000 * usage.TTS_PER_1K_CHARS if ok else 0.0, characters=len(text))
     if not ok:
         raise SpeechError(f"ElevenLabs TTS failed ({r.status_code})")
