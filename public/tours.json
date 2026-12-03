@@ -1,0 +1,24 @@
+{
+ "speaker": "mentor",
+ "practice": [
+  {"id": "chart", "target": "#dist", "text": "Hi, I'm Sam, your mentor. Let's run one foggy night. The top chart shows about eight hundred real people the cameras aren't sure about tonight. The bottom chart shows nearly ten thousand shapes that only look like people: steam, signs and shadows. Everything right of the red line, the car slows for and asks a remote operator to double-check."},
+  {"id": "recall", "target": "#t", "wait": true, "text": "The city wants a human to double-check at least ninety-five percent of the sightings that really are people. Drag the slider to the left until you get there."},
+  {"id": "problem", "target": "#readout", "text": "You meet the safety rule. But look at the bottom chart: the cars are also asking about a lot of steam and shadows. Your operators can't clear them all in time, so some cars end up blocking a lane."},
+  {"id": "team", "target": "#plus", "wait": true, "text": "One fix is more operators. Add them until no more than ten cars a night are left blocking a lane. It works, but every operator costs money every quarter."},
+  {"id": "sensor", "target": "#better", "wait": true, "text": "Another fix is a better sensor, like radar. Click Better sensor, and watch the top chart."},
+  {"id": "retune", "target": "#t", "wait": true, "text": "Real people now get higher scores, so you can afford to be less jumpy. Slide the threshold to the right until you're back near ninety-five percent."},
+  {"id": "payoff", "target": "#readout", "text": "Look at the numbers. Same ninety-five percent check rate, with far fewer false alarms and fewer operators. Moving the slider only trades one kind of mistake for the other. A better sensor makes both less likely, but it costs money and takes a quarter to install."},
+  {"id": "done", "target": "#go", "text": "That's the job: enough human checks to meet the permit, a team that isn't drowning in false alarms, and money spent wisely. Next, you'll meet the people who know the real numbers."}
+ ],
+ "investigate": [
+  {"id": "leads", "target": "#leads", "text": "This is your investigation. On the left, Ingrid has listed who to talk to and why. On the right is everyone you can interview. Ask specific questions, because people won't volunteer everything they know."},
+  {"id": "notebook", "target": "#notebook", "text": "Anything useful you learn goes in your notebook, and any number shows up on your decision screen. Numbers you haven't found show as question marks, with the name of the person to ask."},
+  {"id": "folder", "target": "#folder", "text": "Below Ingrid's list is your briefing folder. Dana will show you how to judge one famous claim, then you'll judge four on your own. If you get stuck, click Ask my mentor at the bottom left. That's me."}
+ ],
+ "quarter": [
+  {"id": "threshold", "target": "#dThreshold", "text": "This is your first quarter. The slider sets how cautious the cars are in fog. The forecast below shows whether you'd meet the city's ninety-five percent rule, and whether your team could keep up. A question mark means you haven't found that number yet."},
+  {"id": "levers", "target": "#dTeam", "text": "On the right are your other levers: how many operators to staff, whether to run on fog nights, what to upgrade, and how you'll measure what you missed. Each one has a cost, shown at the bottom once you know it."},
+  {"id": "note", "target": "#dNote", "wait": true, "text": "Before you run the quarter, tell the board your main move and which part of the AI system it changes. Pick both now."},
+  {"id": "run", "target": "#go", "text": "When you're ready, run the quarter and see how it turns out."}
+ ]
+}

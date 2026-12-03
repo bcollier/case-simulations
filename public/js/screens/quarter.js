@@ -237,16 +237,9 @@ function upgradeCost(D, K, cars) {
   return perCar ? perCar * cars : null;
 }
 
-/** The guided walk-through on the first quarter only. */
+/** The guided walk-through on the first quarter only (narrated by Sam; see /tours.json). */
 function coachFirstQuarter(D) {
-  coach([
-    { target: "#dThreshold", text: "This is the same chart as the practice round, but now it's your real fleet. Use the slider to decide how cautious the car should be this quarter.", next: "Next" },
-    { target: "#forecast", text: "This forecast shows what one foggy night will look like with your settings. Check whether you're above the city's 95% line and whether your team can keep up. A question mark means you haven't found that number yet.", next: "Next" },
-    { target: "#dTeam", text: "Decide how many remote operators to staff. You want enough to check what the car sends them, but each one costs money.", next: "Next" },
-    { target: "#dInvest", text: "An upgrade makes the car better at telling people from look-alikes, starting next quarter. Find out the price before you buy.", next: "Next" },
-    { target: "#dNote", text: "Tell the board what your main move is, which part of the AI system it changes, and what you expect to happen. They'll ask you about it at the end of the year.", until: () => D.main_lever && D.main_stage, success: "Your plan is on record for the board." },
-    { target: "#go", text: "When you're ready, run the quarter and see how it turns out.", next: "Close" },
-  ]);
+  coachTour("quarter", { note: { until: () => D.main_lever && D.main_stage, success: "Your plan is on record for the board." } });
 }
 
 /* ---------------------------------------------------------------- results screen */

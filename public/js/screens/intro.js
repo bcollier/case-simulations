@@ -50,8 +50,9 @@ function soundCheck() {
       <div class="setup-q">How do you want to talk to the characters?</div>
       <div class="choice-row">
         ${setupChoice("mode", "type", "type", "Type my questions", "Quiet and private. Best in a library or anywhere you can't talk.", true, true)}
-        ${setupChoice("mode", "talk", "talk", "Speak out loud", "Uses your microphone. Your words appear as text.", false)}
+        ${setupChoice("mode", "talk", "talk", "Speak out loud", "Uses your microphone. When your browser asks, click Allow.", false)}
       </div>
+      <p class="small mic-help" id="micHelp" hidden>🎙️ Your browser will ask to use your microphone (look near the address bar). Choose <b>Allow while visiting the site</b>.</p>
       <p class="small muted" style="margin-top:12px">You can change both any time inside a conversation.</p>
       <div class="foot"><span></span><button class="btn" id="go">Start</button></div>
     </div></section>`;
@@ -60,15 +61,28 @@ function soundCheck() {
     card.classList.add("on");
     card.setAttribute("aria-pressed", "true");
     if (card.dataset.group === "sound") sound = card.dataset.v === "on";
-    else talk = card.dataset.v === "talk";
+    else { talk = card.dataset.v === "talk"; $("#micHelp").hidden = !talk; }
   });
-  $("#go").onclick = () => {
+  $("#go").onclick = async () => {
+    if (talk) await askForMicrophone();   // ask now, while the directions are on screen
     voiceMode = talk ? "talk" : sound ? "listen" : "text";
     saveSetting("fog_mode", voiceMode);
     saveSetting("fog_intro_muted", sound ? "0" : "1");
     soundChecked = true;
     story();   // this click counts as the user gesture browsers require before audio can play
   };
+}
+
+/** Ask the browser for the microphone once, then release it. Returns false if the student said no. */
+async function askForMicrophone() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  } catch (e) {
+    toast("Microphone not allowed. You can still type, or allow it later from the address bar.");
+    return false;
+  }
 }
 
 /* ---------------------------------------------------------------- narrated intro */
@@ -103,7 +117,7 @@ function introHtml(intro) {
       <button class="btn ghost small" id="pause" aria-pressed="false">Pause</button>${mute}
       <button class="btn" id="next">Next</button>
     </div>
-    <div class="tap" id="tap" hidden><button class="btn" id="tapbtn">Play with sound</button></div>
+    <div class="tap" id="tap" hidden><button class="btn" id="tapbtn">Click to play with sound</button></div>
   </section>`;
 }
 

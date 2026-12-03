@@ -82,8 +82,9 @@ function conversationHint(cid, person) {
     + "When you learn something useful, it goes in your notebook and shows up on your decision screen.";
 }
 
-const micHtml = () => `<button class="mic" id="mic">Tap to talk</button>
-  <div class="small muted" style="margin-top:8px">Your audio is transcribed by ElevenLabs. Tap again to send.</div>`;
+const micHtml = () => `<button class="mic" id="mic">Click to talk</button>
+  <div class="small muted" style="margin-top:8px">Click once and speak, then click again to send. ElevenLabs turns your words into text.
+    First time? Your browser will ask to use your microphone (look near the address bar). Choose <b>Allow while visiting the site</b>.</div>`;
 
 const textInputHtml = (cid, person) => `<div class="row"><textarea id="dmsg" placeholder="${cid === "mentor" ? "Ask Sam…" : `Ask ${esc(person.name.split(" ")[0])}…`}"></textarea>
   <button class="btn" id="dsend">Send</button></div>`;
@@ -183,12 +184,12 @@ function playTurn(cid, i) {
 
 let recorder = null, chunks = [];
 
-/** Tap once to start recording, tap again to stop, transcribe and send. */
+/** Click once to start recording, click again to stop, transcribe and send. */
 async function toggleRecording() {
   const btn = $("#mic");
   if (recorder && recorder.state === "recording") {
     recorder.stop();
-    btn.textContent = "Transcribing…"; btn.classList.remove("rec"); btn.disabled = true;
+    btn.textContent = "Turning your words into text…"; btn.classList.remove("rec"); btn.disabled = true;
     return;
   }
   try {
@@ -198,17 +199,17 @@ async function toggleRecording() {
     recorder.ondataavailable = (e) => chunks.push(e.data);
     recorder.onstop = () => transcribeAndSend(stream);
     recorder.start();
-    btn.textContent = "Listening… tap to send"; btn.classList.add("rec");
+    btn.textContent = "Listening… click to send"; btn.classList.add("rec");
     if (audioEl) audioEl.pause();
   } catch (e) {
-    $("#derr").textContent = "Microphone blocked. Allow it in your browser, or switch to Type.";
+    $("#derr").textContent = "Your microphone is blocked. Click the microphone icon at the left of the address bar, choose Allow, then click Click to talk again. Or switch to Type.";
   }
 }
 
 async function transcribeAndSend(stream) {
   stream.getTracks().forEach((t) => t.stop());
   const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-  const resetMic = () => { const b = $("#mic"); if (b) { b.disabled = false; b.textContent = "Tap to talk"; } };
+  const resetMic = () => { const b = $("#mic"); if (b) { b.disabled = false; b.textContent = "Click to talk"; } };
   try {
     const r = await fetch(`/api/runs/${V.id}/stt`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
     const j = await r.json();

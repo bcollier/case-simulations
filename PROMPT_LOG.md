@@ -889,6 +889,38 @@ onn this screen after I add enough operators give me a audible jingle and celebr
 
 **What came back:** Every 'do this' step in the practice round and the first-quarter guide now celebrates when it's done: a short four-note jingle (synthesized in the browser, skipped if I chose sound off), a burst of confetti from the control I used, and a 'You did it!' banner saying what I achieved, like '96% of sightings of people get a human check. That meets the city's safety rule.'
 
+### 94. Wed 2026-12-02: fewer steps; Sam narrates the guide
+
+```
+i did 6 steps and now I'm doing 5 steps. is there a way to cut down on steps? or have a voice speak out loud the text in the black box, and just do an animated playthrough of the voice, the user shouldn't have to click next at each one, they should be able to go back to the previous one. the voice of the mentor could walk through the screens so it isn't box after box of reeading.
+```
+
+**What came back:** Sam now narrates every guide in his recorded voice (16 lines, recorded once with ElevenLabs). Explanation steps move on by themselves a moment after he finishes (or after reading time with sound off); 'your turn' steps wait for me and celebrate; Back, Pause and Skip guide are always there. The investigation guide went from 5 steps to 3 and the first-quarter guide from 6 to 4. The guide text lives in one file (public/tours.json) so the narration and the text always match.
+
+### 95. Wed 2026-12-02: the guide fought my scrolling
+
+```
+this is a bug, i can't keep seeing the Dana thing and scroll down, it scrolls the whole page down
+```
+
+**What came back:** Claude found that the guide's bubble and highlight were pinned where Dana's card was when the step began, and the guide kept scrolling the page. Now the narration sits in a fixed bar at the bottom, the highlight follows its target every frame as content grows, and the guide only scrolls when the target is off screen and I'm not scrolling.
+
+### 96. Wed 2026-12-02: microphone directions
+
+```
+put in the directions for playing this that you need to enable the microphone in the browser see screenshot
+```
+
+**What came back:** Choosing 'Speak out loud' on the setup card now shows directions (the browser will ask; choose Allow while visiting the site) and asks for the microphone right then. The Talk panel repeats the directions, and if the microphone is blocked it explains how to allow it from the address bar.
+
+### 97. Wed 2026-12-02: click, not tap
+
+```
+also it says tap to talk but you click on a computer not tap?
+```
+
+**What came back:** Every 'tap' is now 'click': 'Click to talk', 'Listening… click to send', 'Click to play with sound'.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

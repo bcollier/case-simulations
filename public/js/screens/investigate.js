@@ -32,19 +32,9 @@ function investigate() {
   folder();
   planCard(ratedAll);
   const firstVisit = !V.chats || !Object.keys(V.chats).length;
-  if (!invGuided && firstVisit) { invGuided = true; coach(investigationSteps(), pointToFirstLead); }
+  if (!invGuided && firstVisit) { invGuided = true; coachTour("investigate", {}, pointToFirstLead); }
 }
 
-/** The guided tour of the investigation screen. */
-function investigationSteps() {
-  return [
-    { target: "#leads", text: "Start here. Ingrid has listed who you should talk to and what to ask them. When someone tells you a number, it shows up on your decision screen.", next: "Next" },
-    { target: "#notebook", text: "This is your notebook. When someone tells you something useful, it's saved here automatically, and any number appears on your decision screen. Until you find a number, the decision screen shows a question mark and who to ask.", next: "Next" },
-    { target: "#people", text: "Click Interview to talk to anyone on the list. You can type, listen to their answers, or talk out loud. Ask specific questions, because people won't volunteer everything they know.", next: "Next" },
-    { target: "#folder", text: "Your board gave you a folder of claims about self-driving cars. Dana will walk you through one famous claim first, showing how to check who measured it, what it counts and under what conditions. Then you'll judge four on your own.", next: "Next" },
-    { target: "#mentorBtn", text: "If you get stuck, click here to ask your mentor, Sam. Sam knows how the game works and can help you figure out what to do next.", next: "Let's go" },
-  ];
-}
 
 /** After the tour: scroll up and point a big animated arrow at the first open lead. */
 function pointToFirstLead() {

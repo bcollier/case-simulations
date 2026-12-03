@@ -32,7 +32,7 @@ function practice() {
   $("#go").onclick = async () => { V = await runApi("/phase", { to: "investigate" }); route(); };
 
   draw();
-  coach(practiceSteps(P), enableStart);
+  coachTour("practice", practiceBehaviors(P), enableStart);
 }
 
 const practiceHeading = () => `<div class="practice-head"><div><h2>Practice round</h2>
@@ -93,27 +93,21 @@ function camerasAtPermit(P) {
 
 function enableStart() { $("#go").disabled = false; $("#go").classList.add("glow"); }
 
-/** The guide, step by step. Steps with `until` wait for the student to do something. */
-function practiceSteps(P) {
+/** What the tour script can't hold: when each "your turn" step is done, and what to celebrate. */
+function practiceBehaviors(P) {
   const now = () => practiceNight(P.d, P.t, P.team, P.cap);
-  return [
-    { target: "#dist", next: "Got it",
-      text: "Let's walk through a single foggy night. Across the fleet tonight, the cameras will see about 800 real people they aren't sure about in the fog (top chart), and about 9,600 shapes that only look like people, like steam, signs and shadows (bottom chart). The car gives every shape a score. Anything to the right of the red line, the car slows for and asks a remote operator to double-check. Anything left of it, the car handles on its own with its normal caution." },
-    { target: "#t", until: () => now().recall >= 0.95, success: () => `${pct(now().recall)} of sightings of people get a human check. That meets the city's safety rule.`,
-      text: "The city wants a human to double-check at least 95% of the sightings that really are people. Drag the slider to the left until 95% of them get a check." },
-    { target: "#readout", next: "I see the problem",
-      text: "You're meeting the safety rule now, but look at the bottom chart. The cars are also asking about a lot of steam and shadows. Your operators can't clear them all in time, so cars wait, and some wait long enough to block a lane." },
-    { target: "#plus", until: () => now().stalls <= 10, success: () => `${P.team} operators clear every check in time. No more blocked lanes.`,
-      text: "One fix is more operators. Keep adding them until no more than 10 cars a night are left blocking a lane. It works, but every operator costs money every quarter." },
-    { target: "#better", until: () => P.sensor, success: "Better sensor installed. Watch the real people's scores move right.",
-      text: "Another fix is a better sensor, like radar. Click Better sensor and watch the top chart." },
-    { target: "#t", until: () => P.sensor && now().recall >= 0.95 && now().recall < 0.97, success: "Back at 95%, with far fewer false alarms.",
-      text: "Real people now get higher scores, so almost all of them get a check at the same setting. That means you can afford to be less jumpy. Slide the threshold to the right until you're back near 95%." },
-    { target: "#readout", next: "Next", text: () => {
-        const before = P.before, n = now();
-        return `Same 95% check rate, but now the cars send ${Math.round(n.fp).toLocaleString()} false alarms a night instead of ${Math.round(before.fp).toLocaleString()}. You'd need about ${Math.ceil(n.flags / P.cap)} operators instead of ${Math.ceil(before.flags / P.cap)}. Moving the slider only trades one kind of mistake for the other. A better sensor makes both kinds less likely, but it costs money and takes a quarter to install.`;
-      } },
-    { target: "#go", next: "Close", onShow: enableStart,
-      text: "That's the job. You need enough human checks to meet the permit, a team that isn't drowning in false alarms, and money spent wisely. The real numbers come from the people you're about to meet." },
-  ];
+  return {
+    recall: { until: () => now().recall >= 0.95,
+              success: () => `${pct(now().recall)} of sightings of people get a human check. That meets the city's safety rule.` },
+    team: { until: () => now().stalls <= 10, success: () => `${P.team} operators clear every check in time. No more blocked lanes.` },
+    sensor: { until: () => P.sensor, success: "Better sensor installed. Watch the real people's scores move right." },
+    retune: { until: () => P.sensor && now().recall >= 0.95 && now().recall < 0.97, success: "Back at 95%, with far fewer false alarms." },
+    payoff: { displayText: () => {
+      const before = P.before, n = now();
+      return `Same 95% check rate, but now the cars send ${Math.round(n.fp).toLocaleString()} false alarms a night instead of ${Math.round(before.fp).toLocaleString()}, `
+        + `and you'd need about ${Math.ceil(n.flags / P.cap)} operators instead of ${Math.ceil(before.flags / P.cap)}. Moving the slider only trades one kind of mistake `
+        + "for the other. A better sensor makes both less likely, but it costs money and takes a quarter to install.";
+    } },
+    done: { onShow: enableStart },
+  };
 }
