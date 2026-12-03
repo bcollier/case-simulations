@@ -8,6 +8,8 @@
 
 A 40-minute, single-player business simulation that teaches the hardest idea in applied AI strategy: a model's threshold is a business decision, and someone always pays for its mistakes.
 
+[![Tests](https://github.com/bcollier/case-simulations/actions/workflows/tests.yml/badge.svg)](https://github.com/bcollier/case-simulations/actions/workflows/tests.yml)
+
 [Play (invite-only)](https://case-simulations.vercel.app) · [Instructor screen](https://case-simulations.vercel.app/instructor.html) · [Game design](GAME_DESIGN.md) · [Assessment](docs/assessment.md) · [Prompt log](PROMPT_LOG.md)
 
 </div>
@@ -193,7 +195,7 @@ Because the briefing, the forecasts, the "What I know" conclusions, the results 
 | **Stack** | Python and FastAPI on Vercel. Plain HTML, CSS and JavaScript with no build step. Supabase for storage (SQLite locally). |
 | **AI** | Claude through the Messages API with structured JSON output, for interviews, the mentor and the board. ElevenLabs for each character's voice and for speech-to-text. |
 | **Art** | Character portraits and scene photos made with OpenAI image generation. Tepper School colors and type. |
-| **Tests** | 192 Python tests and 10 JavaScript tests, with every network call mocked. `scripts/playtest.py` plays 20 complete games with varied strategies and checks that every number on every results screen adds up. |
+| **Tests** | 192 Python tests and 10 JavaScript tests, with every network call mocked. `scripts/playtest.py` plays 20 complete games with varied strategies and checks that every number on every results screen adds up. GitHub Actions runs all of it on every push. |
 | **Cost logging** | Every Anthropic and ElevenLabs call is logged on its run with tokens or characters, latency and estimated cost. |
 | **Workflow** | Every change reached `main` through a pull request (38 so far). Every prompt is logged verbatim in [PROMPT_LOG.md](PROMPT_LOG.md). |
 
@@ -258,6 +260,17 @@ node --test tests/js/*.test.mjs
 # Play 20 complete games against a running server and check every results screen
 FOG_ADMIN_KEY=... python3 scripts/playtest.py http://localhost:8000 --games 20
 ```
+
+### Continuous integration
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and pull request, with no AI keys and a throwaway database:
+
+| Job | What it checks |
+|---|---|
+| Python tests | Every Python file compiles, then the full pytest suite |
+| JavaScript tests | Every browser script parses, then the node tests |
+| End-to-end playtest | Starts the game server, runs the smoke test and 20 complete games, then checks the security rules on the live server: name sign-in is refused, instructor endpoints need the admin key, and the evidence answer key never reaches the browser |
+| Repository hygiene | No instructor-only material, `.env` files, databases or API keys are committed |
 
 ### Asset and media scripts
 

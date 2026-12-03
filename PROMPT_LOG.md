@@ -1163,6 +1163,14 @@ for the trailer explain the step by step process you went through to build it in
 
 **What came back:** docs/demo-video.md: the finished video's sections, the tools (Claude Code, Playwright driving Chrome off screen, the Chrome DevTools screencast, an injected cursor and caption overlay, the local server and the live site, ElevenLabs voices, ffmpeg from imageio-ffmpeg, a recreated jingle), the seven steps from planning to the voiceover, a table of every problem hit and its fix, rebuild commands, and honest notes on what was sped up or played off camera. The README links to it from a new "Demo video" section.
 
+### 127. Wed 2026-12-02: run the tests on every push
+
+```
+build out all of the automated testing in github actions so that a suite of tests is run on push
+```
+
+**What came back:** A GitHub Actions workflow (.github/workflows/tests.yml) that runs on every push and pull request with no AI keys: Python (compile check and the full pytest suite), JavaScript (syntax check of every browser script and the node tests), an end-to-end job that starts the server and runs the smoke test, all 20 playtest games and security checks (name sign-in refused, instructor endpoints locked, no answer key in the browser), and a repository-hygiene job (no instructor-only material, .env files, databases or API keys committed). Claude ran every step locally first. The README got a status badge and a CI section.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
