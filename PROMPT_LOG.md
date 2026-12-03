@@ -1113,6 +1113,38 @@ what URL shoudl I give the TA to be invited to play the game, give them the inst
 
 **What came back:** Make a class code for the TA in the Class codes card on the instructor screen and send its link; send the instructor screen URL; the admin key is in Vercel's environment variables (Claude never reads or handles secret keys), and sharing it gives the TA full instructor access.
 
+### 121. Wed 2026-12-02: a README that sells the project
+
+```
+build a very robust readme file with screenshots, learning objectives, etc. make it really sell the project
+```
+
+**What came back:** A new README: hero screenshot, why the game exists, the five learning objectives with the framework and curve slides, how learning is measured, a walkthrough of a game (intro, practice GIF, investigation, decisions, audit and debrief, certificate) with screenshots, the instructor side (analytics, invite-only, spending limit, model choice, visible prompts, privacy), the engine, engineering (tests, playtests, architecture diagram, layout), setup, environment variables and scripts. scripts/make_screenshots.py retakes every screenshot.
+
+### 122. Wed 2026-12-02: voices in the demo video
+
+```
+there is no recorded audio for this section, it needs audio
+```
+
+**What came back:** The demo video got a soundtrack built from the game's own recordings, placed by timestamps the recorder logs as each scene, step and celebration happens: Ingrid's narration over the intro and Sam's over the practice round, plus the celebration jingle (recreated from the notes in celebrate.js). Voiced sections now play at normal speed.
+
+### 123. Wed 2026-12-02: the mentor's voice too
+
+```
+I mean the sound of the person's voice is what is missing, there is another spot where the mentor is speaking and there is no audio
+```
+
+**What came back:** Confirmed both voices are in: Ingrid in the intro and Sam in the practice round. Claude also found and fixed a bug that had stretched every clip (ffmpeg rounds single-image durations up to 1/25 s), so the earlier cut had shown only the first half of some clips and the voices would not have lined up.
+
+### 124. Wed 2026-12-02: a natural voiceover
+
+```
+the fog line demo voiceover sounds like AI, its in groups of threes weird short sentences clean up the voiceover
+```
+
+**What came back:** Rewrote the voiceover in plain, conversational sentences with no lists of three, about 200 words, and marked 0:30 to 1:09 as quiet so Ingrid and Sam can be heard.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
