@@ -687,6 +687,65 @@ not for claude. whenever you said something like "play it start to finish at the
 
 **What came back:** Claude saved this as a standing rule: any mention of a site, doc or pull request includes the full URL in the same sentence. The game is at https://case-simulations.vercel.app.
 
+### 70. Wed 2026-12-02: intro controls and human speech
+
+```
+there is no pause, no going back at the intro. i don't like it I need both before I continue. nobody talks like this AI jargon partial sentence speak. make her talk like a regular human
+```
+
+**What came back:** Claude added Back, Pause/Play, clickable progress and arrow-key controls to the intro, and rewrote every line in full, natural sentences. It also found and fixed a layout bug: the drifting fog layers let the intro scroll sideways when a button was clicked.
+
+### 71. Wed 2026-12-02: plain language in the practice round
+
+```
+"This is one fog night" what the fuck is that supposed to be 
+
+Step 1 of 6
+This is one fog night. Green: 40 real hazards. Gray: 480 harmless look-alikes. Every shape to the right of the amber line gets flagged to a remote operator.
+```
+
+**What came back:** Claude rewrote every guide bubble and chart label in the practice round, the investigation and the decision screen in plain, complete sentences ("The top chart shows the 40 real people and cyclists the car meets tonight...").
+
+### 72. Wed 2026-12-02: the sensor step skipped its payoff
+
+```
+doing orientiation, it said try a better sensor and explained it, then when i clicked it it jumped to step 6 to says "That's the whole game"....
+```
+
+**What came back:** Claude found a real teaching bug: with a better sensor, false alarms only drop once you slide the threshold back to 95%. The practice round now has that step, then shows the payoff with numbers (83 false alarms instead of 176, 5 operators instead of 9).
+
+### 73. Wed 2026-12-02: say who I am, where I am, what I face
+
+```
+the orientation just said random stuff like 'its foggy on a foggy pittsburgh bridge in the fog where cars drive", that it didn't clearly say what the objective of the game is, or the situation the player is etc. we need to establish who they are, where they are (the company), and the situation they will be facing. a boss can then explain the objective or something, but prefer a video or audio voice with a face and text then having to read big blocks of text. it should sound realistic like elevenlabs
+```
+
+**What came back:** Claude rebuilt the intro as Ingrid talking to you: her face on screen, six short scenes labeled Who you are, The company, The problem, The stakes, Your goal and What's next, with captions that highlight each word. Her voice is recorded once with ElevenLabs (scripts/make_narration.py) and saved with the site; until the ElevenLabs key is added, the captions play at speaking pace.
+
+### 74. Wed 2026-12-02: show me how to judge a claim
+
+```
+this is unclear still . maybe I need to see a real claim and then how I would judge whether it is true or not etc.
+```
+
+**What came back:** The briefing folder now opens with a worked example: Dana checks Tesla's real Autopilot crash-rate claim one question at a time (who measured it, what it counts, under what conditions) and gives a verdict. Then I judge four claims, each with its fine print shown.
+
+### 75. Wed 2026-12-02: Sam needs a face
+
+```
+Sam the mentor should have a face just like everyone else
+```
+
+**What came back:** Claude generated a portrait for Sam Whitaker, a retired transportation-safety director, with gpt-image-2, and used it everywhere the mentor appears.
+
+### 76. Wed 2026-12-02: after the guide, show me where to start
+
+```
+the last orientation step wherei t showed the mentor then I clicked let's go and nothing happened, it sat at the bottom of the page. go to the top of hte page,, and say something like a giant arrow on Ingrid and say "Ingrid has some contacts for you to interview... with an animation etc.
+```
+
+**What came back:** When the investigation guide ends, the page now scrolls to the top and a large animated arrow points at Ingrid's first lead: "Ingrid has some contacts for you to interview. Start with Marco." It disappears when I click any Talk or Interview button.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

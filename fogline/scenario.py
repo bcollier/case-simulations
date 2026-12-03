@@ -79,23 +79,48 @@ QUARTERS = [
      "event": "Eleven fog nights, the most of the year. The city's auditors pulled your fog-night records."},
 ]
 
-# Briefing folder: one card at a time. Ratings: rely / caution / set_aside.
+# Briefing folder. One worked example (a real claim from the case), then four
+# cards the student judges from their fine print. Ratings: rely / caution / set_aside.
+EXAMPLE_CARD = {
+    "id": "tesla_rate", "title": "Autopilot crashes once every 7.44 million miles. U.S. drivers crash once every 1.51 million.",
+    "source": "Tesla's quarterly safety report", "advisor": "dana",
+    "checks": [
+        {"q": "Who measured it?", "a": "Tesla, which sells Autopilot.",
+         "so": "That doesn't make it wrong, but the company has a stake in how it looks."},
+        {"q": "What exactly does it count?", "a": "Tesla counts a crash only when an airbag or seatbelt tensioner fires, roughly 18% of crashes. The human number counts every police-reported crash.",
+         "so": "The top of each ratio counts different things, so the two numbers can't be compared directly."},
+        {"q": "Under what conditions?", "a": "Autopilot miles are mostly highway driving, often in good weather, with a person ready to take over. Human miles include city streets, night driving and snow.",
+         "so": "The bottom of each ratio comes from different roads, too."},
+    ],
+    "verdict": "caution",
+    "verdict_text": "Use with caution. It tells you Autopilot is driven a lot without serious crashes, but it can't tell you whether cameras are five times safer than people, and it says nothing about fog.",
+}
+
 EVIDENCE_CARDS = [
-    {"id": "ops_pilot", "title": "Remote-assist pilot: the team answered every flag on 11 of 12 fog nights",
-     "source": "Your 12-night operations pilot", "key": "rely", "advisor": "marco",
-     "note": "Measured on your own fog nights, with your own cars and people. It's solid evidence. Ask Marco what it means per operator before you size the team."},
+    {"id": "ops_pilot", "title": "Our remote team answered every flag on 11 of 12 fog nights",
+     "source": "Your own operations pilot", "key": "rely", "advisor": "marco",
+     "who": "Your own remote-assist team, from system logs.",
+     "counts": "Every flag the cars sent on 12 fog nights last winter, and whether an operator answered it in time.",
+     "conditions": "Your cars, your city, real fog nights. Twelve nights is a small sample, but it's the right situation.",
+     "note": "Measured on your own fog nights, with your own cars and people, by a system that logs every flag. Ask Marco what it means per operator before you size the team."},
     {"id": "vendor_99", "title": "\"Our camera model catches 99% of pedestrians\"",
-     "source": "Camera vendor sales deck", "key": "set_aside", "advisor": "dana",
-     "note": "Measured on daytime highway video. It says nothing about river fog at night, where your own pilot shows cameras struggle."},
-    {"id": "incident_reports", "title": "Incident reports: 1 close call in 40 fog nights",
-     "source": "Your winter pilot", "key": "caution", "advisor": "priya",
-     "note": "Incident reports only catch misses that turned into a close call, roughly 1 in 12. The car may have missed many more hazards that nobody saw."},
-    {"id": "tesla_rate", "title": "Autopilot: 1 crash per 7.44M miles vs. 1 per 1.51M for humans",
-     "source": "Tesla safety report", "key": "caution", "advisor": "dana",
-     "note": "The crash count includes only crashes where an airbag fired (about 18% of crashes), and the miles are mostly supervised highway driving. Top and bottom of the ratio count different things."},
-    {"id": "lidar_price", "title": "Lidar unit prices are falling fast",
+     "source": "Camera vendor's sales deck", "key": "set_aside", "advisor": "dana",
+     "who": "The company selling the camera model.",
+     "counts": "Pedestrians the model detected in the vendor's own test videos.",
+     "conditions": "Daytime highway video in clear weather.",
+     "note": "Measured by the seller, in daylight, on highways. It says nothing about river fog at night, which is the only situation you need to decide about."},
+    {"id": "incident_reports", "title": "Only 1 close call reported in 40 fog nights",
+     "source": "Your safety team's incident log", "key": "caution", "advisor": "priya",
+     "who": "Your safety team.",
+     "counts": "Incidents someone reported: a close call or a contact. A hazard the car never flagged, that nobody happened to notice, isn't in the log.",
+     "conditions": "40 fog nights in your winter pilot.",
+     "note": "Incident reports only catch the misses that turned into a close call, roughly 1 in 12. The car may have missed many more people that nobody saw. A clean log isn't the same as a safe car."},
+    {"id": "lidar_price", "title": "Lidar prices have fallen about 60% in three years",
      "source": "Industry market report", "key": "rely", "advisor": "kenji",
-     "note": "A well-documented price trend. It changes when raising the curve becomes cheaper than staffing around it."},
+     "who": "An independent market research firm.",
+     "counts": "The average price per lidar unit sold to carmakers, across many buyers.",
+     "conditions": "Large orders over the last three years.",
+     "note": "An independent firm tracking many real sales over several years. It's a solid trend, and it changes when buying sensors becomes cheaper than staffing around bad ones."},
 ]
 
 OPENING_PLAN = {
