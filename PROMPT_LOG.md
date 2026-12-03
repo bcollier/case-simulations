@@ -1171,6 +1171,14 @@ build out all of the automated testing in github actions so that a suite of test
 
 **What came back:** A GitHub Actions workflow (.github/workflows/tests.yml) that runs on every push and pull request with no AI keys: Python (compile check and the full pytest suite), JavaScript (syntax check of every browser script and the node tests), an end-to-end job that starts the server and runs the smoke test, all 20 playtest games and security checks (name sign-in refused, instructor endpoints locked, no answer key in the browser), and a repository-hygiene job (no instructor-only material, .env files, databases or API keys committed). Claude ran every step locally first. The README got a status badge and a CI section.
 
+### 128. Wed 2026-12-02: add the project to my website
+
+```
+add a link to the project a blurb here https://ben.collier.phd/projects/
+```
+
+**What came back:** The Fog Line is the newest card on https://ben.collier.phd/projects/ (ben.collier.phd PR #190): a cover from the live title screen, a first-person summary, four design decisions, links to play (class code needed) and to request an invitation, and a five-photo gallery. The game's repo is private, so there is no GitHub link, and the analytics photo is captioned as sample data. Claude worked in a fresh clone of the site because the local checkout had someone's in-progress branch with uncommitted changes.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
