@@ -440,3 +440,20 @@ main { min-height: calc(100vh - 64px); }
 .cheer b { font-family: var(--display); font-size: 30px; color: #fdb515; }
 .cheer span { font-size: 16px; }
 @keyframes cheer { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 18% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+/* narrated guide: a fixed bar at the bottom, so it never covers what Sam is talking about */
+.coach, .bigpoint-old { display: none; }
+.coachbar { position: fixed; z-index: 60; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(880px, calc(100vw - 32px)); display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; background: #000; color: #fff; border-top: 4px solid var(--red); border-radius: var(--r-md); padding: 14px 16px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.65); animation: pop .28s ease both; }
+.coachbar .cb-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.coachbar .cb-who { color: #ff4d63; font-weight: 700; }
+.coachbar .cb-steps { color: #9a9b9e; }
+.coachbar p { margin: 4px 0 0; font-size: 16px; line-height: 1.45; max-width: none; }
+.coachbar .cb-turn { display: inline-block; margin-top: 6px; font-weight: 800; color: #fdb515; animation: nudge 1.2s ease-in-out infinite; }
+.coachbar .cb-controls { display: grid; gap: 6px; }
+.coachbar .btn.ghost { color: #e6e6e6; padding: 6px 12px; font-size: 13px; }
+.coachbar.speaking .av { box-shadow: 0 0 0 4px rgba(196,18,48,.5); animation: talk 1.4s ease-in-out infinite; }
+.coach-ring { position: fixed !important; z-index: 45; }
+body:has(.coachbar) main { padding-bottom: 150px; }
+@media (max-width: 760px) { .coachbar { grid-template-columns: 40px 1fr; } .coachbar .cb-controls { grid-column: 1 / -1; grid-auto-flow: column; } }
+.coachbar { animation: barIn .3s ease both; }
+@keyframes barIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.mic-help { background: #fff8e1; border: 1px solid #fdb515; border-radius: var(--r-sm); padding: 8px 12px; margin-top: 10px; }
