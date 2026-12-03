@@ -1081,6 +1081,14 @@ how do I stop this game from draining all my api credits? should I make it invit
 
 **What came back:** Two protections, both set on the instructor screen in a new "Who can play, and spending" card. Invite-only is on by default: name sign-in is turned off and only class codes can start a game (a code's link signs a TA straight in). A daily AI spending limit (default $50, 0 = no limit) shows today's spending; once reached, characters, Sam and the board switch to scripted replies and voice pauses until midnight, so the game keeps working. The test scripts sign in with the admin key. Claude also suggested setting spending limits at Anthropic and ElevenLabs as a backstop.
 
+### 118. Wed 2026-12-02: instructor analytics
+
+```
+for this assignment it would be great if the instructor had substantial data analysis and visualization of results from team runs. build out the instructor side extensively with (fake) run data from many classes etc. , and show learning gains by course, time taken, etc. all the reporting as well as cost. make the analytics look like i teach data visualizatiON( i do) they should be beautiful as good as claude can make
+```
+
+**What came back:** A "Class analytics" section at the top of the instructor screen, with a switch between "Your classes" (real runs) and "Sample data", plus course and semester filters. The sample data is about 470 made-up students in ten sections over three semesters, made by playing the real game engine with simulated students. It is generated in memory, never saved, and marked with a persistent "Sample data" banner, so it can't mix into real results or costs. Six headline numbers lead into seven chapters: learning (pre/post dumbbells by section, mean gain with 95% confidence intervals, gains and mastery by objective), time and completion (funnel, time histogram, box plots by section and by outcome), outcomes (permit mix by section, cash and rider rating), decisions (threshold vs true recall by sensor suite against the 95% line, sensor mix and team size by quarter, replay review vs the audit), investigation (facts found vs outcomes and learning, who students interview), the debrief rubric (heatmap), and cost (daily spend vs the limit, spend by service and model, cost per student by section, and a class-cost calculator). Every chart title states its finding, and every chart has hover details and a table view. The charts are hand-built SVG in the Tepper palette, with a color-blind-checked palette for sensors.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
