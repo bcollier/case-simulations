@@ -11,6 +11,8 @@ import httpx
 from . import config
 
 TABLE = "fog_runs"
+TIMEOUT_SECONDS = 20
+LIST_TIMEOUT_SECONDS = 30   # reading every run for the dashboard takes longer than one row
 
 
 def _supabase() -> bool:
@@ -19,6 +21,7 @@ def _supabase() -> bool:
 
 
 def _headers() -> dict:
+    """Supabase REST headers; the service-role key never leaves the server."""
     return {"apikey": config.SUPABASE_KEY, "Authorization": f"Bearer {config.SUPABASE_KEY}",
             "Content-Type": "application/json"}
 
@@ -35,9 +38,10 @@ def save(run: dict) -> None:
     """Insert or update a run (stamps `updated`)."""
     run["updated"] = time.time()
     if _supabase():
+        # merge-duplicates makes the POST an upsert: insert a new run or replace the saved one.
         r = httpx.post(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"on_conflict": "id"},
                        headers={**_headers(), "Prefer": "resolution=merge-duplicates"},
-                       json={"id": run["id"], "data": run}, timeout=20)
+                       json={"id": run["id"], "data": run}, timeout=TIMEOUT_SECONDS)
         r.raise_for_status()
         return
     with _db() as con:
@@ -48,7 +52,7 @@ def load(run_id: str):
     """The run with this id, or None."""
     if _supabase():
         r = httpx.get(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"id": f"eq.{run_id}", "select": "data"},
-                      headers=_headers(), timeout=20)
+                      headers=_headers(), timeout=TIMEOUT_SECONDS)
         r.raise_for_status()
         rows = r.json()
         return rows[0]["data"] if rows else None
@@ -60,8 +64,8 @@ def load(run_id: str):
 def all_runs() -> list:
     """Every run, for the instructor dashboard and the class CSV."""
     if _supabase():
-        r = httpx.get(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"select": "data"}, headers=_headers(), timeout=30)
+        r = httpx.get(f"{config.SUPABASE_URL}/rest/v1/{TABLE}", params={"select": "data"}, headers=_headers(), timeout=LIST_TIMEOUT_SECONDS)
         r.raise_for_status()
         return [row["data"] for row in r.json()]
     with _db() as con:
-        return [json.loads(r[0]) for r in con.execute(f"select data from {TABLE}")]
+        return [json.loads(row[0]) for row in con.execute(f"select data from {TABLE}")]

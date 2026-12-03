@@ -40,6 +40,15 @@ async def shot(page, name: str, selector: str = None, full: bool = False):
     print(f"  {jpg.name}  {jpg.stat().st_size // 1024} KB")
 
 
+async def _to_jpg(name: str):
+    """Convert a PNG screenshot already saved in OUT to the README's JPEG format."""
+    png, jpg = OUT / f"{name}.png", OUT / f"{name}.jpg"
+    subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82", "-Z", "2000", str(png), "--out", str(jpg)],
+                   check=True, capture_output=True)
+    png.unlink()
+    print(f"  {jpg.name}  {jpg.stat().st_size // 1024} KB")
+
+
 async def quiet(page):
     """Hide the mentor's tour bar and the floating mentor button for clean shots."""
     await page.evaluate("typeof clearCoach === 'function' && clearCoach()")
@@ -167,6 +176,28 @@ async def instructor(page, a):
         await shot(page, f"2{i + 1}-analytics-{slug}", f".an-chapter >> nth={i}")
     for card in ("#access", "#models"):
         await shot(page, f"30-instructor-{card[1:]}", card)
+    # Class codes: make a set for a section, as an instructor would before class.
+    await page.fill("#ccourse", "45-884")
+    await page.fill("#ccount", "40")
+    await page.click("#cgo")
+    await page.wait_for_selector("#ccopy")
+    await page.evaluate("document.querySelector('#cout').style.maxHeight = '420px'; document.querySelector('#cout').style.overflow = 'hidden'")
+    await shot(page, "31-instructor-codes", "#codes")
+    await shot(page, "32-instructor-invites", "#invites")
+    runs = page.locator(".card", has_text="Runs").filter(has=page.locator("[data-run]")).first
+    await runs.evaluate("el => { el.style.maxHeight = '620px'; el.style.overflow = 'hidden'; }")
+    await runs.screenshot(path=str(OUT / "33-instructor-runs.png"))
+    await _to_jpg("33-instructor-runs")
+    # One student's conversations, opened from the runs table.
+    await page.evaluate("""() => {   // the student who found the most facts, so the transcript has interviews in it
+        const rows = [...document.querySelectorAll('[data-run]')].map((b) => [b, Number(b.closest('tr').children[4].textContent)]);
+        rows.sort((a, b) => b[1] - a[1]); rows[0][0].click(); }""")
+    await page.wait_for_selector("#runbox")
+    await page.evaluate("window.scrollTo(0, 0)")
+    await page.evaluate("document.querySelector('#runbox').style.maxHeight = '900px'; document.querySelector('#runbox').style.overflow = 'hidden'")
+    await shot(page, "34-instructor-transcript", "#runbox")
+    await page.click("#closerun")
+
     await page.evaluate("document.querySelector('#prompts details').open = true")
     await page.evaluate("document.querySelector('#prompts pre.prompt').style.maxHeight = '360px'")
     await shot(page, "30-instructor-prompts", "#prompts details")

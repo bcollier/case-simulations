@@ -10,15 +10,15 @@ per game and the run ids (open /index.html?run=<id> to see the final screen). Ex
 any failed check. Standard library only.
 """
 import json
-import random
 import os
+import random
 import sys
 import urllib.request
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "http://localhost:8770"
 GAMES = int(sys.argv[sys.argv.index("--games") + 1]) if "--games" in sys.argv else 20
 SEED = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7
-START_CASH = 10_000_000
+START_CASH = 10_000_000   # START_STATE["cash"] in fogline/scenario.py (this script uses only the HTTP API)
 LEVER_STAGE = {"threshold": "Judgment", "team": "Action", "invest": "Prediction", "measure": "Outcome", "fog_service": "Judgment"}
 
 
@@ -88,7 +88,11 @@ def check(game: dict) -> list:
     f, run = game["final"], game["run"]
     qs = run["quarters"]
     fails = []
-    expect = lambda ok, what: None if ok else fails.append(what)
+
+    def expect(ok: bool, what: str) -> None:
+        if not ok:
+            fails.append(what)
+
     expect(len(qs) == 4, "four quarters played")
     expect(f["unflagged_true"] == sum(q["results"]["counts"]["fn"] for q in qs), "hazards never flagged = sum of quarters")
     seen = sum(q["results"]["counts"]["fn"] if q["decision"]["measure"] == "replay" else q["results"]["counts"]["incidents"] for q in qs)
@@ -109,6 +113,7 @@ def check(game: dict) -> list:
 
 
 def main():
+    """Play GAMES games, print one line each, and exit 1 if any check failed."""
     rng = random.Random(SEED)
     failures = 0
     print(f"{'game':10} {'permit':34} {'cash':>8} {'rating':>6} {'trust':>5} {'missed':>6} {'seen':>4} {'stalls':>6} facts  checks")

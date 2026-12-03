@@ -12,7 +12,14 @@ import httpx
 from . import budget, config, usage
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
+API_VERSION = "2023-06-01"
+FALLBACK_BETA = "server-side-fallback-2026-07-01"   # enables "fallbacks" in the request body (server-side model fallbacks)
 TIMEOUT = httpx.Timeout(60.0, connect=5.0)
+
+
+def as_messages(turns: list) -> list:
+    """A stored conversation as Messages API turns: the student speaks as "user", anyone else as "assistant"."""
+    return [{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]} for t in turns]
 
 
 def student_first(messages: list) -> list:
@@ -28,10 +35,11 @@ class Unavailable(RuntimeError):
 
 
 def _headers() -> dict:
+    """Request headers; the API key is read from config and never logged."""
     return {
         "x-api-key": config.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "server-side-fallback-2026-07-01",
+        "anthropic-version": API_VERSION,
+        "anthropic-beta": FALLBACK_BETA,
         "content-type": "application/json",
     }
 

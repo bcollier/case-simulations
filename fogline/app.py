@@ -8,17 +8,30 @@
 """
 import os
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import config
 from .routes import admin, ai, game, invites
 
 app = FastAPI(title="The Fog Line")
 for module in (game, ai, admin, invites):
     app.include_router(module.router)
 
-PUBLIC = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    """A malformed request gets a plain 422 naming the bad fields.
+
+    FastAPI's default handler echoes the submitted values back, and crashes with a 500 when one of
+    them can't be written as JSON (a body containing Infinity, for example). Found by the fuzz tests.
+    """
+    errors = [{"loc": list(e.get("loc", [])), "msg": e.get("msg", ""), "type": e.get("type", "")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+PUBLIC = os.path.join(config.PROJECT_ROOT, "public")
 
 
 @app.get("/")

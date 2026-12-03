@@ -79,6 +79,8 @@ RATING_PER_INCIDENT = 0.05
 RATING_MIN, RATING_MAX = 1.0, 5.0
 TRUST_MIN, TRUST_MAX = 0.0, 100.0
 NOTE_STALL_FLOOR = 0.5            # below this many stalls a night, the note says the team kept up
+BISECTION_STEPS = 40              # halvings in threshold_for_recall: far finer than the 3 decimals students see
+STALL_TOLERANCE = 1e-9            # float slack so exactly 10.0 stalls a night still counts as within the permit
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +118,7 @@ def operating_point(stack: str, threshold: float, fog_data: int = 0) -> dict:
 def threshold_for_recall(stack: str, fog_data: int, recall: float = PERMIT_RECALL) -> float:
     """Highest threshold that still flags `recall` of real hazards (bisection; recall falls as threshold rises)."""
     lo, hi = 0.0, 1.0
-    for _ in range(40):
+    for _ in range(BISECTION_STEPS):
         mid = (lo + hi) / 2
         if operating_point(stack, mid, fog_data)["recall"] >= recall:
             lo = mid
@@ -237,7 +239,7 @@ def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool
             "operated": operate,
             # Judged at the precision students see (95.0%), so a threshold shown as meeting the floor does.
             "recall_ok": None if not operate else round(recall, 3) >= PERMIT_RECALL,
-            "stalls_ok": stalls_per_night <= PERMIT_STALLS_PER_NIGHT + 1e-9,
+            "stalls_ok": stalls_per_night <= PERMIT_STALLS_PER_NIGHT + STALL_TOLERANCE,
         },
         "revenue": round(revenue),
         "costs": costs,
@@ -269,9 +271,9 @@ def _notes(state: dict, decision: dict, quarter: dict, n: dict, counts: dict, op
         notes.append(f"You paused service on {nights} fog nights: about ${lost / 1e6:.2f}M in fares lost, "
                      "and no fog footage to learn from.")
     if state.get("retrofit"):
-        notes.append("A quarter of the fleet was in the shop for the lidar retrofit.")
+        notes.append(f"About {RETROFIT_DOWNTIME:.0%} of the fleet was in the shop for the lidar retrofit.")
     if decision["invest"] == "fog_data" and not operate:
-        notes.append("No fog footage this quarter, so there was nothing to label. The $300K was not spent.")
+        notes.append(f"No fog footage this quarter, so there was nothing to label. The ${LABEL_COST // 1000}K was not spent.")
     return notes
 
 

@@ -5,12 +5,13 @@ numbers on the decision screen (the student's notebook).
 
 The model never sees the student's Andrew ID or name.
 """
-from . import config, insights, llm, settings
+from . import insights, llm, settings
 from .scenario import CHARACTERS, FACT_LABELS, LEADS
 
 BY_ID = {c["id"]: c for c in CHARACTERS}
 MAX_TURNS = 24          # student messages per character per run (bounds cost)
 MAX_REVEALS_PER_REPLY = 1
+MAX_POINTS_PER_REPLY = 2  # notebook entries one reply may highlight
 OFFLINE_MATCH_WORDS = 2  # offline mode: words a question must share with a secret to unlock it
 DIRECTORY = "; ".join(f"{c['name']} ({c['role']}, {c['org']})" for c in CHARACTERS)
 
@@ -92,7 +93,7 @@ def chat(run: dict, cid: str, message: str) -> dict:
     asked = sum(1 for t in history if t["role"] == "student")
     if asked >= MAX_TURNS:
         return {"reply": "I need to get back to work. You have what I know. Try someone else if you need more.",
-                "revealed": [], "turns_left": 0}
+                "revealed": [], "revealed_labels": [], "points_to": [], "turns_left": 0}
 
     history.append({"role": "student", "text": message})
     reply, revealed, points_to, ending = _reply(run, character, history, message)
@@ -105,8 +106,7 @@ def chat(run: dict, cid: str, message: str) -> dict:
 def _reply(run: dict, character: dict, history: list, message: str) -> tuple:
     """The character's next line, the secrets it revealed, and the notes it points to.
     Offline (no API key), fall back to keyword matching."""
-    messages = llm.student_first([{"role": "user" if t["role"] == "student" else "assistant", "content": t["text"]}
-                                  for t in history])
+    messages = llm.student_first(llm.as_messages(history))
     try:
         data = llm.json_call(system_prompt(character, run), messages, SCHEMA, settings.model_for("interview_model"), effort="low",
                              max_tokens=2000, run=run, purpose=f"interview:{character['id']}")
@@ -115,7 +115,7 @@ def _reply(run: dict, character: dict, history: list, message: str) -> tuple:
     # Trust the model only for this character's own secrets, one at a time, and only for notes the student has.
     revealed = [r for r in data["revealed"] if r in character["secrets"]][:MAX_REVEALS_PER_REPLY]
     notebook = set(run.get("notebook", []))
-    points_to = [p for p in data.get("points_to", []) if p in notebook and p not in character["secrets"]][:2]
+    points_to = [p for p in data.get("points_to", []) if p in notebook and p not in character["secrets"]][:MAX_POINTS_PER_REPLY]
     ending = {}
     if data.get("wrap_up"):
         send_to = data.get("send_to", "")
@@ -124,6 +124,7 @@ def _reply(run: dict, character: dict, history: list, message: str) -> tuple:
 
 
 def _add_to_notebook(run: dict, revealed: list) -> None:
+    """Add newly revealed facts to the student's notebook, each only once."""
     notebook = run.setdefault("notebook", [])
     notebook.extend(r for r in revealed if r not in notebook)
 

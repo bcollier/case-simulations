@@ -25,6 +25,7 @@ async function startHandsfree() {
   if (HF) { listenAgain(); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (!$("#hf") || HF) { stream.getTracks().forEach((t) => t.stop()); return; }   // the panel closed (or this ran twice) while the browser asked
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -42,10 +43,15 @@ async function startHandsfree() {
 function stopHandsfree() {
   if (!HF) return;
   cancelAnimationFrame(HF.raf);
-  try { if (HF.recorder && HF.recorder.state === "recording") { HF.recorder.onstop = null; HF.recorder.stop(); } } catch (e) { /* already stopped */ }
+  discardRecording();
   HF.stream.getTracks().forEach((t) => t.stop());
   HF.ctx.close().catch(() => {});
   HF = null;
+}
+
+/** Stop the current recording without sending it. */
+function discardRecording() {
+  try { if (HF.recorder && HF.recorder.state === "recording") { HF.recorder.onstop = null; HF.recorder.stop(); } } catch (e) { /* already stopped */ }
 }
 
 /** Start a fresh recording and wait for the student to speak. */
@@ -62,7 +68,7 @@ function listenAgain() {
 /** Pause listening (for example while the character is talking). */
 function holdHandsfree(state, text) {
   if (!HF) return;
-  try { if (HF.recorder && HF.recorder.state === "recording") { HF.recorder.onstop = null; HF.recorder.stop(); } } catch (e) { /* ignore */ }
+  discardRecording();
   HF.state = state;
   hfStatus(state, text);
 }
@@ -80,8 +86,9 @@ function loop() {
   HF.raf = requestAnimationFrame(loop);
 }
 
+/** Decide, one frame at a time, whether the student is talking, pausing, or done. */
 function detect(speaking) {
-  const now = performance.now(), dt = 1 / 60;
+  const now = performance.now(), dt = 1 / 60;   // dt: one frame, in seconds
   if (speaking) {
     HF.speech += dt;
     HF.quietSince = 0;
@@ -108,11 +115,10 @@ function finishTurn() {
   recorder.onstop = async () => {
     const blob = new Blob(HF ? HF.chunks : [], { type: recorder.mimeType || "audio/webm" });
     try {
-      const r = await fetch(`/api/runs/${V.id}/stt`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.detail || "Transcription failed");
-      if (!j.text) { HF.state = "idle"; listenAgain(); hfStatus("listening", "I didn't catch that. Try again."); return; }
-      await sendMessage(j.text);   // the reply plays out loud, then afterReply() starts listening again
+      const text = await transcribeRecording(blob);
+      if (!HF) return;   // hands-free was switched off (or the panel closed) while transcribing
+      if (!text) { HF.state = "idle"; listenAgain(); hfStatus("listening", "I didn't catch that. Try again."); return; }
+      await sendMessage(text);   // the reply plays out loud, then afterReply() starts listening again
       if (HF && HF.state === "sending") setTimeout(listenAgain, 1500);   // the send failed: listen again
     } catch (e) {
       hfStatus("error", e.message);
@@ -138,6 +144,7 @@ function afterReply(audio) {
 
 /* ---------------------------------------------------------------- drawing */
 
+/** The status line's title for each state. */
 const HF_STATES = { listening: "Listening", hearing: "Hearing you", sending: "Sending", speaking: "Speaking", paused: "Paused", blocked: "Microphone blocked", error: "Something went wrong" };
 
 /** The hands-free panel: a level orb with a countdown ring, a status line and a pause button. */
@@ -150,22 +157,26 @@ function handsfreeHtml() {
       <button class="btn ghost small" id="hfToggle" style="margin-top:8px">Pause listening</button></div></div>`;
 }
 
+/** Update the status line (title from the state, plus an optional message) and the orb's look.
+ *  Uses textContent, so names are shown as typed and need no HTML escaping. */
 function hfStatus(state, text) {
   const title = $("#hfTitle"), body = $("#hfText"), hf = $("#hf");
   if (!title) return;
-  title.textContent = state === "speaking" ? `${drawerState?.kind === "mentor" ? "Sam" : esc(char(drawerState?.id)?.name.split(" ")[0] || "")} is speaking…` : HF_STATES[state] || "";
+  title.textContent = state === "speaking" ? `${drawerState?.kind === "mentor" ? "Sam" : (char(drawerState?.id)?.name.split(" ")[0] || "")} is speaking…` : HF_STATES[state] || "";
   if (text !== undefined && text !== "") body.textContent = text;
   else if (state === "speaking") body.textContent = "I'll listen again when they finish.";
   hf.dataset.state = state;
 }
 
+/** Make the orb pulse with the microphone level. */
 function drawLevel(level) {
   const orb = $("#orb");
   if (orb) orb.style.setProperty("--level", Math.min(1, level * 12).toFixed(3));
 }
 
+/** Fill the countdown ring (0 = empty, 1 = about to send). */
 function drawCountdown(fraction) {
-  const ring = $("#hfCount");
+  const ring = $("#hfCount");   // the ring's circumference is 2π × 54 ≈ 339.3
   if (ring) ring.style.strokeDashoffset = String(339.3 * (1 - Math.min(1, fraction)));
 }
 

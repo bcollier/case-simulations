@@ -17,7 +17,8 @@ from . import budget, config, settings, usage
 TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
 TIMEOUT = httpx.Timeout(45.0, connect=5.0)
-MAX_TTS_CHARS = 600
+TTS_OUTPUT_FORMAT = "mp3_44100_128"
+MAX_TTS_CHARS = 600            # replies are short; this caps the cost of any one clip
 MAX_AUDIO_BYTES = 4_000_000   # Vercel request limit is 4.5MB; ~2 minutes of opus audio
 AUDIO_BYTES_PER_SECOND = 4000  # ~32 kbps opus; only used to estimate transcription cost
 AUDIO_EXTENSIONS = (("webm", "webm"), ("mp4", "mp4"), ("ogg", "ogg"))
@@ -43,8 +44,8 @@ _MONEY_SHORT = re.compile(r"(\$)?(\d+(?:[.,]\d+)?)\s?([KMB])\b")
 
 def speakable(text: str) -> str:
     """Spell out shorthand a voice would read letter by letter: "$2.1M" -> "2.1 million dollars"."""
-    def expand(m):
-        dollar, number, unit = m.groups()
+    def expand(match: re.Match) -> str:
+        dollar, number, unit = match.groups()
         return f"{number} {_UNITS[unit]}" + (" dollars" if dollar else "")
     return _MONEY_SHORT.sub(expand, text)
 
@@ -56,7 +57,7 @@ def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> byt
         raise SpeechError("Voice is not configured")
     started, text = time.time(), speakable(text)[:MAX_TTS_CHARS]
     try:
-        r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": "mp3_44100_128"},
+        r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": TTS_OUTPUT_FORMAT},
                        headers={"xi-api-key": config.ELEVENLABS_API_KEY, "content-type": "application/json"},
                        json={"text": text, "model_id": voice_model}, timeout=TIMEOUT)
     except httpx.HTTPError as exc:
@@ -74,9 +75,9 @@ def stt(audio: bytes, content_type: str, run: dict = None) -> str:
     """Transcribe the student's recording; returns the text. Logs estimated audio length and cost on `run`."""
     if not available():
         raise SpeechError("Voice is not configured")
-    started = time.time()
     if len(audio) > MAX_AUDIO_BYTES:
         raise SpeechError("Recording too long; keep questions under a minute")
+    started = time.time()
     ext = _extension(content_type)
     try:
         r = httpx.post(STT_URL, headers={"xi-api-key": config.ELEVENLABS_API_KEY},

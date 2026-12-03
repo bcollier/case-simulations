@@ -10,6 +10,7 @@
 </head>
 <body>
 <header class="bar"><a class="brand" href="/instructor.html"><img src="/img/logo-mark.svg" alt=""><span>The Fog Line: instructor view</span></a></header>
+<!-- The sign-in form until the admin key works; then instructor.js fills #dash. -->
 <main class="page wide" id="main">
   <form class="card" id="login" style="max-width:520px">
     <h2>Instructor sign-in</h2>
@@ -20,6 +21,7 @@
   </form>
   <div id="dash" hidden></div>
 </main>
+<!-- Order matters: analytics.js uses $, esc and adminFetch from instructor.js. -->
 <script src="/instructor.js"></script>
 <script src="/analytics.js"></script>
 </body>

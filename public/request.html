@@ -28,6 +28,7 @@
     </div>
     <label class="field" for="note">Anything we should know? <span class="muted small">(optional)</span></label>
     <textarea id="note" maxlength="500" style="min-height:60px"></textarea>
+    <!-- Honeypot: hidden from people; a bot that fills it in is ignored by the server. -->
     <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
     <div class="err" id="err"></div>
     <button class="btn" type="submit" style="margin-top:6px">Request an invitation</button>

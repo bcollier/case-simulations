@@ -14,7 +14,9 @@ import urllib.error
 import urllib.request
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "img", "photo")
+IMAGES_URL = "https://api.openai.com/v1/images/generations"
 MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")
+PARALLEL_REQUESTS = 4   # each image takes minutes, so a few run at once
 
 STYLE = ("Photorealistic cinematic photograph, shot on a full-frame camera with a 35mm lens, natural light, "
          "shallow depth of field, rich but restrained color grade with deep blacks, cool grays and a few warm accents, "
@@ -54,21 +56,26 @@ SCENES = {
 def generate(name: str) -> str:
     """One image; returns a status line."""
     body = json.dumps({"model": MODEL, "prompt": STYLE + SCENES[name], "size": "1536x1024", "quality": "high", "n": 1}).encode()
-    req = urllib.request.Request("https://api.openai.com/v1/images/generations", data=body, method="POST",
+    req = urllib.request.Request(IMAGES_URL, data=body, method="POST",
                                  headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=400) as r:
             data = json.loads(r.read())
     except urllib.error.HTTPError as e:
         return f"{name}: FAILED HTTP {e.code} {e.read()[:200]!r}"
-    path = os.path.join(OUT, f"{name}.png")
-    open(path, "wb").write(base64.b64decode(data["data"][0]["b64_json"]))
+    with open(os.path.join(OUT, f"{name}.png"), "wb") as f:
+        f.write(base64.b64decode(data["data"][0]["b64_json"]))
     return f"{name}: ok"
 
 
-if __name__ == "__main__":
+def main():
+    """Generate the scenes named on the command line, or all of them."""
     os.makedirs(OUT, exist_ok=True)
     names = sys.argv[1:] or list(SCENES)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=PARALLEL_REQUESTS) as pool:
         for line in pool.map(generate, names):
             print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main()

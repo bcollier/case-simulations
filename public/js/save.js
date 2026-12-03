@@ -5,6 +5,7 @@
  */
 "use strict";
 
+/** A link that reopens this game on any computer. */
 const resumeLink = () => `${location.origin}/index.html?run=${V.id}`;
 
 /** Where the student is, in plain words, for the save box and the Continue card. */
@@ -17,6 +18,7 @@ function whereYouAre() {
   }[V.phase] || "partway through";
 }
 
+/** The "Save & exit" dialog: how to come back here or elsewhere, then keep playing or exit. */
 function openSaveBox() {
   const box = $("#savebox");
   box.innerHTML = `<div class="savebox" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
@@ -32,18 +34,20 @@ function openSaveBox() {
   box.onclick = (e) => { if (e.target === box) closeSaveBox(); };
   $("#copyLink").onclick = async () => {
     try { await navigator.clipboard.writeText(resumeLink()); $("#copyLink").textContent = "Copied"; }
-    catch (e) { $("#resumeLink").select(); }
+    catch (e) { $("#resumeLink").select(); }   // no clipboard access: select it so the student can copy it
   };
   $("#exitGame").onclick = exitGame;
   $("#keepPlaying").focus();
 }
 
+/** Close the dialog. */
 function closeSaveBox() { $("#savebox").hidden = true; }
 
+/** Back to the title screen. Nothing to save: the server already has everything. */
 function exitGame() {
   closeSaveBox();
   closeDrawer();
-  stopNarration?.();
+  clearCoach();   // also takes down the guide's bar, which would otherwise stay on the title screen
   history.replaceState(null, "", "/index.html");
   welcome();
   toast("Saved. Click Continue when you're ready to come back.");
@@ -52,12 +56,13 @@ function exitGame() {
 /** On the title screen, if this browser has a game in progress: continue it, or start a new one. */
 function continueCard() {
   if (!V) return "";
-  const who = V.student && !V.class_code ? `, ${esc(V.student.split(" ")[0])}` : "";
+  const who = V.student && !V.class_code ? `, ${esc(firstName(V.student))}` : "";
   return `<div class="continue-card"><div><b>Welcome back${who}.</b> Your game is saved. You were ${esc(whereYouAre())}.</div>
     <div class="endbtns"><button class="btn" id="continueGame">Continue</button>
       <button class="linkish" id="newGame">Start a new game</button></div></div>`;
 }
 
+/** Wire the Continue card's buttons (when it's shown). */
 function bindContinue() {
   if (!$("#continueGame")) return;
   $("#continueGame").onclick = () => route();

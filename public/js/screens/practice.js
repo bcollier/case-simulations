@@ -7,11 +7,13 @@
  */
 "use strict";
 
+/** Practice numbers (not the real game's): detector separation for each sensor, and the starting setup. */
 const PRACTICE = { cameras: 2.0, betterSensor: 2.7, capacityPerOperator: 500, startThreshold: 0.55, startTeam: 4 };
 
 /** Show the practice round. */
 function practice() {
   header("briefing");
+  // P: the practice night's settings. d is the detector's separation; before holds the camera-only numbers.
   const P = { t: PRACTICE.startThreshold, team: PRACTICE.startTeam, d: PRACTICE.cameras, cap: PRACTICE.capacityPerOperator, sensor: false, before: null };
   $("#main").innerHTML = `<div class="page">${practiceHeading()}
     <div class="grid2">${practiceChartCard(P)}<div class="stack"><div class="card readout" id="readout"></div>${practiceTeamCard(P)}</div></div>
@@ -29,16 +31,21 @@ function practice() {
     setSensor(P, true);
     changed();
   };
-  $("#go").onclick = async () => { V = await runApi("/phase", { to: "investigate" }); route(); };
+  $("#go").onclick = async () => {
+    V = await runApi("/phase", { to: "investigate" });
+    if ($("#readout")) route();   // skip if the student left (Save & exit) while it saved
+  };
 
   draw();
   coachTour("practice", practiceBehaviors(P), enableStart);
 }
 
+/** The title, what the round is for, and a reminder that these are practice numbers. */
 const practiceHeading = () => `<div class="practice-head"><div><h2>Practice round</h2>
   <p class="muted">Before you take over, try running a single foggy night. Nothing you do here counts. It's a chance to see how the car decides when to ask a human.</p></div>
   <span class="chip unknown">These are practice numbers. Marco can tell you the real ones.</span></div>`;
 
+/** The distributions chart, the threshold slider, and the sensor switch. */
 function practiceChartCard(P) {
   return `<div class="card">
     <div class="dist" id="dist"></div>
@@ -49,6 +56,7 @@ function practiceChartCard(P) {
       <button class="btn small ghost" id="better" aria-pressed="false">Better sensor</button></div></div>`;
 }
 
+/** The operator stepper. */
 const practiceTeamCard = (P) => `<div class="card"><h4>Practice team</h4><div class="stepper">
   <button id="minus" aria-label="Fewer operators">−</button><span class="n num" id="team">${P.team}</span>
   <button id="plus" aria-label="More operators">+</button>
@@ -77,6 +85,7 @@ function drawPractice(P) {
     <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>cars left blocking a lane. The cars ask for ${Math.round(n.flags).toLocaleString()} checks tonight and your team can clear ${n.capacity.toLocaleString()}. The city allows 10.</div>`;
 }
 
+/** Switch between cameras only and the better sensor (which separates people from look-alikes more). */
 function setSensor(P, better) {
   P.d = better ? PRACTICE.betterSensor : PRACTICE.cameras;
   P.sensor = better;
@@ -91,6 +100,7 @@ function camerasAtPermit(P) {
   return practiceNight(PRACTICE.cameras, t, P.team, P.cap);
 }
 
+/** Unlock "Start the investigation" once the guide is done (or skipped). */
 function enableStart() { $("#go").disabled = false; $("#go").classList.add("glow"); }
 
 /** What the tour script can't hold: when each "your turn" step is done, and what to celebrate. */

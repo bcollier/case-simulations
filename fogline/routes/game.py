@@ -1,6 +1,5 @@
 """The game flow: scenario content, starting a run, the warm-up, the investigation,
 the four quarters, the post-check and the final screen. No AI calls here."""
-import re
 import time
 import uuid
 
@@ -97,10 +96,12 @@ def check_code(code: str):
 
 @router.get("/api/runs/{run_id}")
 def get_run_view(run_id: str):
+    """The run as the student may see it (hidden numbers removed)."""
     return student_view(get_run(run_id))
 
 
 class Step(BaseModel):
+    """The phase the browser wants to move to."""
     to: str
 
 
@@ -198,6 +199,7 @@ def curves(run_id: str):
 
 @router.get("/api/distributions")
 def distributions(stack: str = "vision", fog_data: int = 0):
+    """Score distributions of real hazards and look-alikes for the practice-round chart (no run needed)."""
     if stack not in STACKS:
         raise HTTPException(400, "Unknown stack")
     return game.distributions(stack, max(0, min(fog_data, engine.FOG_DATA_MAX)))
@@ -219,6 +221,7 @@ class Decision(BaseModel):
 
 
 def _valid_decision(d: Decision) -> bool:
+    """Every choice in the decision is one the game offers."""
     return (d.invest in INVESTMENTS and d.measure in MEASURES and d.fog_service in ("operate", "pause")
             and d.main_lever in LEVERS and d.main_stage in STAGES)
 

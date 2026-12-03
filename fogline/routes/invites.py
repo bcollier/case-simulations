@@ -33,6 +33,7 @@ class InviteRequest(BaseModel):
 
 
 def _invites() -> list:
+    """Every invitation request (stored in the runs table, told apart by kind)."""
     return [d for d in store.all_runs() if d.get("kind") == "invite"]
 
 
@@ -68,7 +69,7 @@ def approve_invite(invite_id: str, request: Request):
     if not invite:
         raise HTTPException(404, "No such request")
     if not invite.get("code"):
-        seat = 1 + sum(1 for d in _invites() if d.get("code"))
+        seat = 1 + sum(1 for d in _invites() if d.get("code"))   # the next unused GUEST seat
         invite["code"] = roster.make_code(GUEST_COURSE, seat)
         invite["status"], invite["approved"] = "approved", time.time()
         store.save(invite)

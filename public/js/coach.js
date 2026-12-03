@@ -18,9 +18,9 @@ const COACH_PAUSE_AFTER = 0.9;        // seconds of quiet after Sam finishes bef
 const READING_WORDS_PER_SECOND = 3.3; // pacing with sound off (about 200 words a minute)
 const USER_SCROLL_GRACE = 2000;       // ms after the student scrolls during which the tour won't scroll
 
-let COACH = null;
-let TOURS = null;
-let lastUserScroll = 0;
+let COACH = null;          // the running tour: {steps, i, done, paused, audio, timer, raf, target}
+let TOURS = null;          // /tours.json plus the list of recorded clips, loaded once
+let lastUserScroll = 0;    // when the student last scrolled (Date.now()), so the tour doesn't fight them
 ["wheel", "touchmove", "keydown"].forEach((type) => window.addEventListener(type, () => { lastUserScroll = Date.now(); }, { passive: true }));
 
 /** Load the tour scripts and the list of recorded clips (once). */
@@ -39,6 +39,7 @@ async function loadTours() {
 async function coachTour(name, behaviors = {}, done) {
   const tours = await loadTours();
   const steps = tours[name].map((s) => ({ ...s, ...(behaviors[s.id] || {}), clip: `tour-${name}-${s.id}` }));
+  if (!$(steps[0].target)) return;   // the student left this screen while the tour loaded
   coach(steps, done);
 }
 
@@ -61,8 +62,10 @@ function clearCoach() {
 
 /* ---------------------------------------------------------------- drawing */
 
+/** The highlight ring; trackRing() keeps it over the current step's target. */
 function coachRing() { const ring = document.createElement("div"); ring.className = "coach-ring"; return ring; }
 
+/** The narration bar at the bottom: Sam's portrait, the step text, and Back / Pause / Skip guide. */
 function coachBar() {
   const bar = document.createElement("div");
   bar.className = "coachbar";
@@ -105,6 +108,7 @@ function bringIntoView(el) {
 
 /* ---------------------------------------------------------------- stepping */
 
+/** Jump to step i (never before the first; past the last ends the tour). */
 function goStep(i) {
   if (!COACH) return;
   COACH.i = Math.max(0, i);
@@ -113,6 +117,7 @@ function goStep(i) {
 
 /** Show the current step: text, ring, narration, and (for explanation steps) the auto-advance. */
 function showStep() {
+  if (!COACH) return;
   stopNarration();
   const s = COACH.steps[COACH.i];
   if (!s) return finishTour();
@@ -130,28 +135,46 @@ function showStep() {
 /** Speak the step (or time it, with sound off). Explanation steps advance when Sam is done. */
 function narrate(s, waits) {
   const advance = () => { if (!waits && COACH && !COACH.paused) goStep(COACH.i + 1); };
-  const soundOn = loadSetting("fog_intro_muted") !== "1" && TOURS?.audio && s.clip in TOURS.audio;
+  const soundOn = !soundIsOff() && TOURS?.audio && s.clip in TOURS.audio;
   if (soundOn) {
-    COACH.audio = new Audio(`/audio/${s.clip}.mp3`);
-    COACH.audio.onended = () => { COACH && (COACH.timer = setTimeout(advance, COACH_PAUSE_AFTER * 1000)); };
-    if (!COACH.paused) COACH.audio.play().catch(() => readingTimer(s, advance));   // autoplay blocked: fall back to reading time
+    const audio = COACH.audio = new Audio(`/audio/${s.clip}.mp3`);
+    audio.onended = () => coachLater(advance, COACH_PAUSE_AFTER * 1000);
+    if (!COACH.paused) audio.play().catch((e) => {
+      // Only a real autoplay block should fall back to reading time; a pause from stopNarration() also rejects play().
+      if (e && e.name === "AbortError") return;
+      if (COACH && COACH.audio === audio) readingTimer(s, advance);
+    });
   } else {
     readingTimer(s, advance);
   }
   $(".coachbar")?.classList.toggle("speaking", soundOn && !COACH.paused);
 }
 
+/** With sound off (or autoplay blocked): advance after the time it takes to read the step. */
 function readingTimer(s, advance) {
+  if (!COACH) return;
   const words = s.text.split(/\s+/).length;
-  COACH.timer = setTimeout(advance, Math.max(4, words / READING_WORDS_PER_SECOND) * 1000);
+  coachLater(advance, Math.max(4, words / READING_WORDS_PER_SECOND) * 1000);
 }
 
+/**
+ * Schedule the tour's next action, cancelling any pending one. Only one may be pending: a
+ * handle that was overwritten could never be cleared, and would fire after the tour ended.
+ */
+function coachLater(fn, ms) {
+  if (!COACH) return;
+  clearTimeout(COACH.timer);
+  COACH.timer = setTimeout(() => { if (COACH) fn(); }, ms);
+}
+
+/** Stop Sam's voice and any pending auto-advance. */
 function stopNarration() {
   if (!COACH) return;
   clearTimeout(COACH.timer);
   if (COACH.audio) { COACH.audio.onended = null; COACH.audio.pause(); COACH.audio = null; }
 }
 
+/** Pause or resume the tour; resuming replays the current step. */
 function setCoachPaused(paused) {
   COACH.paused = paused;
   $("#cbPause").textContent = paused ? "Play" : "Pause";
@@ -159,6 +182,7 @@ function setCoachPaused(paused) {
   else showStep();   // replay the current step from the start
 }
 
+/** End the tour (Skip guide, or after the last step) and run its "done" callback. */
 function finishTour() {
   const done = COACH?.done;
   clearCoach();
@@ -173,5 +197,5 @@ function coachCheck() {
   if (s.success) celebrate(s.target, typeof s.success === "function" ? s.success() : s.success);
   stopNarration();
   COACH.i++;
-  COACH.timer = setTimeout(showStep, s.success ? 1500 : 250);
+  coachLater(showStep, s.success ? 1500 : 250);   // a longer beat when there's a celebration to see
 }

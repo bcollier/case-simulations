@@ -25,12 +25,13 @@ def completion_code(run_id: str) -> str:
 
 def known_numbers(run: dict) -> dict:
     """Numbers the student has uncovered by interviewing; the decision screen shows only these."""
-    nb, q = set(run.get("notebook", [])), QUARTERS[quarter_no(run) - 1]
+    notebook, quarter = set(run.get("notebook", [])), QUARTERS[quarter_no(run) - 1]
+    # fact in the notebook -> (number it unlocks, value)
     unlocks = {
         "op_capacity": ("capacity_per_operator", engine.FLAGS_PER_OPERATOR_NIGHT),
         "op_cost": ("operator_cost", engine.OPERATOR_COST),
         "radar_price": ("radar_per_car", engine.RETROFIT_PER_CAR["radar"]),
-        "lidar_price_drop": ("lidar_per_car", q["lidar_price_per_car"]),
+        "lidar_price_drop": ("lidar_per_car", quarter["lidar_price_per_car"]),
         "lidar_downtime": ("lidar_downtime", engine.RETROFIT_DOWNTIME),
         "pause_cost": ("pause_per_car_night", engine.FOG_NIGHT_REVENUE_PER_CAR),
         "sensor_effect": ("sensor_compare", True),
@@ -40,7 +41,7 @@ def known_numbers(run: dict) -> dict:
         "pause_rule": ("pause_q4_clear_only", True),
         "check_cost": ("check_cost", engine.CHECK_COST),
     }
-    return dict(value for fact, value in unlocks.items() if fact in nb)
+    return dict(value for fact, value in unlocks.items() if fact in notebook)
 
 
 def student_label(run: dict) -> str:

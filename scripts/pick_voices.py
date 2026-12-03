@@ -19,7 +19,7 @@ WANT = {
     "dana": {"gender": "female", "age": "middle_aged", "accents": ["british", "african"], "words": "warm precise professional"},
     "marco": {"gender": "male", "age": "middle_aged", "accents": ["latin american", "mexican", "spanish"], "words": "calm practical"},
     "priya": {"gender": "female", "age": "middle_aged", "accents": ["indian"], "words": "clear professional"},
-    "yuki": {"gender": "male", "age": "young", "accents": ["japanese"], "words": "friendly professional"},
+    "yuki": {"gender": "female", "age": "middle_aged", "accents": ["japanese"], "words": "calm conversational"},
     "ingrid": {"gender": "female", "age": "old", "accents": ["swedish", "norwegian", "scandinavian", "danish"], "words": "calm authoritative"},
 }
 
@@ -54,7 +54,8 @@ def add(v: dict, cid: str) -> str:
         return json.loads(r.read()).get("voice_id", v["voice_id"])
 
 
-if __name__ == "__main__":
+def main():
+    """Print the top matches per character and, with --add, add the best one to the library."""
     for cid in WANT:
         voices = search(cid)
         if not voices:
@@ -65,3 +66,7 @@ if __name__ == "__main__":
         if "--add" in sys.argv:
             print(f"{cid}: added as {add(voices[0], cid)}")
         print()
+
+
+if __name__ == "__main__":
+    main()
