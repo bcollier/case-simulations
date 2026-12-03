@@ -949,6 +949,22 @@ keep the manual/tap to talk method as an option
 
 **What came back:** Kept: conversations now offer Type, Type + listen, Click to talk, and Hands-free.
 
+### 101. Wed 2026-12-02: what decision am I making?
+
+```
+this says rely on it solely for this decision, it's not clear to me what decision I'm making yet, I'm just sort of talking to people? it doesn't feel like the game is moving forward well
+```
+
+**What came back:** The investigation now has a clear goal at the top: 'Your first decision: Plan Q1', the four things I'll set, and a Ready-for-Q1 checklist of the numbers I still need and who has each. The screen is three labeled steps (get the numbers, check the claims your board is quoting, make your opening plan), each briefing claim names the decision it feeds ('You'll decide how many operators to staff for Q1. Would you plan your team around this?'), Kenji's prices moved before Q1, and Sam's narration was rewritten and re-recorded to match.
+
+### 102. Wed 2026-12-02: show who I've talked to
+
+```
+I talked to Marco, there should be some visual indication that I talked to him so I know who I have yet to talk to. also probably just remove Marco from under Ingrid?
+```
+
+**What came back:** Each person now shows Talked ✓, how many facts I've found, and 'Has something you need' while a lead is open; the button changes to 'Talk again'. Finished leads drop out of Ingrid's list into a 'Done ✓' line, and a half-answered lead says what's left ('1 of 2 found · still ask about operator cost').
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

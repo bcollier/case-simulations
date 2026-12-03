@@ -15,11 +15,12 @@ let confirmArmed = false;   // "start anyway?" needs a second click
 function investigate() {
   header("investigate");
   const ratedAll = S.evidence.every((c) => V.evidence?.[c.id]);
-  $("#main").innerHTML = `<div class="page"><div class="grid2">
+  $("#main").innerHTML = `<div class="page">${missionCard()}<div class="grid2">
     <div class="stack">
       <div class="card" id="leads">
-        <div class="memo-head">${avatar("ingrid", 48)}<div><h3>Before Q1: talk to my people</h3><p class="muted small" style="margin:0">Ingrid Larsen, board chair. Each lead unlocks numbers you'll need on your decision screen.</p></div></div>
-        ${V.leads.map(leadHtml).join("")}
+        <div class="step-label">Step 1 · Get the numbers</div>
+        <div class="memo-head">${avatar("ingrid", 48)}<div><h3>Talk to my people</h3><p class="muted small" style="margin:0">Ingrid Larsen, board chair. Each person has a number you need for your Q1 plan.</p></div></div>
+        ${leadsHtml()}
       </div>
       <div class="folder" id="folder"></div>
       <div class="card" id="plan"></div>
@@ -62,13 +63,62 @@ function pointToFirstLead() {
     $$("[data-talk]").forEach((b) => b.addEventListener("click", clear, { once: true }));
   }, 450);
 }
+/** " (1 of 2 found)" while a lead is part done. */
+const partial = (l) => { const n = l.secrets.filter((id) => (V.notebook || []).includes(id)).length; return n ? ` (${n} of ${l.secrets.length} found)` : ""; };
+
+/** The goal of this screen: the four Q1 decisions and whether the student has the number for each. */
+function missionCard() {
+  const leads = V.leads.filter((l) => l.quarter === 0);
+  const found = leads.filter((l) => l.done).length;
+  const items = leads.map((l) => `<li class="${l.done ? "done" : ""}"><span class="tick">${l.done ? "✓" : ""}</span>
+      <span><b>${esc(S.levers[l.informs].label)}</b><small>${l.done ? "Found" : `Ask ${esc(char(l.to).name.split(" ")[0])}${partial(l)}`}</small></span></li>`).join("");
+  return `<div class="mission card">
+    <div><div class="step-label">Your first decision</div><h2>Plan Q1: winter, nine fog nights</h2>
+      <p>In a few minutes you'll set four things for Q1: <b>how cautious the cars are</b>, <b>how many operators to staff</b>,
+        <b>whether to upgrade</b>, and <b>whether to keep running on fog nights</b>. Get the numbers first, check the claims your board is quoting, then make your plan.</p></div>
+    <div class="ready"><div class="ready-top"><b>Ready for Q1</b><span>${found} of ${leads.length} numbers</span></div>
+      <div class="ready-bar"><i style="width:${(found / Math.max(leads.length, 1)) * 100}%"></i></div><ul>${items}</ul></div></div>`;
+}
+
 /** One of Ingrid's leads: who to talk to, what to find out, and which decision it informs. */
 function leadHtml(l) {
-  const c = char(l.to);
-  return `<div class="lead ${l.done ? "done" : ""}">${avatar(l.to, 48)}<div><div>${esc(l.ask)}</div><div class="why">${l.done ? "Found ✓" : `Informs: ${esc(S.levers[l.informs].label)}`}</div></div>
-    ${l.done ? `<span class="chip good">Done</span>` : `<button class="btn small dark" data-talk="${l.to}">Talk to ${esc(c.name.split(" ")[0])}</button>`}</div>`;
+  const c = char(l.to), first = c.name.split(" ")[0];
+  const found = l.secrets.filter((id) => (V.notebook || []).includes(id)).length;
+  const missing = l.secrets.filter((id) => !(V.notebook || []).includes(id)).map((id) => FACT_HINTS[id] || "the rest").join(" and ");
+  const progress = found ? `<span class="chip unknown">${found} of ${l.secrets.length} found · still ask about ${esc(missing)}</span>`
+                         : `Informs: ${esc(S.levers[l.informs].label)}`;
+  return `<div class="lead">${avatar(l.to, 48)}<div><div>${esc(l.ask)}</div><div class="why">${progress}</div></div>
+    <button class="btn small dark" data-talk="${l.to}">Talk to ${esc(first)}</button></div>`;
 }
-const personHtml = (c) => `<div class="person">${avatar(c.id, 48)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.role)} · ${esc(c.org)}</small></div><button class="btn small ghost" data-talk="${c.id}">Interview</button></div>`;
+
+/** Short names for what's still missing from a lead ("operator cost"). */
+const FACT_HINTS = {
+  op_capacity: "team capacity", op_cost: "operator cost", sensor_effect: "false alarms by sensor", pause_cost: "the cost of pausing",
+  board_criteria: "how the board judges you", radar_price: "radar prices", lidar_price_drop: "lidar prices", audit_method: "the audit",
+  incident_undercount: "incident reports", lidar_downtime: "retrofit downtime", label_data: "labeling", pause_rule: "pausing in Q4",
+};
+
+/** Ingrid's list: open leads in full; finished ones collapse to a single "done" line. */
+function leadsHtml() {
+  const open = V.leads.filter((l) => !l.done), done = V.leads.filter((l) => l.done);
+  const doneLine = done.length ? `<div class="leads-done">Done ✓ ${done.map((l) => `${avatar(l.to, 36)}<span>${esc(char(l.to).name.split(" ")[0])}</span>`).join("")}</div>` : "";
+  return (open.map(leadHtml).join("") || `<p class="small">You've found every number Ingrid asked for. Check the claims below, then make your plan.</p>`) + doneLine;
+}
+
+/** Interview progress with one person: talked to them, facts found, and whether they still have something you need. */
+function personStatus(cid) {
+  const talked = (V.chats?.[cid] || []).some((t) => t.role === "student");
+  const facts = (V.notes || []).filter((n) => n.who === cid).length;
+  const needed = V.leads.some((l) => l.to === cid && !l.done);
+  const bits = [];
+  if (talked) bits.push(`<span class="chip good">Talked ✓</span>`);
+  if (facts) bits.push(`<span class="chip">${facts} fact${facts > 1 ? "s" : ""} found</span>`);
+  if (needed) bits.push(`<span class="chip unknown">Has something you need</span>`);
+  return bits.length ? `<div class="pstatus">${bits.join("")}</div>` : "";
+}
+
+const personHtml = (c) => `<div class="person">${avatar(c.id, 48)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.role)} · ${esc(c.org)}</small>${personStatus(c.id)}</div>
+  <button class="btn small ghost" data-talk="${c.id}">${(V.chats?.[c.id] || []).some((t) => t.role === "student") ? "Talk again" : "Interview"}</button></div>`;
 function bindPeople(root = document) { $$("[data-talk]", root).forEach((b) => b.onclick = () => openDrawer({ kind: "character", id: b.dataset.talk })); }
 /** Facts the student has uncovered, or what the notebook is for if it's empty. */
 function notebookHtml() {
@@ -86,15 +136,15 @@ function folder() {
     return;
   }
   const c = cards[idx]; let pick = null;
-  el.innerHTML = `<div class="count">Briefing folder · your turn · claim ${idx + 1} of ${cards.length}</div>
+  el.innerHTML = `<div class="step-label">Step 2 · Check the claims your board is quoting</div><div class="count">Your turn · claim ${idx + 1} of ${cards.length}</div>
     <div class="claim">${esc(c.title)}</div><div class="muted small">Source: ${esc(c.source)}</div>
     <div class="fineprint">
       <div><b>Who measured it?</b><span>${esc(c.who)}</span></div>
       <div><b>What does it count?</b><span>${esc(c.counts)}</span></div>
       <div><b>Under what conditions?</b><span>${esc(c.conditions)}</span></div>
     </div>
-    <p class="small" style="margin:12px 0 8px">Would you base a decision about fog nights on this?</p>
-    <div class="rate3">${[["rely", "Rely on it", "Solid for this decision"], ["caution", "Use with caution", "Useful, but it hides something"], ["set_aside", "Set aside", "Doesn't fit this decision"]].map(([k, l, h]) => `<button class="tile ${k}" data-r="${k}"><b>${l}</b><small>${h}</small></button>`).join("")}</div>
+    <p class="decision-q">${esc(c.decision)}</p>
+    <div class="rate3">${[["rely", "Rely on it", "Solid enough to plan with"], ["caution", "Use with caution", "Useful, but it hides something"], ["set_aside", "Set aside", "It doesn't tell you what you need"]].map(([k, l, h]) => `<button class="tile ${k}" data-r="${k}"><b>${l}</b><small>${h}</small></button>`).join("")}</div>
     <input type="text" id="why" placeholder="Why? One line" style="margin-top:10px">
     <div class="err" id="ferr"></div>
     <div class="foot" style="margin-top:6px"><span></span><button class="btn small" id="rate">Check my call</button></div>`;
@@ -114,7 +164,7 @@ function folderExample(el) {
   const E = S.evidence_example, a = char(E.advisor);
   let step = 0;
   const draw = () => {
-    el.innerHTML = `<div class="count">Briefing folder · worked example</div>
+    el.innerHTML = `<div class="step-label">Step 2 · Check the claims your board is quoting</div><div class="count">Worked example</div>
       <div class="memo-head" style="margin-top:8px">${avatar(E.advisor, 48)}<div><b>${esc(a.name)} walks you through one</b><div class="small muted">Before you judge the claims in your folder, here's how Dana checks a famous one.</div></div></div>
       <div class="claim">"${esc(E.title)}"</div><div class="muted small">Source: ${esc(E.source)}</div>
       <div class="fineprint checks">${E.checks.map((c, k) => k < step ? `<div class="open"><b>${esc(c.q)}</b><span>${esc(c.a)}</span><em>${esc(c.so)}</em></div>` : k === step ? `<div><b>${esc(c.q)}</b><button class="btn small dark" id="reveal">Check it</button></div>` : `<div class="later"><b>${esc(c.q)}</b></div>`).join("")}</div>
@@ -128,7 +178,7 @@ function folderExample(el) {
 /** The opening plan: the student's first move before Q1, with a reason the board will ask about. */
 function planCard(ready) {
   const p = S.opening_plan; let pick = null;
-  $("#plan").innerHTML = `<h3>Your opening plan</h3><p>${esc(p.prompt)}</p>
+  $("#plan").innerHTML = `<div class="step-label">Step 3 · Your opening plan</div><h3>What will you try first?</h3><p>${esc(p.prompt)}</p>
     <div class="tiles">${Object.entries(p.options).map(([k, l]) => `<button class="tile" data-p="${k}"><b>${esc(l)}</b></button>`).join("")}</div>
     <textarea id="pwhy" placeholder="Why? The board will ask." style="margin-top:10px"></textarea>
     <div class="err" id="perr"></div>

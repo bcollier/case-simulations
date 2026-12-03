@@ -18,7 +18,7 @@ router = APIRouter()
 CLIENT_STEPS = {"story": "pre", "briefing": "investigate"}   # the only phase changes the browser may request
 RATINGS = ("rely", "caution", "set_aside")
 MAX_TEAM = 20
-PUBLIC_CARD_FIELDS = ("id", "title", "source", "advisor", "who", "counts", "conditions")   # never the answer key
+PUBLIC_CARD_FIELDS = ("id", "title", "source", "advisor", "who", "counts", "conditions", "decision")   # never the answer key
 PUBLIC_CHARACTER_FIELDS = ("id", "name", "role", "org", "avatar")
 
 
