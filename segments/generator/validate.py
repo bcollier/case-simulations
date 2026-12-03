@@ -430,9 +430,10 @@ def name_components(fr, comp, min_smd=0.6):
     return names
 
 
-def run(no_figs=False):
+def run(no_figs=False, variant="A"):
     res = {}
-    key = pd.read_csv(os.path.join(SEG, "instructor", "answer_key.csv")).sort_values("cust_id")
+    key_file = "answer_key.csv" if variant == "A" else f"answer_key_{variant}.csv"
+    key = pd.read_csv(os.path.join(SEG, "instructor", key_file)).sort_values("cust_id")
     f, a, b = person_table()
     assert (f.index.values == key["cust_id"].values).all()
     T = truth_masks(key)
@@ -672,6 +673,11 @@ def best_threshold_f1(x, t):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-figs", action="store_true")
+    ap.add_argument("--release", help="Validate a release outside the repository.")
+    ap.add_argument("--variant", choices=("A", "B", "C", "D", "E", "F"), default="A")
     args = ap.parse_args()
-    r = run(no_figs=args.no_figs)
+    if args.release:
+        SEG = HERE = os.path.abspath(args.release)
+        DATA = os.path.join(SEG, "data")
+    r = run(no_figs=args.no_figs or bool(args.release), variant=args.variant)
     print(json.dumps({k: v for k, v in r.items()}, indent=1, default=str))

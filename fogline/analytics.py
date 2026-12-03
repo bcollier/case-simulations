@@ -135,7 +135,7 @@ def _check_score(run: dict, key: str):
 def describe_run(run: dict) -> dict:
     """The facts about one run that the summaries use (one flat record per run)."""
     qs = run.get("quarters", [])
-    finished = run.get("phase") == "final"
+    finished = game.completed(run)
     status = scoring.objective_status(run, debrief.rubric_average(run))["objectives"] if len(qs) == len(QUARTERS) else {}
     pre, post = _check_score(run, "pre"), _check_score(run, "post")
     interviewed = sorted(c for c, turns in (run.get("chats") or {}).items() if any(t["role"] == "student" for t in turns))
@@ -147,7 +147,7 @@ def describe_run(run: dict) -> dict:
         "outcome": (run.get("audit") or {}).get("outcome"), "cash": run.get("state", {}).get("cash") if qs else None,
         "rating": run.get("state", {}).get("rider_rating") if qs else None,
         "facts": len(run.get("notebook", [])), "interviewed": interviewed,
-        "replays": sum(1 for q in qs if q["decision"].get("measure") == "replay"),
+        "replays": sum(1 for q in qs if game.used_replay(q)),
         "quarters": [{"n": q["n"], "threshold": q["decision"]["threshold"], "team": q["decision"]["team"],
                       "stack": q["before"]["stack"], "operated": q["results"]["operated"],
                       "recall": q["results"]["recall"] if q["results"]["operated"] else None,

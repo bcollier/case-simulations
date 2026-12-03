@@ -36,6 +36,7 @@ along it).
 All numbers are illustrative, anchored loosely on the case exhibits.
 """
 import math
+from random import Random
 
 # Separation (d') in fog by stack. Cameras lose most in fog (case Exhibit 4).
 SEPARATION = {"vision": 2.00, "hybrid": 2.70, "fusion": 3.40}
@@ -149,8 +150,8 @@ def night(stack: str, threshold: float, fog_data: int, hazards: float, team: int
 COUNT_KEYS = ("hazards", "tp", "fp", "fn", "tn", "flags", "stalls")
 
 
-def step(state: dict, decision: dict, quarter: dict) -> tuple:
-    """Play one quarter. Returns (new_state, results). Deterministic.
+def step(state: dict, decision: dict, quarter: dict, fog_seed: int | None = None) -> tuple:
+    """Play one quarter. Returns (new_state, results), reproducible at a given seed.
 
     decision: threshold (0..1), team (operators), fog_service ("operate" | "pause"),
               invest ("none" | "fog_data" | "radar" | "lidar"), measure ("incidents" | "replay").
@@ -158,9 +159,11 @@ def step(state: dict, decision: dict, quarter: dict) -> tuple:
     """
     operate = decision["fog_service"] == "operate"
     team = int(decision["team"])
-    active = _active_cars(state)
+    active = active_cars(state)
     n = night(state["stack"], decision["threshold"], state["fog_data"],
               quarter["hazards_per_night"] * active / FLEET, team)
+    if operate and fog_seed is not None:
+        n = _observe(n, quarter["fog_nights"], Random(fog_seed))
     counts = _quarter_counts(n, quarter["fog_nights"], operate)
 
     revenue = _revenue(active, quarter["fog_nights"], operate)
@@ -172,7 +175,20 @@ def step(state: dict, decision: dict, quarter: dict) -> tuple:
     return _next_state(state, decision, results, trust_change, operate, team), results
 
 
-def _active_cars(state: dict) -> float:
+def _observe(forecast: dict, nights: int, rng: Random) -> dict:
+    """Realize the private fog-night observations from the public expected rates."""
+    hazards = round(forecast["hazards"] * nights * rng.uniform(0.96, 1.04))
+    shapes = round(forecast["lookalikes"] * nights * rng.uniform(0.96, 1.04))
+    tp = rng.binomialvariate(hazards, forecast["recall"])
+    fp = rng.binomialvariate(shapes, forecast["fpr"])
+    flags = (tp + fp) / nights
+    return {**forecast, "hazards": hazards / nights, "lookalikes": shapes / nights,
+            "recall": tp / hazards if hazards else 0.0, "precision": tp / (tp + fp) if tp + fp else 1.0,
+            "tp": tp / nights, "fp": fp / nights, "fn": (hazards - tp) / nights, "tn": (shapes - fp) / nights,
+            "flags": flags, "stalls": max(0.0, flags - forecast["capacity"]) * STALL_SHARE}
+
+
+def active_cars(state: dict) -> float:
     """Cars on the road this quarter: a lidar retrofit keeps part of the fleet in the shop."""
     in_shop = RETROFIT_DOWNTIME if state.get("retrofit") else 0.0
     return state["cars"] * (1 - in_shop)
@@ -202,7 +218,7 @@ def _costs(state: dict, decision: dict, quarter: dict, counts: dict, operate: bo
         "operations": state["cars"] * OPEX_PER_CAR + OPEX_FIXED,
         "remote_team": team * OPERATOR_COST,
         "upgrade": retrofit * state["cars"] + labeling,
-        "replay_review": REPLAY_COST if decision["measure"] == "replay" else 0,
+        "replay_review": REPLAY_COST if operate and decision["measure"] == "replay" else 0,
         "incidents": counts["incidents"] * INCIDENT_COST,
         "check_delays": round(counts["flags"] * CHECK_COST),
     }
@@ -222,14 +238,15 @@ def _trust_and_rating(state: dict, counts: dict, nights: int, operate: bool) -> 
 def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool, revenue: float,
              costs: dict, trust_change: float, rating: float) -> dict:
     """The quarter's results record. `counts` are true numbers; `measured` is what the student could see."""
-    replay = decision["measure"] == "replay"
+    replay = operate and decision["measure"] == "replay"
     recall = n["recall"] if operate else None
     stalls_per_night = n["stalls"] if operate else 0.0
     return {
         "operated": operate,
         "fog_nights": quarter["fog_nights"],
         "counts": counts,
-        "per_night": {k: round(n[k], 1) for k in ("hazards", "flags", "capacity", "stalls")},
+        "per_night": {k: round(n[k], 1) if operate or k == "capacity" else 0
+                      for k in ("hazards", "flags", "capacity", "stalls")},
         "recall": round(recall, 3) if operate else None,
         "precision": round(n["precision"], 3) if operate else None,
         "measured": {"fn": counts["fn"] if replay else None,
@@ -238,7 +255,7 @@ def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool
         "permit": {
             "operated": operate,
             # Judged at the precision students see (95.0%), so a threshold shown as meeting the floor does.
-            "recall_ok": None if not operate else round(recall, 3) >= PERMIT_RECALL,
+            "recall_ok": None if not operate else meets_recall(recall),
             "stalls_ok": stalls_per_night <= PERMIT_STALLS_PER_NIGHT + STALL_TOLERANCE,
         },
         "revenue": round(revenue),
@@ -248,6 +265,11 @@ def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool
         "rider_rating": round(max(RATING_MIN, min(RATING_MAX, rating)), 2),
         "notes": [],
     }
+
+
+def meets_recall(recall: float) -> bool:
+    """Judge the permit to the same tenth of a percent shown to students."""
+    return round(recall, 3) >= PERMIT_RECALL
 
 
 def _notes(state: dict, decision: dict, quarter: dict, n: dict, counts: dict, operate: bool,

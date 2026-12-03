@@ -23,9 +23,13 @@ let HF = null;   // {stream, ctx, analyser, recorder, chunks, state, ...} while 
 /** Turn hands-free on (asks for the microphone the first time) and start listening. */
 async function startHandsfree() {
   if (HF) { listenAgain(); return; }
+  const state = drawerState;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    if (!$("#hf") || HF) { stream.getTracks().forEach((t) => t.stop()); return; }   // the panel closed (or this ran twice) while the browser asked
+    if (drawerState !== state || voiceMode !== "handsfree" || !$("#hf") || HF) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -42,6 +46,7 @@ async function startHandsfree() {
 /** Turn hands-free off and release the microphone. */
 function stopHandsfree() {
   if (!HF) return;
+  HF.controller?.abort();
   cancelAnimationFrame(HF.raf);
   discardRecording();
   HF.stream.getTracks().forEach((t) => t.stop());
@@ -108,22 +113,27 @@ function detect(speaking) {
 
 /** The student finished: transcribe what they said and send it. */
 function finishTurn() {
-  const recorder = HF.recorder;
+  const session = HF, recorder = session.recorder, state = drawerState, runId = V.id;
+  const controller = new AbortController();
+  session.controller = controller;
+  const current = () => HF === session && drawerState === state && V?.id === runId && !session.paused;
   HF.state = "sending";
   drawCountdown(0);
   hfStatus("sending", "Got it. Turning your words into text…");
   recorder.onstop = async () => {
-    const blob = new Blob(HF ? HF.chunks : [], { type: recorder.mimeType || "audio/webm" });
+    if (!current()) return;
+    const blob = new Blob(session.chunks, { type: recorder.mimeType || "audio/webm" });
     try {
-      const text = await transcribeRecording(blob);
-      if (!HF) return;   // hands-free was switched off (or the panel closed) while transcribing
+      const text = await transcribeRecording(blob, runId, controller.signal);
+      if (!current()) return;
       if (!text) { HF.state = "idle"; listenAgain(); hfStatus("listening", "I didn't catch that. Try again."); return; }
       await sendMessage(text);   // the reply plays out loud, then afterReply() starts listening again
-      if (HF && HF.state === "sending") setTimeout(listenAgain, 1500);   // the send failed: listen again
+      if (current() && session.state === "sending") setTimeout(() => { if (current()) listenAgain(); }, 1500);
     } catch (e) {
+      if (!current()) return;
       hfStatus("error", e.message);
-      if (HF) HF.state = "idle";
-      setTimeout(listenAgain, 1500);
+      session.state = "idle";
+      setTimeout(() => { if (current()) listenAgain(); }, 1500);
     }
   };
   recorder.stop();
@@ -186,7 +196,10 @@ function bindHandsfree() {
     if (!HF) return startHandsfree();
     HF.paused = !HF.paused;
     $("#hfToggle").textContent = HF.paused ? "Start listening" : "Pause listening";
-    if (HF.paused) holdHandsfree("paused", "Paused. Click Start listening when you're ready.");
+    if (HF.paused) {
+      HF.controller?.abort();
+      holdHandsfree("paused", "Paused. Click Start listening when you're ready.");
+    }
     else listenAgain();
   };
   if (HF) hfStatus(HF.state, HF.state === "listening" ? "Listening… speak whenever you're ready." : undefined);

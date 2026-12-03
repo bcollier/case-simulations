@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import time
 import urllib.request
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 from playwright.async_api import async_playwright
@@ -26,6 +27,7 @@ from playwright.async_api import async_playwright
 VIEW = {"width": 1536, "height": 864}   # a laptop-sized page...
 SCALE = 1.25                             # ...captured at 1920 x 1080
 FPS = 30
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
 XFADE = 0.6
 # Playback speed per clip, so about 90 seconds of play fit (typing and waiting are sped up most).
 SPEED = {"01-title": 1.3, "05-evidence": 1.4, "06-decision": 2.0, "07-debrief": 1.3}   # voiced clips play at 1.0
@@ -231,7 +233,7 @@ def api(base: str, path: str, body=None, admin: str = "") -> dict:
     req = urllib.request.Request(base + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "X-Admin-Key": admin})
-    with urllib.request.urlopen(req, timeout=180) as r:
+    with OPENER.open(req, timeout=180) as r:
         return json.loads(r.read())
 
 
@@ -284,7 +286,9 @@ async def clip_practice(d: Demo, a):
     Each celebration plays the jingle. Capture pauses while Sam explains the step in between."""
     if await d.page.locator("#submit").count():          # the warm-up questions: answer them off camera
         run = await d.page.evaluate("V.id")
-        api(a.local, f"/api/runs/{run}/pre", {"answers": {}})
+        response = await d.page.request.post(f"{a.local}/api/runs/{run}/pre", data={"answers": {}})
+        if not response.ok:
+            raise RuntimeError("Could not submit the demo warm-up.")
         await d.page.evaluate("(async () => { V = await api('/api/runs/' + V.id); route(); })()")
     await d.page.wait_for_selector("#t", timeout=20000)
     await d.page.wait_for_function("typeof COACH !== 'undefined' && COACH && COACH.i === 0", timeout=20000)
@@ -616,6 +620,15 @@ async def record_slides(page, rec: Recorder):
 
 CLIPS = {"slides": None, "title": clip_title, "intro": clip_intro, "practice": clip_practice, "interview": clip_interview,
          "evidence": clip_evidence, "decision": clip_decision, "debrief": clip_debrief, "reply": clip_reply, "final": clip_final}
+LOCAL_CLIPS = {"slides", "title", "intro", "practice"}
+
+
+async def browser_sign_in(page, base, code):
+    """Give this browser context its own session for the named test run."""
+    response = await page.request.post(f"{base}/api/runs", data={"code": code})
+    if not response.ok:
+        raise RuntimeError("The demo class code could not sign in.")
+    return (await response.json())["id"]
 
 
 async def record(a):
@@ -626,9 +639,18 @@ async def record(a):
                                                                                  "--hide-scrollbars"])
         ctx = await browser.new_context(viewport=VIEW, device_scale_factor=SCALE, bypass_csp=True)
         page = await ctx.new_page()
+        clips = a.clips.split(",")
+        if any(name not in LOCAL_CLIPS for name in clips):
+            if not a.code:
+                raise RuntimeError("Set FOG_DEMO_CLASS_CODE for recordings that use the live test run.")
+            run_id = api(a.live, "/api/runs", {"code": a.code})["id"]
+            if a.run and run_id != a.run:
+                raise RuntimeError("The demo class code does not belong to the requested run.")
+            a.run = run_id
+            await browser_sign_in(page, a.live, a.code)
         cdp = await ctx.new_cdp_session(page)
         demo = Demo(page, Recorder(page, cdp, root))
-        for name in a.clips.split(","):
+        for name in clips:
             print("recording", name, flush=True)
             if name == "slides":
                 await record_slides(page, demo.rec)
@@ -828,6 +850,7 @@ def main():
     ap.add_argument("--out", default="~/Downloads/fog-line-demo.mp4")
     ap.add_argument("--edit-only", action="store_true")
     a = ap.parse_args()
+    a.code = os.environ.get("FOG_DEMO_CLASS_CODE", "")
     if not a.edit_only:
         asyncio.run(record(a))
     edit(a)

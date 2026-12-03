@@ -77,6 +77,18 @@ Recall = recall of the best cluster with precision ≥ 0.5 (SPEC §5). Full numb
 
 ## Reproduce
 
+The repository data is a practice dataset. The public seed reproduces its
+answer key. For graded work, generate a separate release with a private seed:
+
+```bash
+python segments/generator/generate.py --new-graded-release /path/outside/the/repository
+python segments/generator/validate.py --release /path/outside/the/repository
+```
+
+Distribute the release's `data/` directory. Keep its `instructor/` directory
+and validation results private. Each new graded release picks a different
+seed and refuses to overwrite an existing release directory.
+
 ```
 cd segments   # from the repo root
 /opt/anaconda3/bin/python generator/generate.py                 # about 10 s: data/, instructor/answer_key.csv

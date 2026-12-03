@@ -42,6 +42,7 @@ def test_scenario_lists_content_and_voice_flags(client):
     assert len(s["quarters"]) == 4 and len(s["characters"]) == len(CHARACTERS)
     assert s["voice_enabled"] is False and s["mentor_voice"] is False   # no ElevenLabs key in tests
     assert "key" not in s["evidence"][0]                                  # answers stay on the server
+    assert all("answer" not in item for item in s["pre"] + s["post"])
     assert s["engine_ready"] is True
 
 
@@ -65,14 +66,15 @@ def test_accented_and_hyphenated_names_are_allowed(client):
 
 def test_class_code_signs_in_without_a_name_and_resumes(client):
     codes = client.post("/api/admin/codes", headers=ADMIN, json={"course": "45-884", "count": 3}).json()
-    assert codes["course"] == "45884" and len(codes["codes"]) == 3
+    assert codes["course"] == "45-884" and len(codes["codes"]) == 3
     code = codes["codes"][1]["code"]
-    assert codes["codes"][1]["link"].endswith(f"/?code={code}")
-    assert client.get(f"/api/codes/{code}").json() == {"valid": True, "course": "45884"}
+    assert codes["codes"][1]["link"].endswith(f"/#code={code}")
+    assert client.get(f"/api/codes/{code}").status_code == 404
     first = client.post("/api/runs", json={"code": code.lower()}).json()
     assert first["resumed"] is False
     view = client.get(f"/api/runs/{first['id']}").json()
-    assert view["student"] == f"Class code {code}" and view["course"] == "45884"
+    assert view["student"] == codes["codes"][1]["participant"] and view["course"] == "45-884"
+    assert view["uses_class_code"] and code not in str(view)
     again = client.post("/api/runs", json={"code": f"  {code} "}).json()
     assert again == {"id": first["id"], "resumed": True}          # the code is the student's login
 
@@ -81,7 +83,6 @@ def test_forged_or_malformed_codes_are_rejected(client):
     good = client.post("/api/admin/codes", headers=ADMIN, json={"course": "45-884", "count": 1}).json()["codes"][0]["code"]
     forged = good[:-1] + ("A" if good[-1] != "A" else "B")
     for bad in (forged, "45884-01", "nonsense", "45884-01-0000"):
-        assert client.get(f"/api/codes/{bad}").json()["valid"] is False
         assert client.post("/api/runs", json={"code": bad}).status_code == 400
 
 
@@ -100,8 +101,8 @@ def test_invitation_request_flow(client):
     invites = client.get("/api/admin/invites", headers=ADMIN).json()["invites"]
     assert len(invites) == 1 and invites[0]["email"] == "pat@example.edu" and invites[0]["status"] == "pending"
     ok = client.post(f"/api/admin/invites/{invites[0]['id']}/approve", headers=ADMIN).json()
-    assert ok["code"].startswith("GUEST-01-") and ok["mailto"].startswith("mailto:pat%40example.edu?subject=")
-    assert client.get(f"/api/codes/{ok['code']}").json()["valid"] is True
+    assert ok["link"].endswith(f"#code={ok['code']}") and ok["mailto"].startswith("mailto:pat%40example.edu?subject=")
+    assert client.post("/api/runs", json={"code": ok["code"]}).status_code == 200
     again = client.post(f"/api/admin/invites/{invites[0]['id']}/approve", headers=ADMIN).json()
     assert again["code"] == ok["code"]                              # approving twice keeps the same code
     assert client.get("/api/admin/invites", headers=ADMIN).json()["invites"][0]["status"] == "approved"
@@ -289,12 +290,12 @@ def test_admin_run_shows_every_conversation(client):
     assert d["student"] == "Tess Student" and len(d["chats"]["Marco Ruiz"]) == 2 and len(d["mentor"]) == 2
 
 
-def test_export_csv_accepts_header_or_query_key(client):
+def test_export_csv_only_accepts_the_admin_header(client):
     rid = start(client, "quarter")
     play_all(client, rid)
     by_header = client.get("/api/admin/export.csv", headers=ADMIN).text.splitlines()
-    by_query = client.get(f"/api/admin/export.csv?key={ADMIN_KEY}").text.splitlines()
-    assert by_header == by_query and by_header[0].endswith("completion_code,api_calls,api_cost_usd")
+    assert client.get(f"/api/admin/export.csv?key={ADMIN_KEY}").status_code == 403
+    assert by_header[0].endswith("completion_code,api_calls,api_cost_usd")
     assert by_header[1].split(",")[1] == "Tess Student" and by_header[0].startswith("run_id,student,class_code,course")
 
 

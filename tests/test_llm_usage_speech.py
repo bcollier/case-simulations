@@ -1,11 +1,25 @@
 """Paid API wrappers: the Claude call (fogline/llm.py), cost logging (fogline/usage.py)
 and ElevenLabs speech (fogline/speech.py). httpx is mocked; nothing reaches the network."""
+import io
 import json
+import wave
 
 import httpx
 import pytest
 
-from fogline import config, llm, speech, usage
+from fogline import budget, config, llm, speech, usage
+
+
+def events():
+    return budget.add_to_reports([{"id": "test-run"}])[0]["api_log"]
+
+
+def wav(seconds=2):
+    data = io.BytesIO()
+    with wave.open(data, "wb") as audio:
+        audio.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"\x00" * (seconds * 32000))
+    return data.getvalue()
 
 
 class FakeResponse:
@@ -37,22 +51,22 @@ def test_json_call_parses_and_logs_cost(monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "k")
     sent = {}
     monkeypatch.setattr(httpx, "post", lambda url, **kw: sent.update(kw) or claude_reply({"reply": "hi"}))
-    run = {}
+    run = {"id": "test-run"}
     assert llm.json_call("sys", [{"role": "user", "content": "q"}], {"type": "object"}, "claude-sonnet-5-5",
                          run=run, purpose="mentor") == {"reply": "hi"}
-    entry = run["api_log"][0]
+    entry = events()[0]
     assert entry["purpose"] == "mentor" and entry["input_tokens"] == 1000 and entry["cost"] == pytest.approx(0.003)
     assert sent["json"]["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert sent["json"]["output_config"]["format"]["type"] == "json_schema"
 
 
-def test_json_call_logs_and_raises_http_errors(monkeypatch):
+def test_json_call_logs_provider_outage_and_enables_fallback(monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "k")
     monkeypatch.setattr(httpx, "post", lambda url, **kw: FakeResponse(529))
-    run = {}
-    with pytest.raises(httpx.HTTPStatusError):
+    run = {"id": "test-run"}
+    with pytest.raises(llm.Unavailable):
         llm.json_call("s", [], {}, "claude-sonnet-5-5", run=run, purpose="x")
-    assert run["api_log"][0]["status"] == "error 529"
+    assert events()[0]["status"] == "error 529" and budget.spent_today() > 0
 
 
 def test_json_call_refusal_raises_unavailable(monkeypatch):
@@ -74,20 +88,20 @@ def test_student_first_inserts_a_stage_direction_only_when_needed():
 def test_anthropic_cost_counts_cache_reads_and_writes():
     cost = usage.anthropic_cost("claude-opus-5-5", {"input_tokens": 1_000_000, "output_tokens": 1_000_000,
                                                    "cache_creation_input_tokens": 1_000_000, "cache_read_input_tokens": 1_000_000})
-    assert cost == pytest.approx(4 + 20 + 4 * 1.25 + 4 * 0.1)
+    assert cost == pytest.approx(4 + 20 + 4 * 1.25 + 0.20)
 
 
 def test_unknown_model_is_priced_conservatively():
     assert usage.anthropic_cost("mystery", {"input_tokens": 1_000_000}) == pytest.approx(usage.FALLBACK_PRICE[0])   # priced like the most expensive model
 
 
-def test_record_appends_and_caps_the_log(monkeypatch):
-    monkeypatch.setattr(usage, "MAX_LOG", 3)
-    run = {}
-    for i in range(5):
-        usage.record(run, "anthropic", f"p{i}", "m", 0.0, "ok", 0.01, input_tokens=i)
-    assert [e["purpose"] for e in run["api_log"]] == ["p2", "p3", "p4"]
-    usage.record(None, "anthropic", "x", "m", 0.0, "ok")   # no run: nothing to log, no error
+def test_log_retains_older_events():
+    run = {"id": "test-run"}
+    for index in range(405):
+        ticket = budget.reserve(run, "anthropic", f"p{index}", "model", .02)
+        budget.finish(ticket, "ok", .01)
+    assert len(events()) == 405
+    assert budget.spent_today() == pytest.approx(4.05)
 
 
 # ---------- speech ----------
@@ -107,19 +121,19 @@ def voice_key(monkeypatch):
 
 def test_tts_returns_audio_and_logs_characters(monkeypatch, voice_key):
     monkeypatch.setattr(httpx, "post", lambda url, **kw: FakeResponse(200, content=b"mp3"))
-    run = {}
+    run = {"id": "test-run"}
     assert speech.tts("voice", "hello there", run, "tts:marco") == b"mp3"
-    assert run["api_log"][0]["characters"] == len("hello there") and run["api_log"][0]["cost"] > 0
+    assert events()[0]["characters"] == len("hello there") and events()[0]["cost"] > 0
 
 
 def test_tts_needs_a_voice_and_reports_failures(monkeypatch, voice_key):
     with pytest.raises(speech.SpeechError):
         speech.tts("", "hi")
     monkeypatch.setattr(httpx, "post", lambda url, **kw: FakeResponse(401))
-    run = {}
+    run = {"id": "test-run"}
     with pytest.raises(speech.SpeechError):
         speech.tts("voice", "hi", run)
-    assert run["api_log"][0]["status"] == "error 401" and run["api_log"][0]["cost"] == 0
+    assert events()[0]["status"] == "error 401" and events()[0]["cost"] == 0
 
 
 def test_network_errors_become_speech_errors(monkeypatch, voice_key):
@@ -129,15 +143,15 @@ def test_network_errors_become_speech_errors(monkeypatch, voice_key):
     with pytest.raises(speech.SpeechError):
         speech.tts("voice", "hi", {})
     with pytest.raises(speech.SpeechError):
-        speech.stt(b"x", "audio/webm", {})
+        speech.stt(wav(), "audio/wav", {})
 
 
 def test_stt_returns_trimmed_text_and_logs_audio_seconds(monkeypatch, voice_key):
     sent = {}
     monkeypatch.setattr(httpx, "post", lambda url, **kw: sent.update(kw) or FakeResponse(200, {"text": "  how many flags? "}))
-    run = {}
-    assert speech.stt(b"x" * 8000, "audio/webm;codecs=opus", run) == "how many flags?"
-    assert sent["files"]["file"][0] == "question.webm" and run["api_log"][0]["audio_seconds"] == 2.0
+    run = {"id": "test-run"}
+    assert speech.stt(wav(), "audio/wav", run) == "how many flags?"
+    assert sent["files"]["file"][0] == "question.wav" and events()[0]["audio_seconds"] == 2.0
 
 
 def test_stt_rejects_long_recordings(voice_key):

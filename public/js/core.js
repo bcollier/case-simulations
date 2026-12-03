@@ -33,14 +33,13 @@ function money(n) {
 
 /** 0.953 → "95%"; null → "?" (a number the student hasn't found yet). */
 const pct = (x) => (x == null ? "?" : Math.round(x * 100) + "%");
+const recallPercent = (x) => x == null ? "?" : (x * 100).toFixed(1) + "%";
 
 /** localStorage that never throws (private windows and blocked storage just lose the setting). */
 function saveSetting(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not essential */ } }
 function loadSetting(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
 /** The id of this browser's game, so the title screen can offer "Continue". */
-const saveId = (id) => saveSetting("fogline_run2", id);
-const loadId = () => loadSetting("fogline_run2");
 
 /** True when the student chose "Sound off" (on the setup card or the intro's mute button). */
 const soundIsOff = () => loadSetting("fog_intro_muted") === "1";
@@ -122,13 +121,34 @@ function gaugesHtml(st) {
 
 /* ---------------------------------------------------------------- boot and routing */
 
-/** Load the scenario, resume a run (?run=… or the last one on this browser), and show the right screen. */
+/** Load the scenario and restore a valid browser session or single-use resume link. */
 async function boot() {
   S = await api("/api/scenario");
-  const id = new URLSearchParams(location.search).get("run") || loadId();
-  if (id) { try { V = await api(`/api/runs/${id}`); } catch (e) { V = null; } }
+  try { localStorage.removeItem("fogline_run2"); } catch (e) { /* storage can be disabled */ }
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const resume = fragment.get("resume");
+  const invite = fragment.get("code") || new URLSearchParams(location.search).get("code");
+  welcomeCode = invite || "";
+  if (location.hash || location.search) history.replaceState(null, "", location.pathname);
+  try {
+    if (resume) {
+      const [id, token] = resume.split(".");
+      if (!/^[a-f0-9]{32}$/.test(id || "") || !token) throw new Error("This resume link is incomplete.");
+      V = await api(`/api/runs/${id}/resume`, { token });
+    } else if (!invite) {
+      V = await api("/api/runs/current");
+    }
+  } catch (e) {
+    V = null;
+    if (resume) toast(e.message);
+  }
   $("#peopleBtn").onclick = () => openDrawer({ kind: "people" });
   $("#saveBtn").onclick = openSaveBox;
+  // Opening a credential link at the same path can change only the fragment.
+  window.addEventListener("hashchange", () => {
+    const link = new URLSearchParams(location.hash.slice(1));
+    if (link.has("resume") || link.has("code")) location.reload();
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#savebox").hidden) closeSaveBox(); });
   $("#scrim").onclick = closeDrawer;
   route();

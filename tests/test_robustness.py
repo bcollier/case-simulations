@@ -141,6 +141,7 @@ def test_class_code_never_reaches_the_ai(client, captured):
 
 class _Resp:
     def __init__(self, data=None):
+        self.status_code = 200
         self._data = data if data is not None else []
 
     def raise_for_status(self):
@@ -159,7 +160,7 @@ def supabase(monkeypatch):
 
     def post(url, **kw):
         calls["post"].append((url, kw))
-        return _Resp()
+        return _Resp([{"id": "abc"}])
 
     def get(url, **kw):
         calls["get"].append((url, kw))
@@ -167,24 +168,23 @@ def supabase(monkeypatch):
             return _Resp([{"data": {"id": "abc", "phase": "story"}}])
         if "id" in kw["params"]:
             return _Resp([])
-        return _Resp([{"data": {"id": "abc"}}, {"data": {"id": "def"}}])
+        return _Resp([{"id": "abc", "data": {"id": "abc"}}, {"id": "def", "data": {"id": "def"}}])
     monkeypatch.setattr(store.httpx, "post", post)
     monkeypatch.setattr(store.httpx, "get", get)
     return calls
 
 
-def test_supabase_save_upserts_with_the_service_key(supabase):
+def test_supabase_save_inserts_with_the_service_key(supabase):
     store.save({"id": "abc", "phase": "story"})
     url, kw = supabase["post"][0]
     assert url == "https://example.supabase.co/rest/v1/fog_runs"
-    assert kw["params"] == {"on_conflict": "id"}
-    assert kw["headers"]["Prefer"] == "resolution=merge-duplicates"
+    assert kw["headers"]["Prefer"] == "return=representation"
     assert kw["headers"]["Authorization"] == "Bearer service-key"
     assert kw["json"]["id"] == "abc" and "updated" in kw["json"]["data"]
 
 
 def test_supabase_load_and_list(supabase):
-    assert store.load("abc") == {"id": "abc", "phase": "story"}
+    assert store.load("abc") == {"id": "abc", "phase": "story", "updated": 0}
     assert store.load("missing") is None
     assert [r["id"] for r in store.all_runs()] == ["abc", "def"]
 
@@ -224,5 +224,6 @@ def test_out_of_turns_reply_has_the_usual_shape(client):
 
 
 def test_infinity_in_a_body_is_a_422_not_a_crash(client):
-    r = client.post("/api/runs/" + "0" * 32 + "/quarter", content='{"threshold": Infinity}', headers={"Content-Type": "application/json"})
+    run_id = client.post("/api/runs", json={"first_name": "Tess", "last_name": "Test"}).json()["id"]
+    r = client.post(f"/api/runs/{run_id}/quarter", content='{"threshold": Infinity}', headers={"Content-Type": "application/json"})
     assert r.status_code == 422 and r.json()["detail"]

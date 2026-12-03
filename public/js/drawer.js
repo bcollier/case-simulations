@@ -17,6 +17,8 @@ const conversationId = (state) => (state.kind === "mentor" ? "mentor" : state.id
 
 /** Open the panel. Conversations opened for the first time start with a recorded greeting. */
 async function openDrawer(state) {
+  stopRecording();
+  stopHandsfree();
   drawerState = state;
   if (state.kind !== "people") await greetIfNew(conversationId(state));
   if (drawerState !== state) return;   // closed, or another conversation opened, while the greeting loaded
@@ -31,8 +33,10 @@ let greetingAudio = null;   // hands-free waits for the greeting to finish befor
 /** The first time a conversation opens, the server picks a recorded greeting and saves it as the first turn. */
 async function greetIfNew(cid) {
   if (conversation(cid).length) return;
+  const runId = V.id;
   try {
     const g = await runApi(`/greet/${cid}`, {});   // POST: stores the greeting as the first turn
+    if (V?.id !== runId) return;
     V = g.view;
     if (g.greeted && speaks(cid) && voiceMode !== "text") greetingAudio = playUrl(g.audio);
   } catch (e) { /* the conversation still works without a greeting */ }
@@ -180,6 +184,7 @@ function bindConversation(cid, mode) {
   $("#dnotes").onclick = () => toggleNotes(!notesShown());
   $$("[data-mode]", $("#drawer")).forEach((b) => b.onclick = () => {
     if (b.disabled) return;
+    stopRecording();
     voiceMode = b.dataset.mode;
     saveSetting("fog_mode", voiceMode);
     if (voiceMode !== "handsfree") stopHandsfree();
@@ -258,7 +263,9 @@ function showPending(cid, message) {
 
 /** Ask Sam. The server saves both turns but returns only the reply, so the local copy is updated here. */
 async function askMentor(message) {
+  const runId = V.id;
   const r = await runApi("/mentor", { message, screen: screenSummary() });
+  if (V?.id !== runId) return;
   V.mentor = [...(V.mentor || []), { role: "student", text: message }, { role: "mentor", text: r.reply }];
   if (!stillTalkingTo("mentor")) return;
   renderDrawer();
@@ -268,7 +275,9 @@ async function askMentor(message) {
 
 /** Interview a character; the server returns the updated run, including any facts revealed. */
 async function askCharacter(cid, message) {
+  const runId = V.id;
   const r = await runApi(`/chat/${cid}`, { message });
+  if (V?.id !== runId) return;
   V = r.view;
   keptTalking.delete(cid);   // a new goodbye shows the wrap-up again
   const open = stillTalkingTo(cid);
@@ -312,61 +321,109 @@ function playTurn(cid, i) {
   return playUrl(url, () => { const e = $("#derr"); if (e) e.textContent = "Couldn't play audio. Check your sound, or switch to Type."; });
 }
 
-let recorder = null, chunks = [];   // "Click to talk": the current recording and its audio pieces
+let manualRecording = null;
 
 /** Click once to start recording, click again to stop, transcribe and send. */
 async function toggleRecording() {
   const btn = $("#mic");
-  if (recorder && recorder.state === "recording") {
-    recorder.stop();
+  if (manualRecording?.recorder.state === "recording") {
+    manualRecording.recorder.stop();
     btn.textContent = "Turning your words into text…"; btn.classList.remove("rec"); btn.disabled = true;
     return;
   }
+  const state = drawerState, runId = V.id;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (!btn.isConnected) { stream.getTracks().forEach((t) => t.stop()); return; }   // the panel changed while the browser asked
-    chunks = [];
-    recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = (e) => chunks.push(e.data);
-    recorder.onstop = () => transcribeAndSend(stream);
+    if (drawerState !== state || !btn.isConnected || manualRecording) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    let recorder;
+    try { recorder = new MediaRecorder(stream); }
+    catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; }
+    const recording = { recorder, stream, state, runId, chunks: [], controller: new AbortController() };
+    manualRecording = recording;
+    recorder.ondataavailable = (e) => recording.chunks.push(e.data);
+    recorder.onstop = () => transcribeAndSend(recording);
     recorder.start();
     btn.textContent = "Listening… click to send"; btn.classList.add("rec");
     if (audioEl) audioEl.pause();
   } catch (e) {
+    if (manualRecording?.state === state) stopRecording();
     if (btn.isConnected) $("#derr").textContent = "Your microphone is blocked. Click the microphone icon at the left of the address bar, choose Allow, then click Click to talk again. Or switch to Type.";
   }
 }
 
 /** Speech to text on the server (ElevenLabs). Returns the words heard, possibly "". */
-async function transcribeRecording(blob) {
-  const response = await fetch(`/api/runs/${V.id}/stt`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+async function transcribeRecording(blob, runId, signal) {
+  const audio = await recordingWav(blob);
+  if (signal.aborted) return "";
+  const response = await fetch(`/api/runs/${runId}/stt`, {
+    method: "POST", headers: { "Content-Type": "audio/wav" }, body: audio, signal,
+  });
   const result = await response.json();
   if (!response.ok) throw new Error(result.detail || "Transcription failed");
   return result.text;
 }
 
+/** Send a canonical mono PCM WAV so the server can verify the billable audio duration. */
+async function recordingWav(blob) {
+  const rate = 16000;
+  const buffer = await blob.arrayBuffer();
+  const decoder = new OfflineAudioContext(1, 1, rate);
+  const decoded = await decoder.decodeAudioData(buffer);
+  const samples = decoded.length;
+  if (!samples || samples > 75 * rate) throw new Error("Keep recorded questions under 75 seconds.");
+  const mixer = new OfflineAudioContext(1, samples, rate);
+  const source = mixer.createBufferSource();
+  source.buffer = decoded;
+  source.connect(mixer.destination);
+  source.start();
+  const pcm = (await mixer.startRendering()).getChannelData(0);
+  const bytes = new DataView(new ArrayBuffer(44 + samples * 2));
+  const word = (at, value) => [...value].forEach((char, i) => bytes.setUint8(at + i, char.charCodeAt(0)));
+  word(0, "RIFF"); bytes.setUint32(4, bytes.byteLength - 8, true); word(8, "WAVE");
+  word(12, "fmt "); bytes.setUint32(16, 16, true); bytes.setUint16(20, 1, true);
+  bytes.setUint16(22, 1, true); bytes.setUint32(24, rate, true); bytes.setUint32(28, rate * 2, true);
+  bytes.setUint16(32, 2, true); bytes.setUint16(34, 16, true);
+  word(36, "data"); bytes.setUint32(40, samples * 2, true);
+  pcm.forEach((v, i) => bytes.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, v * 32768)), true));
+  return bytes.buffer;
+}
+
 /** The recording stopped: release the microphone, transcribe, and send the words. */
-async function transcribeAndSend(stream) {
+async function transcribeAndSend(recording) {
+  const { stream, recorder, chunks, state, runId, controller } = recording;
   stream.getTracks().forEach((t) => t.stop());
-  if (!drawerState) return;   // closing the panel stops the recording: nothing to send
-  const cid = conversationId(drawerState);
+  const current = () => manualRecording === recording && drawerState === state && V?.id === runId;
+  if (!current()) return;
   const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
   const resetMic = () => { const b = $("#mic"); if (b) { b.disabled = false; b.textContent = "Click to talk"; } };
   try {
-    const text = await transcribeRecording(blob);
-    if (!stillTalkingTo(cid)) return;
+    const text = await transcribeRecording(blob, runId, controller.signal);
+    if (!current()) return;
     if (text) return sendMessage(text);
     resetMic();
     $("#derr").textContent = "I didn't catch that. Try again.";
   } catch (e) {
-    if (!stillTalkingTo(cid)) return;
+    if (!current()) return;
     $("#derr").textContent = e.message;
     resetMic();
+  } finally {
+    if (manualRecording === recording) manualRecording = null;
   }
 }
 
-/** Stop a "Click to talk" recording if one is running. */
-function stopRecording() { try { if (recorder && recorder.state === "recording") recorder.stop(); } catch (e) { /* already stopped */ } }
+/** Cancel without uploading, including while decoding or transcribing. */
+function stopRecording() {
+  if (!manualRecording) return;
+  const { recorder, stream, controller } = manualRecording;
+  manualRecording = null;
+  controller.abort();
+  recorder.onstop = null;
+  if (recorder.state !== "inactive") recorder.stop();
+  stream.getTracks().forEach((t) => t.stop());
+}
 
 /* ---------------------------------------------------------------- mentor button */
 

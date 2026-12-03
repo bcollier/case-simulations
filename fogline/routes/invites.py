@@ -12,7 +12,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from .. import roster, store
+from .. import access, roster, store
 from .admin import require_admin
 
 router = APIRouter()
@@ -34,17 +34,18 @@ class InviteRequest(BaseModel):
 
 def _invites() -> list:
     """Every invitation request (stored in the runs table, told apart by kind)."""
-    return [d for d in store.all_runs() if d.get("kind") == "invite"]
+    return store.all_runs("invite")
 
 
 @router.post("/api/invites")
-def request_invite(body: InviteRequest):
+def request_invite(body: InviteRequest, request: Request):
     """Save a request. Always answers the same way, so the form can't be used to probe who has asked."""
     email = body.email.strip().lower()
     if not EMAIL.match(email):
         raise HTTPException(400, "Enter a valid email address.")
     if body.website.strip():
         return {"ok": True}   # a bot filled the hidden field: pretend it worked, store nothing
+    access.throttle(request, "invite", limit=30)
     pending = [d for d in _invites() if d["email"] == email and d["status"] == "pending"]
     if len(pending) < MAX_PENDING_PER_EMAIL:
         store.save({"id": f"invite-{uuid.uuid4().hex}", "kind": "invite", "email": email, "name": body.name.strip(),
@@ -65,15 +66,17 @@ def list_invites(request: Request):
 def approve_invite(invite_id: str, request: Request):
     """Give the requester a personal code and return a mailto: link with the invitation written out."""
     require_admin(request)
-    invite = next((d for d in _invites() if d["id"] == invite_id), None)
-    if not invite:
+    if not re.fullmatch(r"invite-[a-f0-9]{32}", invite_id):
         raise HTTPException(404, "No such request")
-    if not invite.get("code"):
-        seat = 1 + sum(1 for d in _invites() if d.get("code"))   # the next unused GUEST seat
-        invite["code"] = roster.make_code(GUEST_COURSE, seat)
+    invite = store.load(invite_id)
+    if not invite or invite.get("kind") != "invite":
+        raise HTTPException(404, "No such request")
+    old = roster.find_code(invite.get("code", ""))
+    if not old or old.get("revoked"):
+        invite["code"] = roster.class_codes(GUEST_COURSE, 1)[0]
         invite["status"], invite["approved"] = "approved", time.time()
         store.save(invite)
-    link = f"{str(request.base_url).rstrip('/')}/?code={invite['code']}"
+    link = f"{str(request.base_url).rstrip('/')}/#code={invite['code']}"
     subject = "Your invitation to The Fog Line: An AI Strategy Simulation"
     greeting = f"Hi {invite['name'].split(' ')[0]}," if invite.get("name") else "Hi,"
     body = (f"{greeting}\n\nThanks for your interest in The Fog Line, an AI strategy simulation built on a Tesla vs. Waymo "

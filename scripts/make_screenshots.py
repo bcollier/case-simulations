@@ -84,7 +84,9 @@ async def game_local(page, a):
     await page.wait_for_selector("#submit, #t")
     if await page.locator("#submit").count():
         run = await page.evaluate("V.id")
-        make_demo.api(a.local, f"/api/runs/{run}/pre", {"answers": {}})
+        response = await page.request.post(f"{a.local}/api/runs/{run}/pre", data={"answers": {}})
+        if not response.ok:
+            raise RuntimeError("Could not submit the screenshot run's warm-up.")
         await page.evaluate("(async () => { V = await api('/api/runs/' + V.id); route(); })()")
     await page.wait_for_selector("#t")
     await page.wait_for_function("typeof COACH !== 'undefined' && COACH && COACH.i === 0")
@@ -99,6 +101,10 @@ async def game_local(page, a):
 
 
 async def game_live(page, a):
+    finished = await make_demo.browser_sign_in(page, a.live, os.environ["FOG_SCREENSHOT_FINISHED_CODE"])
+    if a.finished and finished != a.finished:
+        raise RuntimeError("The finished code opens a different run.")
+    a.finished = finished
     await page.goto(f"{a.live}/index.html?run={a.finished}")
     await page.wait_for_selector(".cert")
     await page.evaluate("localStorage.setItem('fog_mode', 'text'); localStorage.setItem('fog_notes', 'show')")
@@ -140,6 +146,10 @@ async def game_live(page, a):
     await page.wait_for_timeout(500)
     await shot(page, "11-certificate", ".cert")
     # A decision screen, mid-game.
+    planning = await make_demo.browser_sign_in(page, a.live, os.environ["FOG_SCREENSHOT_PLANNING_CODE"])
+    if a.planning and planning != a.planning:
+        raise RuntimeError("The planning code opens a different run.")
+    a.planning = planning
     await page.goto(f"{a.live}/index.html?run={a.planning}")
     await page.wait_for_selector("#t, #next")
     if await page.locator("#next").count():   # the last quarter's results come first
@@ -207,8 +217,8 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--local", default="http://localhost:8770")
     ap.add_argument("--live", default="https://case-simulations.vercel.app")
-    ap.add_argument("--finished", required=True)
-    ap.add_argument("--planning", required=True)
+    ap.add_argument("--finished", default="", help="Optional expected ID for FOG_SCREENSHOT_FINISHED_CODE")
+    ap.add_argument("--planning", default="", help="Optional expected ID for FOG_SCREENSHOT_PLANNING_CODE")
     ap.add_argument("--admin", default=os.environ.get("FOG_ADMIN_KEY", ""))
     ap.add_argument("--only", default="local,live,slides,instructor")
     a = ap.parse_args()

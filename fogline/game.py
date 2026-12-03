@@ -27,16 +27,20 @@ def permit_threshold(stack: str, fog_data: int) -> float:
     return math.floor(engine.threshold_for_recall(stack, fog_data) * 1000) / 1000
 
 
-def preview(stack: str, threshold: float, fog_data: int, team: int, quarter: int) -> dict:
+def preview(stack: str, threshold: float, fog_data: int, team: int, quarter: int, state: dict | None = None) -> dict:
     """What one fog night looks like at this threshold and team size, in quarter `quarter` (1-4).
 
     Adds the threshold that just meets the permit and how many operators that threshold would need.
     """
     hazards = QUARTERS[max(1, min(quarter, len(QUARTERS))) - 1]["hazards_per_night"]
+    if state is not None:
+        hazards *= engine.active_cars(state) / engine.FLEET
     n = engine.night(stack, threshold, fog_data, hazards, team)
     at_permit = permit_threshold(stack, fog_data)
     flags_at_permit = engine.night(stack, at_permit, fog_data, hazards, team)["flags"]
     return {k: round(v, 3) for k, v in n.items()} | {
+        "recall_ok": engine.meets_recall(n["recall"]),
+        "stalls_ok": n["stalls"] <= engine.PERMIT_STALLS_PER_NIGHT + 1e-9,
         "permit_threshold": at_permit,
         "operators_needed_at_permit": round(flags_at_permit / engine.FLAGS_PER_OPERATOR_NIGHT, 1),
     }
@@ -82,7 +86,10 @@ def play_quarter(run: dict, decision: dict) -> dict:
     """Apply the next quarter to `run` (mutates it) and return the quarter record."""
     quarter = QUARTERS[len(run["quarters"])]
     before = copy.deepcopy(run["state"])
-    new_state, results = engine.step(copy.deepcopy(before), decision, quarter)
+    # Repeating a request must never reroll the quarter, even after a concurrent-write conflict.
+    fog_seed = run.get("fog_seed")
+    observed_seed = None if fog_seed is None else fog_seed + quarter["n"]
+    new_state, results = engine.step(copy.deepcopy(before), decision, quarter, fog_seed=observed_seed)
     record = {"n": quarter["n"], "name": quarter["name"], "decision": decision, "before": before,
               "after": new_state, "results": results,
               "permit_threshold": permit_threshold(before["stack"], before["fog_data"])}
@@ -100,7 +107,9 @@ def visible(record: dict) -> dict:
     r = copy.deepcopy(record)
     if r["decision"]["measure"] != "replay":
         results = r["results"]
-        results["counts"]["fn"] = None
+        for key in ("fn", "hazards", "tn"):
+            results["counts"][key] = None
+        results["per_night"]["hazards"] = None
         results["recall"] = None
         if results["operated"]:
             results["permit"]["recall_ok"] = None
@@ -115,6 +124,19 @@ def met_permit(results: dict):
     """Whether a quarter kept both permit rules. A paused quarter ran no fog nights, so it can't break them."""
     permit = results["permit"]
     return (not results["operated"]) or (permit["recall_ok"] and permit["stalls_ok"])
+
+
+def used_replay(quarter: dict) -> bool:
+    """There must be fog-night footage for a replay to count."""
+    return quarter["results"]["operated"] and quarter["decision"]["measure"] == "replay"
+
+
+def complete_audit(run: dict) -> bool:
+    return len(run.get("quarters", [])) == len(QUARTERS) and bool(run.get("audit"))
+
+
+def completed(run: dict) -> bool:
+    return run.get("phase") == "final" and complete_audit(run) and bool(run.get("finished"))
 
 
 def _audit_row(q: dict) -> dict:

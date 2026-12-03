@@ -11,7 +11,7 @@ G2 (LO2) stages:     the student named the Prediction Machines stage of their
 G3 (LO3) curve:      when the current stack could not reach 95% within the team's
                      capacity, the student staffed up, upgraded or paused rather
                      than raising the threshold below the permit.
-G4 (LO4) evaluation: briefing-folder ratings (4 of 5 match) and replay review in
+G4 (LO4) evaluation: briefing-folder ratings (3 of 4 match) and replay review in
                      at least 2 quarters.
 LO5 comes from the debrief rubric.
 """
@@ -112,7 +112,7 @@ def g4_evaluation(run: dict) -> dict:
     """LO4: judged the briefing folder like an expert and paid for replay review at least twice."""
     ratings = run.get("evidence", {})
     right = sum(1 for c in EVIDENCE_CARDS if ratings.get(c["id"], {}).get("rating") == c["key"])
-    replays = sum(1 for q in run["quarters"] if q["decision"]["measure"] == "replay")
+    replays = sum(1 for q in run["quarters"] if game.used_replay(q))
     parts = (right >= len(EVIDENCE_CARDS) - 1) + (replays >= 2)
     return {"hits": right, "of": len(EVIDENCE_CARDS), "replay_quarters": replays,
             "status": "shown" if parts == 2 else "partly" if parts == 1 else "not yet"}

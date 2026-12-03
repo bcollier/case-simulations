@@ -422,7 +422,7 @@
   },
   "final_state": {
    "cars": 140,
-   "cash": 7517598,
+   "cash": 7597598,
    "city_trust": 79.0,
    "fog_data": 1,
    "retrofit": false,
@@ -450,7 +450,7 @@
     "G4": {
      "hits": 0,
      "of": 4,
-     "replay_quarters": 4,
+     "replay_quarters": 3,
      "status": "partly"
     }
    },
@@ -583,13 +583,13 @@
     "trust_change": 3.0
    },
    {
-    "cash_change": -98000,
+    "cash_change": -18000,
     "costs": {
      "check_delays": 0,
      "incidents": 0,
      "operations": 4000000,
      "remote_team": 120000,
-     "replay_review": 80000,
+     "replay_review": 0,
      "upgrade": 0
     },
     "counts": {
@@ -607,9 +607,9 @@
     ],
     "per_night": {
      "capacity": 1800,
-     "flags": 1204.9,
-     "hazards": 800.0,
-     "stalls": 0.0
+     "flags": 0,
+     "hazards": 0,
+     "stalls": 0
     },
     "permit": {
      "operated": false,
