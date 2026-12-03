@@ -921,6 +921,18 @@ also it says tap to talk but you click on a computer not tap?
 
 **What came back:** Every 'tap' is now 'click': 'Click to talk', 'Listening… click to send', 'Click to play with sound'.
 
+### 98. Wed 2026-12-02: a private cheat sheet; are conversations logged?
+
+```
+give me a teachers cheat sheet that shows me what information I need to get from each character so I can test quickly. make it a secret document that is not submitted to the github repository so that when I use this with students the solution isn't obvious
+
+are these conversations logged?
+```
+
+(with a screenshot of a Talk-mode conversation with Marco)
+
+**What came back:** Yes, every interview, mentor chat and debrief is saved with the run and readable on the instructor screen. Claude wrote the cheat sheet into a folder git ignores (instructor-only/), so it never reaches GitHub. While testing the suggested questions against the live characters, it found that characters held back even when the student had already said what they were deciding (3 of 14 facts unlocked), and fixed the interview rules: a stated reason gets the specifics right away; characters only hold back when asked with no context, and never ask the same clarifying question twice.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
