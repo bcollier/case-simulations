@@ -29,6 +29,12 @@ uv run --no-project --with-requirements requirements-dev.txt uvicorn main:app --
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Run storage (local SQLite without them) |
 | `FOG_CODE_SECRET`, `FOG_ADMIN_KEY` | Completion codes; instructor dashboard and CSV |
 
+## Sign-in, class codes and invitations
+
+- **Name:** students enter first name, last name and course. Names are stored with the run for your report and never sent to the AI.
+- **Class code (no names):** on the instructor screen, enter a course and class size to get one code and invite link per student (CSV for a mail merge). The link fills in the code and course; the same code resumes that student's game. Codes are signed with `FOG_CODE_SECRET`, so keep that value stable: changing it invalidates every code already handed out. You keep the list of who has which code; the app never learns it.
+- **Invitation requests:** anyone can ask to play at `/request.html` (email, optional name, role, organization). Requests appear on the instructor screen; "Approve and email" creates a personal GUEST code and opens a drafted invitation in your own email program. The app never sends email itself.
+
 ## Instructor dashboard
 
 Open `/instructor.html` and sign in with `FOG_ADMIN_KEY`. It shows every run (Andrew ID, phase, permit outcome, facts found), every Anthropic and ElevenLabs call with tokens, time and estimated cost, totals by purpose, and a class CSV download.

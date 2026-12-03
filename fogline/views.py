@@ -42,9 +42,15 @@ def known_numbers(run: dict) -> dict:
     return dict(value for fact, value in unlocks.items() if fact in nb)
 
 
+def student_label(run: dict) -> str:
+    """How a run is identified on screens and reports: a name, a class code, or (older runs) an Andrew ID."""
+    return run.get("student") or run.get("andrew_id") or run.get("name", "")
+
+
 def student_view(run: dict) -> dict:
     """The run as the student may see it: hidden numbers stay hidden until the audit."""
-    v = {k: run.get(k) for k in ("id", "andrew_id", "course", "phase", "state", "evidence", "plan", "notebook", "debrief", "audit")}
+    v = {k: run.get(k) for k in ("id", "course", "phase", "state", "evidence", "plan", "notebook", "debrief", "audit")}
+    v["student"] = student_label(run)
     hide = run["phase"] in HIDDEN_PHASES
     v["quarters"] = [game.visible(q) if hide else q for q in run["quarters"]]
     v["chats"] = run.get("chats", {})

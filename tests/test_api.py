@@ -10,7 +10,7 @@ ADMIN = {"X-Admin-Key": ADMIN_KEY}
 
 def start(client, to="story") -> str:
     """Create a run and walk it forward to phase `to`."""
-    rid = client.post("/api/runs", json={"andrew_id": "TStudent", "course": "45-884"}).json()["id"]
+    rid = client.post("/api/runs", json={"first_name": "Tess", "last_name": "Student", "course": "45-884"}).json()["id"]
     order = ["story", "pre", "briefing", "investigate", "quarter"]
     steps = {
         "pre": lambda: client.post(f"/api/runs/{rid}/phase", json={"to": "pre"}),
@@ -45,14 +45,78 @@ def test_scenario_lists_content_and_voice_flags(client):
     assert s["engine_ready"] is True
 
 
-@pytest.mark.parametrize("aid", ["bad id!", "a", "1abc", "x" * 30, "me@andrew.cmu.edu"])
-def test_andrew_id_is_validated(client, aid):
-    assert client.post("/api/runs", json={"andrew_id": aid}).status_code in (400, 422)
+@pytest.mark.parametrize("first,last", [("", "Student"), ("Tess", ""), ("T3ss", "Student"), ("Tess", "x" * 41), ("<b>", "Student")])
+def test_name_is_validated(client, first, last):
+    assert client.post("/api/runs", json={"first_name": first, "last_name": last}).status_code in (400, 422)
 
 
-def test_andrew_id_is_normalized(client):
+def test_name_sign_in_labels_the_run(client):
     rid = start(client)
-    assert client.get(f"/api/runs/{rid}").json()["andrew_id"] == "tstudent"
+    view = client.get(f"/api/runs/{rid}").json()
+    assert view["student"] == "Tess Student" and "andrew_id" not in view
+
+
+def test_accented_and_hyphenated_names_are_allowed(client):
+    r = client.post("/api/runs", json={"first_name": "José", "last_name": "O'Neill-Núñez"})
+    assert r.status_code == 200
+
+
+# ---------- class codes ----------
+
+def test_class_code_signs_in_without_a_name_and_resumes(client):
+    codes = client.post("/api/admin/codes", headers=ADMIN, json={"course": "45-884", "count": 3}).json()
+    assert codes["course"] == "45884" and len(codes["codes"]) == 3
+    code = codes["codes"][1]["code"]
+    assert codes["codes"][1]["link"].endswith(f"/?code={code}")
+    assert client.get(f"/api/codes/{code}").json() == {"valid": True, "course": "45884"}
+    first = client.post("/api/runs", json={"code": code.lower()}).json()
+    assert first["resumed"] is False
+    view = client.get(f"/api/runs/{first['id']}").json()
+    assert view["student"] == f"Class code {code}" and view["course"] == "45884"
+    again = client.post("/api/runs", json={"code": f"  {code} "}).json()
+    assert again == {"id": first["id"], "resumed": True}          # the code is the student's login
+
+
+def test_forged_or_malformed_codes_are_rejected(client):
+    good = client.post("/api/admin/codes", headers=ADMIN, json={"course": "45-884", "count": 1}).json()["codes"][0]["code"]
+    forged = good[:-1] + ("A" if good[-1] != "A" else "B")
+    for bad in (forged, "45884-01", "nonsense", "45884-01-0000"):
+        assert client.get(f"/api/codes/{bad}").json()["valid"] is False
+        assert client.post("/api/runs", json={"code": bad}).status_code == 400
+
+
+def test_making_codes_needs_the_admin_key_and_sane_sizes(client):
+    assert client.post("/api/admin/codes", json={"course": "45-884", "count": 3}).status_code == 403
+    assert client.post("/api/admin/codes", headers=ADMIN, json={"course": "45-884", "count": 0}).status_code == 422
+    assert client.post("/api/admin/codes", headers=ADMIN, json={"course": "--", "count": 2}).status_code == 400
+
+
+# ---------- invitation requests ----------
+
+def test_invitation_request_flow(client):
+    assert client.post("/api/invites", json={"email": "not-an-email"}).status_code == 400
+    assert client.post("/api/invites", json={"email": "Pat@Example.edu", "name": "Pat Lee", "role": "instructor"}).json() == {"ok": True}
+    assert client.get("/api/admin/invites").status_code == 403
+    invites = client.get("/api/admin/invites", headers=ADMIN).json()["invites"]
+    assert len(invites) == 1 and invites[0]["email"] == "pat@example.edu" and invites[0]["status"] == "pending"
+    ok = client.post(f"/api/admin/invites/{invites[0]['id']}/approve", headers=ADMIN).json()
+    assert ok["code"].startswith("GUEST-01-") and ok["mailto"].startswith("mailto:pat%40example.edu?subject=")
+    assert client.get(f"/api/codes/{ok['code']}").json()["valid"] is True
+    again = client.post(f"/api/admin/invites/{invites[0]['id']}/approve", headers=ADMIN).json()
+    assert again["code"] == ok["code"]                              # approving twice keeps the same code
+    assert client.get("/api/admin/invites", headers=ADMIN).json()["invites"][0]["status"] == "approved"
+
+
+def test_honeypot_requests_are_ignored(client):
+    assert client.post("/api/invites", json={"email": "bot@spam.com", "website": "http://spam"}).json() == {"ok": True}
+    assert client.get("/api/admin/invites", headers=ADMIN).json()["invites"] == []
+
+
+def test_invites_never_appear_as_runs(client):
+    client.post("/api/invites", json={"email": "pat@example.edu"})
+    start(client)
+    assert len(client.get("/api/admin/summary", headers=ADMIN).json()["runs"]) == 1
+    assert len(client.get("/api/admin/export.csv", headers=ADMIN).text.strip().splitlines()) == 2
 
 
 def test_unknown_or_malformed_run_is_404(client):
@@ -182,7 +246,7 @@ def test_full_game_to_final_screen(client):
     assert client.post(f"/api/runs/{rid}/debrief", json={"answer": "late"}).status_code == 400
     client.post(f"/api/runs/{rid}/post", json={"answers": {"q6": "yes with conditions"}})
     f = client.get(f"/api/runs/{rid}/final").json()
-    assert f["code"].startswith("FOG-") and len(f["code"]) == 11 and f["andrew_id"] == "tstudent"
+    assert f["code"].startswith("FOG-") and len(f["code"]) == 11 and f["student"] == "Tess Student"
     assert set(f["objectives"]) == {"1", "2", "3", "4", "5"}
     assert f["unflagged_true"] >= f["unflagged_seen"] and f["facts_total"] == sum(len(c["secrets"]) for c in CHARACTERS)
     assert f["pre"]["max"] == 5 and f["post"]["max"] == 5
@@ -213,7 +277,7 @@ def test_admin_summary_totals_calls_and_costs(client):
     assert s["total_calls"] == 2 and s["total_cost"] == pytest.approx(0.004)
     by = {b["purpose"]: b for b in s["by_purpose"]}
     assert by["interview"]["input_tokens"] == 1500 and by["tts"]["errors"] == 1
-    assert s["runs"][0]["andrew_id"] == "tstudent" and s["runs"][0]["cost"] == pytest.approx(0.004)
+    assert s["runs"][0]["student"] == "Tess Student" and s["runs"][0]["cost"] == pytest.approx(0.004)
     assert s["recent"][0]["purpose"] == "tts:marco" and s["recent"][0]["run"] == rid[:8]
 
 
@@ -222,7 +286,7 @@ def test_admin_run_shows_every_conversation(client):
     client.post(f"/api/runs/{rid}/chat/marco", json={"message": "hi"})
     client.post(f"/api/runs/{rid}/mentor", json={"message": "help"})
     d = client.get(f"/api/admin/runs/{rid}", headers=ADMIN).json()
-    assert d["andrew_id"] == "tstudent" and len(d["chats"]["Marco Ruiz"]) == 2 and len(d["mentor"]) == 2
+    assert d["student"] == "Tess Student" and len(d["chats"]["Marco Ruiz"]) == 2 and len(d["mentor"]) == 2
 
 
 def test_export_csv_accepts_header_or_query_key(client):
@@ -231,7 +295,7 @@ def test_export_csv_accepts_header_or_query_key(client):
     by_header = client.get("/api/admin/export.csv", headers=ADMIN).text.splitlines()
     by_query = client.get(f"/api/admin/export.csv?key={ADMIN_KEY}").text.splitlines()
     assert by_header == by_query and by_header[0].endswith("completion_code,api_calls,api_cost_usd")
-    assert by_header[1].split(",")[1] == "tstudent"
+    assert by_header[1].split(",")[1] == "Tess Student" and by_header[0].startswith("run_id,student,class_code,course")
 
 
 def test_export_skips_runs_from_before_the_redesign(client):

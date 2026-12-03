@@ -113,7 +113,7 @@ async function finalView() {
 
 const certificateTop = (f) => `<div class="cert-top"><div class="row">
   <div><img src="/img/logo-light.svg" alt="Confluence Mobility" style="width:220px"><h2 style="color:#fff;margin:14px 0 4px">${esc(TITLE)}</h2>
-    <div style="color:#cfcfcf">${esc(f.andrew_id)} · ${esc(f.course)} · ${f.minutes} minutes</div></div>
+    <div style="color:#cfcfcf">${esc(f.student)} · ${esc(f.course)} · ${f.minutes} minutes</div></div>
   <div style="text-align:right"><div class="code">${esc(f.code)}</div><small style="color:#cfcfcf">Completion code</small></div></div></div>`;
 
 /** The year in six numbers. */

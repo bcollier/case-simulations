@@ -7,15 +7,14 @@ import uuid
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from .. import debrief, engine, game, scoring, speech, store
+from .. import debrief, engine, game, roster, scoring, speech, store
 from ..scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
                         MENTOR_VOICE_ID, OPENING_PLAN, PERMIT, QUARTERS, STACKS, STAGES)
-from ..views import completion_code, known_numbers, quarter_no, student_view
+from ..views import completion_code, known_numbers, quarter_no, student_label, student_view
 from .common import get_run
 
 router = APIRouter()
 
-ANDREW_ID = re.compile(r"[a-z][a-z0-9]{1,19}")
 CLIENT_STEPS = {"story": "pre", "briefing": "investigate"}   # the only phase changes the browser may request
 RATINGS = ("rely", "caution", "set_aside")
 MAX_TEAM = 20
@@ -43,21 +42,54 @@ def scenario():
 
 
 class NewRun(BaseModel):
-    andrew_id: str = Field(..., min_length=2, max_length=20)
+    """Sign in with a first and last name, or with a class code from the instructor."""
+    first_name: str = Field("", max_length=40)
+    last_name: str = Field("", max_length=40)
     course: str = Field("", max_length=20)
+    code: str = Field("", max_length=20)
 
 
 @router.post("/api/runs")
 def new_run(body: NewRun):
-    """Start a run for an Andrew ID (letters and digits, starting with a letter)."""
-    aid = body.andrew_id.strip().lower()
-    if not ANDREW_ID.fullmatch(aid):
-        raise HTTPException(400, "Enter your Andrew ID (letters and numbers, no @andrew.cmu.edu)")
-    run = {"id": uuid.uuid4().hex, "andrew_id": aid, "course": body.course.strip(), "started": time.time(),
-           "phase": "story", "state": game.new_run_state(), "quarters": [], "evidence": {}, "plan": None,
-           "notebook": [], "chats": {}, "pre": None, "post": None}
+    """Start a run. A class code resumes that student's existing run, so the code works as their login."""
+    if body.code.strip():
+        return _start_with_code(body.code)
+    first, last = body.first_name.strip(), body.last_name.strip()
+    if not (roster.valid_name(first) and roster.valid_name(last)):
+        raise HTTPException(400, "Enter your first and last name (letters only), or use a class code from your instructor.")
+    run = _blank_run(student=f"{first} {last}", course=body.course.strip())
+    run.update(first_name=first, last_name=last)
     store.save(run)
-    return {"id": run["id"]}
+    return {"id": run["id"], "resumed": False}
+
+
+def _start_with_code(text: str) -> dict:
+    """Resume the most recent run for this class code, or start one. No name is stored."""
+    parsed = roster.parse_code(text)
+    if not parsed:
+        raise HTTPException(400, "That class code doesn't look right. Check the link or code from your instructor.")
+    code = text.strip().upper()
+    mine = [r for r in store.all_runs() if r.get("class_code") == code]
+    if mine:
+        return {"id": max(mine, key=lambda r: r.get("started", 0))["id"], "resumed": True}
+    run = _blank_run(student=f"Class code {code}", course=parsed[0])
+    run["class_code"] = code
+    store.save(run)
+    return {"id": run["id"], "resumed": False}
+
+
+def _blank_run(student: str, course: str) -> dict:
+    """A new run at the start of the game. `student` is what the final screen and the instructor see."""
+    return {"id": uuid.uuid4().hex, "student": student, "course": course, "started": time.time(),
+            "phase": "story", "state": game.new_run_state(), "quarters": [], "evidence": {}, "plan": None,
+            "notebook": [], "chats": {}, "pre": None, "post": None}
+
+
+@router.get("/api/codes/{code}")
+def check_code(code: str):
+    """Whether a class code is valid, and its course (the sign-in screen uses this to fill in the course)."""
+    parsed = roster.parse_code(code)
+    return {"valid": bool(parsed), "course": parsed[0] if parsed else ""}
 
 
 @router.get("/api/runs/{run_id}")
@@ -225,7 +257,7 @@ def final(run_id: str):
     status = scoring.objective_status(run, debrief.rubric_average(run))
     qs = run["quarters"]
     deb = run.get("debrief", {})
-    return {"code": completion_code(run_id), "andrew_id": run.get("andrew_id", ""), "course": run.get("course", ""),
+    return {"code": completion_code(run_id), "student": student_label(run), "course": run.get("course", ""),
             "minutes": round((run["finished"] - run["started"]) / 60), "state": run["state"], "audit": run.get("audit"),
             "unflagged_true": sum(q["results"]["counts"]["fn"] for q in qs),
             "unflagged_seen": sum(_unflagged_seen(q) for q in qs),

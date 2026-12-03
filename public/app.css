@@ -411,3 +411,25 @@ main { min-height: calc(100vh - 64px); }
 .setup-q { font-weight: 700; margin: 16px 0 8px; }
 .tiles.two { grid-template-columns: 1fr 1fr; }
 @media (max-width: 640px) { .tiles.two { grid-template-columns: 1fr; } }
+.signin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--fog-2); border-radius: 999px; }
+.signin-tabs button { border: 0; border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 14px; cursor: pointer; background: transparent; color: var(--muted); }
+.signin-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.signin .row3 { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 10px; margin-bottom: 12px; }
+.signin { max-width: 560px; }
+.facts a { color: #fff; font-weight: 700; }
+@media (max-width: 640px) { .signin .row3 { grid-template-columns: 1fr; } }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* honeypot field, hidden from people */
+/* setup card: big, clear choices with icons */
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choice-card { position: relative; display: grid; justify-items: center; text-align: center; gap: 4px; padding: 18px 14px 16px; border: 2px solid var(--line); border-radius: var(--r-md); background: #fff; cursor: pointer; }
+.choice-card:hover { border-color: var(--muted); }
+.choice-card.on { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); background: #fdf3f4; }
+.choice-card.on::after { content: "✓"; position: absolute; top: 10px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.choice-icon svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
+.choice-card.on .choice-icon svg { color: var(--red); }
+.choice-card b { font-family: var(--display); font-size: 19px; }
+.choice-card small { color: var(--muted); font-size: 14px; line-height: 1.35; }
+.shh { position: absolute; top: 10px; left: 12px; background: var(--ink); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; }
+.shh::before { content: "🤫 "; }
+.setup-card .setup-q { font-family: var(--display); font-size: 18px; margin: 18px 0 10px; }
+@media (max-width: 640px) { .choice-row { grid-template-columns: 1fr; } }

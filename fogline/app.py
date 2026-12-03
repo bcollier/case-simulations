@@ -12,10 +12,10 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from .routes import admin, ai, game
+from .routes import admin, ai, game, invites
 
 app = FastAPI(title="The Fog Line")
-for module in (game, ai, admin):
+for module in (game, ai, admin, invites):
     app.include_router(module.router)
 
 PUBLIC = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")

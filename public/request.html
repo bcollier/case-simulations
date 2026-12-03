@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request an Invitation</title>
+<link rel="icon" href="/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<section class="hero"><div class="hero-in">
+  <img class="logo" src="/img/logo-light.svg" alt="Confluence Mobility">
+  <h1>The Fog Line</h1>
+  <div class="subtitle">Request an invitation</div>
+  <p class="lede">Leave your email and we'll send you a personal link to play. It takes about 40 minutes on a laptop.</p>
+  <form class="signin" id="req">
+    <div class="row3" style="grid-template-columns:1fr 1fr">
+      <div><label class="field" for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      <div><label class="field" for="name">Name <span class="muted small">(optional)</span></label><input id="name" type="text" autocomplete="name"></div>
+    </div>
+    <div class="row3" style="grid-template-columns:1fr 1fr">
+      <div><label class="field" for="role">I'm a…</label>
+        <select id="role"><option value="student">Student</option><option value="instructor">Instructor</option><option value="other">Other</option></select></div>
+      <div><label class="field" for="org">School or organization <span class="muted small">(optional)</span></label><input id="org" type="text" autocomplete="organization"></div>
+    </div>
+    <label class="field" for="note">Anything we should know? <span class="muted small">(optional)</span></label>
+    <textarea id="note" maxlength="500" style="min-height:60px"></textarea>
+    <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit" style="margin-top:6px">Request an invitation</button>
+    <p class="small muted" style="margin:10px 0 0">We use your email only to send your invitation. It isn't shared or added to any list.</p>
+  </form>
+  <div class="signin" id="thanks" hidden>
+    <h2 style="margin-bottom:6px">Thanks. Your request is in.</h2>
+    <p>When it's approved, you'll get an email with your personal link to play.</p>
+    <a class="btn" href="/index.html">Back to the game</a>
+  </div>
+  <div class="facts"><a href="/index.html">Already have a name or class code? Start here</a></div>
+</div></section>
+<script src="/js/request.js"></script>
+</body>
+</html>
