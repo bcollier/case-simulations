@@ -31,6 +31,8 @@ PEOPLE = {
              "light gray suit jacket, open-collar white shirt, no tie.",
     "ingrid": "A Norwegian woman in her late 50s, board chair of a startup. Silver-blond hair in a neat bob, "
               "black tailored blazer, small pearl earrings.",
+    "sam": "A Black American man in his early 60s, a retired transportation-safety director who now mentors new executives. "
+           "Warm, kind smile, short gray hair and a neatly trimmed gray beard, navy cardigan over a light blue oxford shirt.",
 }
 
 

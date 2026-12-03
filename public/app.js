@@ -23,7 +23,7 @@ function loadId() { try { return localStorage.getItem("fogline_run2"); } catch (
 const char = (id) => S.characters.find((c) => c.id === id);
 const initials = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
 const avatar = (id, size = 48) => {
-  if (id === "mentor") return `<span class="av s${size}" style="background:var(--amber);color:#2b1a00">Sam</span>`;
+  if (id === "mentor") return `<span class="av s${size} sam">S<img src="/img/avatar-sam.jpg" alt=""></span>`;
   const c = char(id); return `<span class="av s${size} ${id}">${esc(initials(c.name))}<img src="/img/${c.avatar}" alt=""></span>`;
 };
 // Missing avatar photos fall back to initials (CSP blocks inline onerror).
@@ -91,36 +91,101 @@ function welcome() {
 }
 
 // ---------- animated intro ----------
-const SCENES = [
-  { art: "hero-bridge.svg", kicker: "Pittsburgh, 6:12 a.m.", line: "River fog rolls over the Monongahela. Three rivers, hundreds of bridges, and river fog on many winter nights." },
-  { art: "car-vision.svg", contain: true, kicker: "Confluence Mobility", line: "A startup running 140 driverless taxis across the city. Cameras only, like Tesla. Cheap to scale." },
-  { art: "hero-bridge.svg", kicker: "This morning, on the Hot Metal Bridge", line: "A car saw a shape in the fog. It wasn't sure it was a hazard, so it kept going. It was a cyclist." },
-  { art: "remote-ops.svg", contain: true, kicker: "0.8 seconds", line: "A remote-assist operator watching the feed stopped the car just in time. Nobody was hurt. This time." },
-  { art: "icon-permit.svg", contain: true, kicker: "The city wants answers", line: "Your operating permit is up for renewal in a year. On fog nights, cars must flag 95% of real hazards, without jamming the streets." },
-  { avatar: "ingrid", kicker: "Ingrid Larsen, board chair", line: "\"You're our new Head of Autonomy. Four quarters. Keep the permit, keep the cash, keep our riders. Talk to my people before you decide anything.\"" },
-];
-function story() {
+// The intro is Ingrid talking to you: face, voice (recorded once with ElevenLabs, see
+// scripts/make_narration.py) and live captions. Without recorded audio, captions play at speaking pace.
+let INTRO = null;
+async function loadIntro() {
+  if (INTRO) return INTRO;
+  INTRO = await api("/intro.json");
+  try { INTRO.audio = await api("/audio/intro-manifest.json"); } catch (e) { INTRO.audio = null; }
+  return INTRO;
+}
+async function story() {
   header("story");
-  let i = 0, timer = null;
+  const I = await loadIntro(), N = I.scenes.length, who = char(I.speaker);
+  let muted = false; try { muted = localStorage.getItem("fog_intro_muted") === "1"; } catch (e) {}
+  let i = 0, paused = false, words = [], audio = null, raf = 0, clock = 0, last = 0, advanceAt = null;
   $("#main").innerHTML = `<section class="intro" id="intro">
     <div class="fogA"></div><div class="fogB"></div>
-    <div class="scene" id="scene"></div>
-    <div class="intro-ui"><div class="dots" id="dots">${SCENES.map(() => "<span></span>").join("")}</div>
-      <div><button class="btn ghost small" id="skip">Skip intro</button> <button class="btn" id="next">Next</button></div></div>
+    <div class="intro-stage">
+      <div class="speaker">${avatar(who.id, 72).replace("s72", "s72 big")}<div class="speaker-name"><b>${esc(who.name)}</b><span>${esc(who.role.split(",")[0])}, ${esc(who.org)}</span></div></div>
+      <div class="slide" id="slide"></div>
+    </div>
+    <ol class="chips" id="chips">${I.scenes.map((sc, k) => `<li><button data-k="${k}">${esc(sc.chip)}</button></li>`).join("")}</ol>
+    <p class="captions" id="captions" aria-live="polite"></p>
+    <div class="intro-btns">
+      <button class="btn ghost small" id="skip">Skip intro</button>
+      <span class="spacer"></span>
+      <button class="btn ghost small" id="back">Back</button>
+      <button class="btn ghost small" id="pause" aria-pressed="false">Pause</button>
+      ${I.audio ? `<button class="btn ghost small" id="mute" aria-pressed="${muted}">${muted ? "Sound off" : "Sound on"}</button>` : ""}
+      <button class="btn" id="next">Next</button>
+    </div>
+    <div class="tap" id="tap" hidden><button class="btn" id="tapbtn">Play with sound</button></div>
   </section>`;
-  const show = () => {
-    const s = SCENES[i];
-    $("#scene").innerHTML = `<div class="scene-in">
-      <div class="scene-art ${s.contain ? "contain" : ""}">${s.avatar ? avatar(s.avatar, 72).replace("s72", "s72 big") : `<img src="/img/${s.art}" alt="">`}</div>
-      <div class="scene-txt"><div class="kicker">${esc(s.kicker)}</div><p>${esc(s.line)}</p></div></div>`;
-    $$("#dots span").forEach((d, k) => d.className = k < i ? "done" : k === i ? "now" : "");
-    $("#next").textContent = i === SCENES.length - 1 ? "Take the 4-minute warm-up" : "Next";
-    clearTimeout(timer);
-    if (i < SCENES.length - 1) timer = setTimeout(() => { i++; show(); }, 7000);
+  const stop = () => { cancelAnimationFrame(raf); if (audio) { audio.pause(); audio = null; } };
+  const go = (k) => { stop(); i = Math.max(0, Math.min(N - 1, k)); show(); };
+  const render = (t) => {   // t = seconds into the scene
+    $$("#captions span").forEach((sp, k) => sp.classList.toggle("said", words[k].s <= t));
   };
-  const finish = async () => { clearTimeout(timer); V = await runApi("/phase", { to: "pre" }); route(); };
-  $("#next").onclick = () => (i < SCENES.length - 1 ? (i++, show()) : finish());
+  const tick = () => {
+    const now = performance.now();
+    if (!paused) clock += (now - last) / 1000;
+    last = now;
+    const t = audio ? audio.currentTime : clock;
+    render(t);
+    const end = words.length ? words[words.length - 1].e : 0;
+    if (!paused && i < N - 1 && t >= end + 0.9 && (!audio || audio.ended || audio.paused)) { go(i + 1); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const show = async () => {
+    const sc = I.scenes[i];
+    $("#slide").innerHTML = sc.avatar ? `<div class="slide-card"><img src="/img/logo.svg" alt="Confluence Mobility" style="width:60%"></div>`
+      : `<div class="slide-art ${sc.contain ? "contain" : ""}"><img src="/img/${sc.art}" alt=""></div>`;
+    $$("#chips li").forEach((li, k) => li.className = k < i ? "done" : k === i ? "now" : "");
+    $("#back").disabled = i === 0;
+    $("#next").textContent = i === N - 1 ? "Start the warm-up" : "Next";
+    words = null;
+    if (I.audio) { try { words = (await api(`/audio/intro-${i}.json`)).words; } catch (e) { words = null; } }
+    if (!words) {   // no recording: pace the captions at about 3.3 words a second
+      let t = 0.3; words = sc.line.split(" ").map((w) => { const s0 = t; t += 0.18 + w.length * 0.035; return { w, s: s0, e: t }; });
+    }
+    $("#captions").innerHTML = words.map((w) => `<span>${esc(w.w)}</span>`).join(" ");
+    clock = 0; last = performance.now();
+    $(".speaker").classList.toggle("talking", !paused);
+    if (I.audio && !muted) {
+      audio = new Audio(`/audio/intro-${i}.mp3`);
+      if (!paused) audio.play().catch(() => { paused = true; setPauseUI(); $("#tap").hidden = false; });
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const setPauseUI = () => {
+    $("#pause").textContent = paused ? "Play" : "Pause";
+    $("#pause").setAttribute("aria-pressed", String(paused));
+    $(".speaker").classList.toggle("talking", !paused);
+  };
+  const setPaused = (p) => {
+    paused = p; setPauseUI();
+    if (audio) { if (p) audio.pause(); else audio.play().catch(() => {}); }
+    last = performance.now();
+  };
+  const finish = async () => { stop(); document.onkeydown = null; V = await runApi("/phase", { to: "pre" }); route(); };
+  $("#next").onclick = () => (i < N - 1 ? go(i + 1) : finish());
+  $("#back").onclick = () => go(i - 1);
+  $("#pause").onclick = () => setPaused(!paused);
   $("#skip").onclick = finish;
+  $$("#chips button").forEach((b) => b.onclick = () => go(Number(b.dataset.k)));
+  if ($("#mute")) $("#mute").onclick = () => {
+    muted = !muted; try { localStorage.setItem("fog_intro_muted", muted ? "1" : "0"); } catch (e) {}
+    $("#mute").textContent = muted ? "Sound off" : "Sound on"; $("#mute").setAttribute("aria-pressed", String(muted)); go(i);
+  };
+  $("#tapbtn").onclick = () => { $("#tap").hidden = true; paused = false; setPauseUI(); go(i); };
+  document.onkeydown = (e) => {
+    if (!$("#intro")) { document.onkeydown = null; stop(); return; }
+    if (e.key === "ArrowRight") $("#next").click();
+    else if (e.key === "ArrowLeft") go(i - 1);
+    else if (e.key === " " && e.target === document.body) { e.preventDefault(); setPaused(!paused); }
+  };
   show();
 }
 
@@ -168,27 +233,27 @@ function practiceNight(dprime, t, team, cap) {
   return { recall: rec, precision: tp / Math.max(flags, 1e-9), tp, fp, fn: H - tp, flags, capacity: team * cap, stalls: Math.max(0, flags - team * cap) };
 }
 function distSvg(dprime, t, opts = {}) {
-  const W = 620, rowH = 92, pad = 34, xs = [...Array(121).keys()].map((i) => i / 120), X = (x) => pad + x * (W - pad - 10);
+  const W = 620, rowH = 112, pad = 34, xs = [...Array(121).keys()].map((i) => i / 120), X = (x) => pad + x * (W - pad - 10);
   const pdf = (z) => Math.exp(-z * z / 2);
   const row = (y0, f, color, label, count) => {
-    const pts = xs.map((x) => [X(x), y0 + rowH - f(x) * (rowH - 14)]);
+    const pts = xs.map((x) => [X(x), y0 + rowH - f(x) * (rowH - 40)]);
     const area = (filter) => { const p = pts.filter((_, i) => filter(xs[i])); return p.length ? `M${p[0][0]},${y0 + rowH} ` + p.map((q) => `L${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ") + ` L${p.at(-1)[0]},${y0 + rowH} Z` : ""; };
     return `<path d="${area((x) => x <= t)}" fill="${color}" opacity=".16"/><path d="${area((x) => x >= t)}" fill="${color}" opacity=".75"/>
       <path d="${"M" + pts.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" L")}" fill="none" stroke="${color}" stroke-width="2.5"/>
       <line x1="${pad}" x2="${W - 10}" y1="${y0 + rowH}" y2="${y0 + rowH}" stroke="#cfd8e3"/>
       <text x="${pad}" y="${y0 + 14}" font-size="13" font-weight="700" fill="#1b1f2a">${label}</text>
-      <text x="${W - 10}" y="${y0 + 14}" font-size="13" text-anchor="end" fill="#1b1f2a">${count}</text>`;
+      <text x="${pad}" y="${y0 + 30}" font-size="12.5" fill="#1f6f66" font-weight="700">${count}</text>`;
   };
   const n = practiceNight(dprime, t, 1, 1);
   return `<svg viewBox="0 0 ${W} ${rowH * 2 + 54}" role="img" aria-label="Score distributions with your threshold">
-    ${row(4, (x) => pdf(cut(x) - dprime), "#2a9d8f", "Real hazards (40 a night)", `flagged ${Math.round(n.tp)} of 40`)}
-    ${row(rowH + 18, (x) => pdf(cut(x)), "#9aa6b8", "Harmless look-alikes: steam, signs, shadows (480 a night)", `flagged ${Math.round(n.fp)} of 480`)}
+    ${row(4, (x) => pdf(cut(x) - dprime), "#2a9d8f", "People and cyclists in the car's path (40 tonight)", `sent to an operator: ${Math.round(n.tp)} of 40`)}
+    ${row(rowH + 18, (x) => pdf(cut(x)), "#9aa6b8", "Things that only look like people in fog: steam, signs, shadows (480 tonight)", `sent to an operator: ${Math.round(n.fp)} of 480`)}
     <line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${rowH * 2 + 24}" stroke="#f4a62a" stroke-width="3"/>
     <rect x="${X(t) - 46}" y="${rowH * 2 + 26}" width="92" height="24" rx="12" fill="#14213d"/>
     <text x="${X(t)}" y="${rowH * 2 + 43}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">threshold ${t.toFixed(2)}</text>
-    <text x="${pad}" y="${rowH * 2 + 43}" font-size="12" fill="#5b6577">← flags more</text>
-    <text x="${W - 10}" y="${rowH * 2 + 43}" font-size="12" fill="#5b6577" text-anchor="end">flags less →</text>
-    ${opts.note ? `<text x="${X(t) + 8}" y="${rowH + 6}" font-size="12" fill="#6b4100">everything right of the line gets flagged</text>` : ""}</svg>`;
+    <text x="${pad}" y="${rowH * 2 + 43}" font-size="12" fill="#5b6577">← more cautious</text>
+    <text x="${W - 10}" y="${rowH * 2 + 43}" font-size="12" fill="#5b6577" text-anchor="end">less cautious →</text>
+</svg>`;
 }
 
 // ---------- practice round (with coach marks) ----------
@@ -196,51 +261,57 @@ function practice() {
   header("briefing");
   const P = { t: 0.55, team: 4, d: 2.0, cap: 25, sensor: false };
   $("#main").innerHTML = `<div class="page">
-    <div class="practice-head"><div><h2>Practice night</h2><p class="muted">One foggy night, no consequences. Learn how your car decides, then go find the real numbers.</p></div>
-      <span class="chip unknown">Practice numbers: your team's real capacity comes from Marco</span></div>
+    <div class="practice-head"><div><h2>Practice round</h2><p class="muted">Before you take over, try running a single foggy night. Nothing you do here counts. It's a chance to see how the car decides what to flag.</p></div>
+      <span class="chip unknown">These are practice numbers. Marco can tell you the real ones.</span></div>
     <div class="grid2">
       <div class="card">
         <div class="dist" id="dist"></div>
         <input class="slider" id="t" type="range" min="0" max="1" step="0.01" value="${P.t}" aria-label="Threshold">
-        <div class="slider-ends"><span>Low threshold: flag almost anything</span><span>High: flag only when sure</span></div>
-        <div class="pm" style="margin-top:14px"><span class="chip">Sensors in practice:</span>
+        <div class="slider-ends"><span>Low threshold: the car checks almost everything</span><span>High threshold: the car only checks when it's sure</span></div>
+        <div class="pm" style="margin-top:14px"><span class="chip">Try a different sensor:</span>
           <button class="btn small ghost" id="cam" aria-pressed="true">Cameras only</button><button class="btn small ghost" id="better" aria-pressed="false">Better sensor</button></div>
       </div>
       <div class="stack">
         <div class="card readout" id="readout"></div>
-        <div class="card"><h4>Practice team</h4><div class="stepper"><button id="minus" aria-label="Fewer operators">−</button><span class="n num" id="team">${P.team}</span><button id="plus" aria-label="More operators">+</button><span class="muted small">operators × ${P.cap} flags each</span></div></div>
+        <div class="card"><h4>Practice team</h4><div class="stepper"><button id="minus" aria-label="Fewer operators">−</button><span class="n num" id="team">${P.team}</span><button id="plus" aria-label="More operators">+</button><span class="muted small">operators, each able to check ${P.cap} shapes a night</span></div></div>
       </div>
     </div>
     <div class="card" style="margin-top:22px">
       <h3>Your five levers each quarter</h3>
-      <p class="muted">Each lever changes a different part of the AI system, the Prediction Machines loop: data → prediction → judgment → action → outcome.</p>
+      <p class="muted">Each choice changes a different part of the AI system. In Prediction Machines terms, they touch the data, the prediction, your judgment, the action, or how you measure the outcome.</p>
       <div class="levers">${Object.entries(S.levers).map(([k, l]) => `<div class="lever"><img src="/img/${l.icon}" alt=""><b>${esc(l.label)}</b><span class="chip ${l.stage}">${l.stage}</span><p class="small" style="margin-top:8px">${esc(l.help)}</p></div>`).join("")}</div>
-      <div class="foot"><span class="muted">The board judges your year on the permit, cash and rider rating.</span><button class="btn" id="go" disabled>Start the investigation</button></div>
+      <div class="foot"><span class="muted">At the end of the year, the board looks at three things: whether you kept the permit, how much cash is left, and how riders rate the service.</span><button class="btn" id="go" disabled>Start the investigation</button></div>
     </div></div>`;
   const draw = () => {
     const n = practiceNight(P.d, P.t, P.team, P.cap);
     $("#dist").innerHTML = distSvg(P.d, P.t, { note: true });
     $("#team").textContent = P.team;
     $("#readout").innerHTML = `
-      <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of real hazards flagged (recall). Permit needs 95%.</div>
-      <div class="stat"><div class="v num">${pct(n.precision)}</div>of flags are real hazards (precision)</div>
-      <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>stalled cars a night: ${Math.round(n.flags)} flags, team answers ${n.capacity}. Permit allows 10.</div>`;
+      <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of the people and cyclists get sent to an operator. This is recall, and the city needs it at 95% or higher.</div>
+      <div class="stat"><div class="v num">${pct(n.precision)}</div>of the shapes sent to an operator really are people. This is precision.</div>
+      <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>cars left stuck waiting. The car sends ${Math.round(n.flags)} shapes tonight and your team can check ${n.capacity}. The city allows 10 stuck cars.</div>`;
     return n;
   };
   const steps = [
-    { target: "#dist", text: "This is one fog night. Green: 40 real hazards. Gray: 480 harmless look-alikes. Every shape to the right of the amber line gets flagged to a remote operator.", next: "Got it" },
-    { target: "#t", text: "Drag the threshold left until you flag at least 95% of real hazards. That's the city's safety rule.", until: () => practiceNight(P.d, P.t, P.team, P.cap).recall >= 0.95 },
-    { target: "#readout", text: "You met the safety rule, but look at the gray shapes you're flagging now. Your team can't answer them all, and every unanswered flag is a car stopped in its lane.", next: "I see the stalls" },
-    { target: "#plus", text: "Add operators until stalls drop to 10 or fewer. That works, but each operator costs real money every quarter.", until: () => practiceNight(P.d, P.t, P.team, P.cap).stalls <= 10 },
-    { target: "#better", text: "Now try a better sensor. The look-alikes separate from real hazards, so you keep 95% with far fewer false alarms. A threshold moves you along the curve; sensors move the curve.", until: () => P.sensor },
-    { target: "#go", text: "That's the whole game: a catch-rate floor, a team that can drown in false alarms, and levers that cost money. Real numbers come from the people you'll interview next.", next: null },
+    { target: "#dist", text: "Let's walk through a single foggy night. The car's cameras spot a lot of shapes. The top chart shows the 40 real people and cyclists it meets tonight, and the bottom chart shows about 480 things that only look like people in the fog, like steam, signs and shadows. The car gives every shape a score, and anything to the right of the orange line gets sent to a remote operator to check.", next: "Got it" },
+    { target: "#t", text: "The city wants the car to send at least 95% of the real people and cyclists to an operator. Drag the slider to the left until the car catches 95% of them.", until: () => practiceNight(P.d, P.t, P.team, P.cap).recall >= 0.95 },
+    { target: "#readout", text: "You're catching enough people now, but look at the bottom chart. The car is also sending a lot of steam and shadows. Your operators can't check them all, and every shape they don't get to leaves a car stopped in its lane, waiting.", next: "I see the problem" },
+    { target: "#plus", text: "One fix is more operators. Keep adding them until no more than 10 cars are left waiting. It works, but every operator costs money every quarter.", until: () => practiceNight(P.d, P.t, P.team, P.cap).stalls <= 10 },
+    { target: "#better", text: "Another fix is a better sensor, like radar. Click Better sensor and watch the top chart.", until: () => P.sensor },
+    { target: "#t", text: "Real people now get higher scores, so the car catches almost all of them at the same setting. That means you can afford to be less jumpy. Slide the threshold to the right until you're back near 95%.",
+      until: () => { const r = practiceNight(P.d, P.t, P.team, P.cap).recall; return P.sensor && r >= 0.95 && r < 0.97; } },
+    { target: "#readout", text: () => {
+        const b = P.before, n = practiceNight(P.d, P.t, P.team, P.cap);
+        return `Same 95% catch rate, but now the car sends ${Math.round(n.fp)} false alarms a night instead of ${Math.round(b.fp)}. You'd need about ${Math.ceil(n.flags / P.cap)} operators instead of ${Math.ceil(b.flags / P.cap)}. Moving the slider only trades one kind of mistake for the other. A better sensor makes both kinds less likely, but it costs money and takes a quarter to install.`;
+      }, next: "Next" },
+    { target: "#go", text: "That's the job. You need to catch enough people, keep your team from drowning in false alarms, and spend wisely. The real numbers come from the people you're about to meet.", next: "Close", onShow: () => { $("#go").disabled = false; $("#go").classList.add("glow"); } },
   ];
   const t = $("#t");
   t.oninput = () => { P.t = Number(t.value); draw(); coachCheck(); };
   $("#minus").onclick = () => { P.team = Math.max(1, P.team - 1); draw(); coachCheck(); };
   $("#plus").onclick = () => { P.team = Math.min(15, P.team + 1); draw(); coachCheck(); };
   $("#cam").onclick = () => { P.d = 2.0; P.sensor = false; $("#cam").setAttribute("aria-pressed", "true"); $("#better").setAttribute("aria-pressed", "false"); draw(); };
-  $("#better").onclick = () => { P.d = 2.7; P.sensor = true; $("#better").setAttribute("aria-pressed", "true"); $("#cam").setAttribute("aria-pressed", "false"); draw(); coachCheck(); };
+  $("#better").onclick = () => { if (!P.sensor) { let t95 = 1; while (t95 > 0 && practiceNight(2.0, t95, P.team, P.cap).recall < 0.95) t95 -= 0.005; P.before = practiceNight(2.0, t95, P.team, P.cap); } P.d = 2.7; P.sensor = true; $("#better").setAttribute("aria-pressed", "true"); $("#cam").setAttribute("aria-pressed", "false"); draw(); coachCheck(); };
   $("#go").onclick = async () => { V = await runApi("/phase", { to: "investigate" }); route(); };
   draw();
   coach(steps, () => { $("#go").disabled = false; $("#go").classList.add("glow"); });
@@ -263,7 +334,7 @@ function showCoach() {
   el.scrollIntoView({ block: "center", behavior: "smooth" });
   const box = document.createElement("div");
   box.className = "coach";
-  box.innerHTML = `<div class="coach-step">Step ${COACH.i + 1} of ${COACH.steps.length}</div><p>${esc(s.text)}</p>${s.next ? `<button class="btn small" id="coachNext">${esc(s.next)}</button>` : s.until ? `<span class="coach-wait">Try it now</span>` : `<button class="btn small" id="coachNext">Close</button>`}`;
+  box.innerHTML = `<div class="coach-step">Step ${COACH.i + 1} of ${COACH.steps.length}</div><p>${esc(typeof s.text === "function" ? s.text() : s.text)}</p>${s.next ? `<button class="btn small" id="coachNext">${esc(s.next)}</button>` : s.until ? `<span class="coach-wait">Try it now</span>` : `<button class="btn small" id="coachNext">Close</button>`}`;
   const ring = document.createElement("div"); ring.className = "coach-ring";
   document.body.append(ring, box);
   const place = () => {
@@ -276,6 +347,7 @@ function showCoach() {
     box.style.setProperty("--ax", Math.min(320, Math.max(20, r.left + sx + r.width / 2 - left)) + "px");
   };
   place(); setTimeout(place, 350);
+  if (s.onShow) s.onShow();
   window.onresize = place;
   const nx = $("#coachNext"); if (nx) nx.onclick = () => { COACH.i++; showCoach(); };
 }
@@ -305,12 +377,38 @@ function investigate() {
   bindPeople();
   folder();
   planCard(ratedAll);
-  if (!V.chats || !Object.keys(V.chats).length) coach([
-    { target: "#leads", text: "Start here. Ingrid tells you who to talk to and what to ask. Each answer unlocks a number on your decision screen.", next: "Next" },
-    { target: "#people", text: "Click Interview to talk with anyone. Type, listen, or speak: pick the mode at the top of the conversation. Ask precise questions; people don't volunteer everything.", next: "Next" },
-    { target: "#folder", text: "Your briefing folder has five claims. Decide which ones you can rely on. You'll see how an expert reads each one.", next: "Next" },
-    { target: "#mentorBtn", text: "Stuck? Ask your mentor, Sam, any time. Sam knows how the game works and will coach your next step.", next: "Let's go" },
-  ]);
+  if (!invGuided && (!V.chats || !Object.keys(V.chats).length)) { invGuided = true; coach([
+    { target: "#leads", text: "Start here. Ingrid has listed who you should talk to and what to ask them. When someone tells you a number, it shows up on your decision screen.", next: "Next" },
+    { target: "#people", text: "Click Interview to talk to anyone on the list. You can type, listen to their answers, or talk out loud. Ask specific questions, because people won't volunteer everything they know.", next: "Next" },
+    { target: "#folder", text: "Your board gave you a folder of claims about self-driving cars. Dana will walk you through one famous claim first, showing how to check who measured it, what it counts and under what conditions. Then you'll judge four on your own.", next: "Next" },
+    { target: "#mentorBtn", text: "If you get stuck, click here to ask your mentor, Sam. Sam knows how the game works and can help you figure out what to do next.", next: "Let's go" },
+  ], pointToFirstLead); }
+}
+let invGuided = false;
+function pointToFirstLead() {
+  $$(".bigpoint").forEach((e) => e.remove());
+  const lead = V.leads.find((l) => !l.done);
+  if (!lead) return;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  setTimeout(() => {
+    const btn = $(`#leads [data-talk="${lead.to}"]`);
+    if (!btn) return;
+    const r = btn.getBoundingClientRect(), who = char(lead.to).name.split(" ")[0];
+    const el = document.createElement("div");
+    el.className = "bigpoint";
+    el.innerHTML = `<svg class="bp-arrow" viewBox="0 0 120 80" aria-hidden="true"><path d="M112 40 H28" stroke="#f4a62a" stroke-width="12" stroke-linecap="round"/><path d="M50 12 L12 40 L50 68" fill="none" stroke="#f4a62a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="bp-text"><b>Ingrid has some contacts for you to interview.</b><span>Start with ${esc(who)}. Click <em>Talk to ${esc(who)}</em>.</span></div>`;
+    document.body.append(el);
+    const place = () => {
+      const b = btn.getBoundingClientRect();
+      el.style.top = b.top + window.scrollY + b.height / 2 - el.offsetHeight / 2 + "px";
+      el.style.left = b.right + window.scrollX + 8 + "px";
+    };
+    place(); window.addEventListener("resize", place);
+    btn.classList.add("glow");
+    const clear = () => { el.remove(); btn.classList.remove("glow"); };
+    $$("[data-talk]").forEach((b) => b.addEventListener("click", clear, { once: true }));
+  }, 450);
 }
 function leadHtml(l) {
   const c = char(l.to);
@@ -323,18 +421,26 @@ function notebookHtml() {
   if (!V.notes.length) return `<p class="muted small">Facts you learn in interviews land here, and the numbers appear on your decision screen.</p>`;
   return `<ul class="notebook">${V.notes.map((n) => `<li><span>${esc(n.name.split(" ")[0])}:</span> ${esc(n.text)}</li>`).join("")}</ul>`;
 }
+let exampleSeen = false;
 function folder() {
-  const cards = S.evidence, idx = cards.findIndex((c) => !V.evidence?.[c.id]);
-  const el = $("#folder");
+  const el = $("#folder"), cards = S.evidence;
+  const started = cards.some((c) => V.evidence?.[c.id]);
+  if (!started && !exampleSeen) return folderExample(el);
+  const idx = cards.findIndex((c) => !V.evidence?.[c.id]);
   if (idx < 0) {
-    el.innerHTML = `<h3>Briefing folder</h3><p>All five claims rated.</p>${cards.map((c) => `<div class="small">• ${esc(c.title)}: <b>${esc(V.evidence[c.id].rating.replace("_", " "))}</b></div>`).join("")}`;
+    el.innerHTML = `<h3>Briefing folder</h3><p>You've judged all four claims.</p>${cards.map((c) => `<div class="small">• ${esc(c.title)}: <b>${esc(V.evidence[c.id].rating.replace("_", " "))}</b></div>`).join("")}`;
     return;
   }
   const c = cards[idx]; let pick = null;
-  el.innerHTML = `<div class="count">Briefing folder · claim ${idx + 1} of ${cards.length}</div>
+  el.innerHTML = `<div class="count">Briefing folder · your turn · claim ${idx + 1} of ${cards.length}</div>
     <div class="claim">${esc(c.title)}</div><div class="muted small">Source: ${esc(c.source)}</div>
-    <p class="small" style="margin:12px 0 8px">Your board will act on numbers like this. Ask: who measured it, what exactly does it count, and under what conditions?</p>
-    <div class="rate3">${[["rely", "Rely on it"], ["caution", "Use with caution"], ["set_aside", "Set aside"]].map(([k, l]) => `<button class="tile ${k}" data-r="${k}"><b>${l}</b></button>`).join("")}</div>
+    <div class="fineprint">
+      <div><b>Who measured it?</b><span>${esc(c.who)}</span></div>
+      <div><b>What does it count?</b><span>${esc(c.counts)}</span></div>
+      <div><b>Under what conditions?</b><span>${esc(c.conditions)}</span></div>
+    </div>
+    <p class="small" style="margin:12px 0 8px">Would you base a decision about fog nights on this?</p>
+    <div class="rate3">${[["rely", "Rely on it", "Solid for this decision"], ["caution", "Use with caution", "Useful, but it hides something"], ["set_aside", "Set aside", "Doesn't fit this decision"]].map(([k, l, h]) => `<button class="tile ${k}" data-r="${k}"><b>${l}</b><small>${h}</small></button>`).join("")}</div>
     <input type="text" id="why" placeholder="Why? One line" style="margin-top:10px">
     <div class="err" id="ferr"></div>
     <div class="foot" style="margin-top:6px"><span></span><button class="btn small" id="rate">Check my call</button></div>`;
@@ -345,9 +451,24 @@ function folder() {
     V.evidence[c.id] = { rating: pick };
     const a = char(r.advisor);
     $("#rate").remove();
-    el.insertAdjacentHTML("beforeend", `<div class="feedback">${avatar(r.advisor, 48)}<div><b>${r.match ? "Same call as " : "Here's how "}${esc(a.name.split(" ")[0])}${r.match ? "" : " reads it"}: ${esc(r.key.replace("_", " "))}</b><p class="small" style="margin:4px 0 8px">${esc(r.note)}</p><button class="btn small dark" id="nextcard">${idx + 1 < cards.length ? "Next claim" : "Done"}</button></div></div>`);
+    el.insertAdjacentHTML("beforeend", `<div class="feedback">${avatar(r.advisor, 48)}<div><b>${r.match ? `${esc(a.name.split(" ")[0])} agrees: ${esc(r.key.replace("_", " "))}.` : `${esc(a.name.split(" ")[0])} would say: ${esc(r.key.replace("_", " "))}.`}</b><p class="small" style="margin:4px 0 8px">${esc(r.note)}</p><button class="btn small dark" id="nextcard">${idx + 1 < cards.length ? "Next claim" : "Done"}</button></div></div>`);
     $("#nextcard").onclick = () => { folder(); planCard(cards.every((x) => V.evidence[x.id])); };
   };
+}
+function folderExample(el) {
+  const E = S.evidence_example, a = char(E.advisor);
+  let step = 0;
+  const draw = () => {
+    el.innerHTML = `<div class="count">Briefing folder · worked example</div>
+      <div class="memo-head" style="margin-top:8px">${avatar(E.advisor, 48)}<div><b>${esc(a.name)} walks you through one</b><div class="small muted">Before you judge the claims in your folder, here's how Dana checks a famous one.</div></div></div>
+      <div class="claim">"${esc(E.title)}"</div><div class="muted small">Source: ${esc(E.source)}</div>
+      <div class="fineprint checks">${E.checks.map((c, k) => k < step ? `<div class="open"><b>${esc(c.q)}</b><span>${esc(c.a)}</span><em>${esc(c.so)}</em></div>` : k === step ? `<div><b>${esc(c.q)}</b><button class="btn small dark" id="reveal">Check it</button></div>` : `<div class="later"><b>${esc(c.q)}</b></div>`).join("")}</div>
+      ${step >= E.checks.length ? `<div class="feedback">${avatar(E.advisor, 48)}<div><b>Dana's verdict: use with caution.</b><p class="small" style="margin:4px 0 8px">${esc(E.verdict_text)}</p>
+        <p class="small" style="margin:0 0 8px">Now it's your turn. Ask the same three questions about each of the next four claims.</p><button class="btn small" id="yourturn">Judge the four claims</button></div></div>` : ""}`;
+    if ($("#reveal")) $("#reveal").onclick = () => { step++; draw(); };
+    if ($("#yourturn")) $("#yourturn").onclick = () => { exampleSeen = true; folder(); };
+  };
+  draw();
 }
 function planCard(ready) {
   const p = S.opening_plan; let pick = null;
@@ -355,7 +476,7 @@ function planCard(ready) {
     <div class="tiles">${Object.entries(p.options).map(([k, l]) => `<button class="tile" data-p="${k}"><b>${esc(l)}</b></button>`).join("")}</div>
     <textarea id="pwhy" placeholder="Why? The board will ask." style="margin-top:10px"></textarea>
     <div class="err" id="perr"></div>
-    <div class="foot"><span class="muted small">${ready ? "Ready when you are." : "Rate all five claims first."}</span><button class="btn ${ready ? "glow" : ""}" id="startq" ${ready ? "" : "disabled"}>Start Q1</button></div>`;
+    <div class="foot"><span class="muted small">${ready ? "Ready when you are." : "Judge the four claims in your folder first."}</span><button class="btn ${ready ? "glow" : ""}" id="startq" ${ready ? "" : "disabled"}>Start Q1</button></div>`;
   $$("[data-p]").forEach((t) => t.onclick = () => { $$("[data-p]").forEach((x) => x.classList.remove("on")); t.classList.add("on"); pick = t.dataset.p; });
   $("#startq").onclick = async () => {
     if (!pick) { $("#perr").textContent = "Pick your opening move."; return; }
@@ -423,7 +544,7 @@ async function decision() {
   const load = async () => { pv = await runApi(`/preview?threshold=${D.threshold}&team=${D.team}`); render(); coachCheck(); };
   const render = () => {
     const dp = { vision: 2.0, hybrid: 2.7, fusion: 3.4 }[st.stack] + 0.2 * Math.min(st.fog_data, 4);
-    $("#dist").innerHTML = distSvg(dp, D.threshold).replace("Real hazards (40 a night)", `Real hazards (${Math.round(pv.hazards)} a night)`).replace("(480 a night)", `(${Math.round(pv.lookalikes)} a night)`).replace("of 40", `of ${Math.round(pv.hazards)}`).replace("of 480", `of ${Math.round(pv.lookalikes)}`);
+    $("#dist").innerHTML = distSvg(dp, D.threshold).replace("(40 tonight)", `(${Math.round(pv.hazards)} on a typical fog night)`).replace("(480 tonight)", `(${Math.round(pv.lookalikes)} on a typical fog night)`).replace("of 40", `of ${Math.round(pv.hazards)}`).replace("of 480", `of ${Math.round(pv.lookalikes)}`);
     const op = D.fog_service === "operate";
     const capKnown = pv.capacity != null;
     $("#bars").innerHTML = !op ? `<p>You're pausing fog nights: no flags, no stalls, no fares on ${Q.fog_nights} nights.</p>` : `
@@ -432,7 +553,7 @@ async function decision() {
         <div class="sub">Permit line at 95%. ${pv.recall >= 0.95 ? "You meet the safety rule." : `About ${(pv.fn).toFixed(1)} real hazards a night go unflagged.`}</div></div>
       <div class="barrow"><div class="lbl"><span>Flags a night vs. what your team can answer</span><b class="num">${Math.round(pv.flags)}${capKnown ? ` / ${Math.round(pv.capacity)}` : " / ?"}</b></div>
         <div class="track"><div class="fill ${capKnown && pv.flags > pv.capacity ? "bad" : ""}" style="width:${Math.min(100, pv.flags / 3)}%"></div>${capKnown ? `<div class="mark" style="left:${Math.min(100, pv.capacity / 3)}%"></div>` : ""}</div>
-        <div class="sub">Only ${pct(pv.precision)} of flags are real hazards (precision). ${capKnown ? (pv.stalls > 0.5 ? `<b style="color:var(--brick-ink)">About ${Math.round(pv.stalls)} stalled cars a night</b> (permit allows 10).` : "No stalls expected.") : `<span class="chip unknown">Team capacity unknown</span> <button class="linkish" data-talk="marco">Ask Marco</button>`}</div></div>
+        <div class="sub">Only ${pct(pv.precision)} of the shapes sent to an operator really are people. This is precision.. ${capKnown ? (pv.stalls > 0.5 ? `<b style="color:var(--brick-ink)">About ${Math.round(pv.stalls)} stalled cars a night</b> (permit allows 10).` : "No stalls expected.") : `<span class="chip unknown">Team capacity unknown</span> <button class="linkish" data-talk="marco">Ask Marco</button>`}</div></div>
       ${capKnown && pv.operators_needed_at_permit ? `<div class="sub">To flag 95% on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : ""}`;
     bindPeople($("#bars"));
     $("#curve").innerHTML = curveSvg(curves, pv);
@@ -465,12 +586,12 @@ async function decision() {
   };
   await load(); renderSpend();
   if (qi === 0) coach([
-    { target: "#dThreshold", text: "Same picture as practice, now with your real fleet. Set your flag threshold.", next: "Next" },
-    { target: "#forecast", text: "Read the forecast: are you above the 95% line? Can your team answer the flags? A question mark means you haven't found that number yet.", next: "Next" },
-    { target: "#dTeam", text: "Size your remote-assist team to the flags you expect.", next: "Next" },
-    { target: "#dInvest", text: "Upgrades raise the whole curve from next quarter. Check the price before you buy.", next: "Next" },
-    { target: "#dNote", text: "Tell the board your main move, which part of the AI system it changes, and what you expect. The debrief will hold you to it.", until: () => D.main_lever && D.main_stage },
-    { target: "#go", text: "Ready. Run the quarter and see what happens.", next: "Close" },
+    { target: "#dThreshold", text: "This is the same chart as the practice round, but now it's your real fleet. Use the slider to decide how cautious the car should be this quarter.", next: "Next" },
+    { target: "#forecast", text: "This forecast shows what one foggy night will look like with your settings. Check whether you're above the city's 95% line and whether your team can keep up. A question mark means you haven't found that number yet.", next: "Next" },
+    { target: "#dTeam", text: "Decide how many remote operators to staff. You want enough to check what the car sends them, but each one costs money.", next: "Next" },
+    { target: "#dInvest", text: "An upgrade makes the car better at telling people from look-alikes, starting next quarter. Find out the price before you buy.", next: "Next" },
+    { target: "#dNote", text: "Tell the board what your main move is, which part of the AI system it changes, and what you expect to happen. They'll ask you about it at the end of the year.", until: () => D.main_lever && D.main_stage },
+    { target: "#go", text: "When you're ready, run the quarter and see how it turns out.", next: "Close" },
   ]);
 }
 function priceTag(k, Q, st, K) {
@@ -606,7 +727,7 @@ function renderDrawer() {
     $("#dx").onclick = closeDrawer; bindPeople(D); return;
   }
   const isMentor = st.kind === "mentor";
-  const c = isMentor ? { name: "Sam, your mentor", role: "Knows how the game works", org: "" } : char(st.id);
+  const c = isMentor ? { name: "Sam Whitaker, your mentor", role: "Retired transportation-safety director. Knows how this game works.", org: "" } : char(st.id);
   const turns = isMentor ? (V.mentor || []) : (V.chats?.[st.id] || []);
   const voiceOK = !isMentor && S.voice_enabled && c.voice;
   const mode = voiceOK ? voiceMode : "text";
@@ -692,7 +813,7 @@ function mentorButton(show) {
   if (!show) { if (b) b.remove(); return; }
   if (!b) {
     b = document.createElement("button"); b.id = "mentorBtn"; b.className = "mentor-btn";
-    b.innerHTML = `<span class="av s36" style="background:var(--amber);color:#2b1a00">Sam</span> Ask my mentor`;
+    b.innerHTML = `${avatar("mentor", 36)} Ask my mentor`;
     b.onclick = () => openDrawer({ kind: "mentor" });
     document.body.append(b);
   }

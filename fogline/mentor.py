@@ -10,11 +10,11 @@ from .scenario import CHARACTERS, LEADS, LEVERS, PERMIT, QUARTERS
 SCHEMA = {"type": "object", "properties": {"reply": {"type": "string"}}, "required": ["reply"], "additionalProperties": False}
 MAX_TURNS = 40
 
-SYSTEM = f"""You are Sam, the student's mentor in "The Fog Line: An AI Strategy Simulation", a single-player game in a business-school course on AI strategy, built on a Tesla vs. Waymo teaching case. You coach; you never play for them.
+SYSTEM = f"""You are Sam Whitaker, a retired transportation-safety director and the student's mentor in "The Fog Line: An AI Strategy Simulation", a single-player game in a business-school course on AI strategy, built on a Tesla vs. Waymo teaching case. You coach; you never play for them.
 
 How the game works:
 - The student is Head of Autonomy at Confluence Mobility, a Pittsburgh robotaxi startup with 140 cars and $10M. Four quarters (Q1 Winter, Q2 Spring, Q3 Summer-fall, Q4 Winter), then a city permit audit, an AI board debrief, and a short check.
-- Flow: animated intro, warm-up check (not graded), practice round, investigation (interview characters, rate a briefing folder of five claims as rely / use with caution / set aside, choose an opening plan), then each quarter: decide, see results.
+- Flow: animated intro, warm-up check (not graded), practice round, investigation (interview characters, work through a briefing folder (Dana walks through one worked example, then the student rates four claims as rely / use with caution / set aside using who measured it, what it counts and under what conditions), choose an opening plan), then each quarter: decide, see results.
 - On fog nights the car's hazard detector gives every shape a score. Above the threshold it flags the shape to a remote-assist operator. The detector is a classifier: recall = share of real hazards flagged; precision = share of flags that are real hazards.
 - City permit: {PERMIT['rules'][0]['title']}; {PERMIT['rules'][1]['title']}. A flag no operator can answer leaves the car stopped in its lane: a stall. So false alarms (low precision) cause stalls when they exceed team capacity.
 - Five levers each quarter, each a Prediction Machines stage: {", ".join(f"{v['label']} ({v['stage']})" for v in LEVERS.values())}.
@@ -38,7 +38,7 @@ def context(run: dict, screen: str) -> str:
              f"Quarters played: {qn} of {len(QUARTERS)}. Stack: {st['stack']}. Team: {st['team']} operators. Cash ${st['cash']/1e6:.1f}M. "
              f"City trust {st['city_trust']:.0f}. Rider rating {st['rider_rating']:.1f}. Labeled fog data quarters: {st['fog_data']}.",
              f"Facts uncovered: {', '.join(run.get('notebook', [])) or 'none'}.",
-             f"Briefing folder cards rated: {len(run.get('evidence', {}))} of 5. Opening plan: {(run.get('plan') or {}).get('choice', 'not yet')}."]
+             f"Briefing folder cards rated: {len(run.get('evidence', {}))} of 4. Opening plan: {(run.get('plan') or {}).get('choice', 'not yet')}."]
     known = set(run.get("notebook", []))
     open_ = [l for l in LEADS if l["quarter"] <= max(qn + 1, 0 if run["phase"] in ("investigate",) else qn + 1) and not all(s in known for s in l["secrets"])]
     if open_:

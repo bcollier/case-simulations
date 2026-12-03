@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import characters, config, debrief, engine, game, mentor, scoring, speech, store, usage
-from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
+from .scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES, OPENING_PLAN,
                        PERMIT, QUARTERS, STACKS, STAGES)
 
 app = FastAPI(title="The Fog Line")
@@ -87,7 +87,8 @@ def _view(run: dict) -> dict:
 def scenario():
     return {"quarters": QUARTERS, "permit": PERMIT, "stacks": STACKS, "levers": LEVERS, "investments": INVESTMENTS,
             "measures": MEASURES, "stages": STAGES, "opening_plan": OPENING_PLAN, "leads": LEADS,
-            "evidence": [{k: c[k] for k in ("id", "title", "source", "advisor")} for c in EVIDENCE_CARDS],
+            "evidence": [{k: c[k] for k in ("id", "title", "source", "advisor", "who", "counts", "conditions")} for c in EVIDENCE_CARDS],
+            "evidence_example": EXAMPLE_CARD,
             "characters": [{k: c[k] for k in ("id", "name", "role", "org", "avatar")} | {"voice": bool(c["voice_id"])}
                            for c in CHARACTERS],
             "voice_enabled": speech.available() and any(c["voice_id"] for c in CHARACTERS),

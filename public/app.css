@@ -323,3 +323,61 @@ main { min-height: calc(100vh - 64px); }
 @media (max-width: 1700px) { .road li:not(.now) { font-size: 0; } .road li.now { font-size: 12.5px; } }
 .brand small { display: block; font-family: var(--body); font-weight: 400; font-size: 12px; color: #b9c5d8; }
 .av img { object-position: center 22%; transform: scale(1.25); transform-origin: center 30%; }
+
+/* intro controls: each dot fills over its scene's duration and freezes on pause */
+.dots button { width: 40px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--slate-2); cursor: pointer; overflow: hidden; position: relative; }
+.dots button i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--amber); }
+.dots button.done i { transform: scaleX(1); background: var(--teal); }
+.dots button.now i { animation: fillbar var(--dur, 7000ms) linear forwards; }
+.dots button.now.paused i { animation-play-state: paused; }
+@keyframes fillbar { to { transform: scaleX(1); } }
+.dots button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.intro-btns { display: flex; gap: 10px; align-items: center; }
+.intro-btns .btn.ghost { color: #dbe3ef; }
+.intro-btns .btn:disabled { opacity: .35; }
+.scene-txt p { max-width: 26ch; }
+.intro, .hero { overflow: clip; }   /* fog layers are wider than the screen; clip so focus/clicks can never scroll the scene sideways */
+
+/* ---------- intro v3: Ingrid talks to you ---------- */
+.intro { display: grid; grid-template-rows: 1fr auto auto auto; gap: 18px; padding: 34px 48px 28px; }
+.intro-stage { position: relative; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 1200px; width: 100%; margin: 0 auto; }
+.speaker { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.speaker .av.big { width: 260px; height: 260px; border: 6px solid var(--amber); transition: box-shadow .3s ease; }
+.speaker.talking .av.big { animation: talk 1.4s ease-in-out infinite; }
+@keyframes talk { 50% { box-shadow: 0 0 0 12px rgba(244,166,42,.22); } }
+.speaker-name b { display: block; font-family: var(--display); font-size: 22px; }
+.speaker-name span { color: #b9c5d8; font-size: 15px; }
+.slide { aspect-ratio: 16 / 9; border-radius: 26px; overflow: clip; background: var(--slate); }
+.slide-art, .slide-card { width: 100%; height: 100%; display: grid; place-items: center; animation: sceneIn .6s ease both; }
+.slide-art img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 12s ease-out both; }
+.slide-art.contain { background: radial-gradient(circle at 50% 60%, #33456a, var(--slate)); }
+.slide-art.contain img { object-fit: contain; width: 72%; height: 72%; }
+.slide-card { background: radial-gradient(circle at 50% 45%, #fbf6ee, #dce3ea); }
+.chips { list-style: none; margin: 0 auto; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 1200px; }
+.chips button { border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--slate); color: #8fa0bd; }
+.chips li.done button { background: var(--teal-ink); color: #dff3ef; }
+.chips li.now button { background: var(--amber); color: #2b1a00; }
+.captions { max-width: 980px; margin: 0 auto; text-align: center; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2vw, 30px); line-height: 1.35; color: #5f7193; min-height: 3.2em; }
+.captions span { transition: color .15s ease; }
+.captions span.said { color: #fff; }
+.intro-btns { max-width: 1200px; width: 100%; margin: 0 auto; }
+.intro-btns .spacer { flex: 1; }
+.intro-ui, .scene, .dots { display: none; }
+.tap { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,33,61,.55); }
+@media (max-width: 960px) { .intro { padding: 20px 16px; } .intro-stage { grid-template-columns: 1fr; } .speaker .av.big { width: 150px; height: 150px; } }
+.fineprint { display: grid; gap: 8px; margin-top: 14px; }
+.fineprint > div { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: start; background: #fff; border-radius: var(--r-sm); padding: 10px 12px; font-size: 15px; }
+.fineprint b { font-family: var(--display); }
+.fineprint em { grid-column: 2; font-style: normal; font-weight: 700; color: var(--brick-ink); font-size: 14px; }
+.fineprint .later { opacity: .45; }
+.fineprint .btn { justify-self: start; }
+.rate3 .tile small { margin-top: 4px; }
+.av.sam { background: #6b4100; }
+.bigpoint { position: absolute; z-index: 44; display: flex; align-items: center; gap: 10px; pointer-events: none; animation: bpIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+.bp-text { background: var(--night); color: #fff; border-radius: var(--r-md); padding: 14px 18px; max-width: 300px; box-shadow: 0 18px 40px -12px rgba(20,33,61,.6); }
+.bp-text b { display: block; font-family: var(--display); font-size: 19px; line-height: 1.2; margin-bottom: 4px; }
+.bp-text em { font-style: normal; color: var(--amber); font-weight: 700; }
+.bp-arrow { width: 110px; height: 74px; animation: bpNudge 1s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(20,33,61,.35)); }
+@keyframes bpIn { from { opacity: 0; transform: translateX(-30px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes bpNudge { 50% { transform: translateX(-14px); } }
+@media (prefers-reduced-motion: reduce) { .bigpoint, .bp-arrow { animation: none; } }
