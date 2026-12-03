@@ -24,13 +24,15 @@ WANT = {
 }
 
 
-def get(path, params):
+def get(path: str, params: dict) -> dict:
+    """GET an ElevenLabs endpoint with query parameters."""
     req = urllib.request.Request(f"{API}{path}?{urllib.parse.urlencode(params)}", headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read())
 
 
-def search(cid):
+def search(cid: str) -> list:
+    """Voice Library matches for a character: each accent in turn, with the preferred age first."""
     w = WANT[cid]
     for accent in w["accents"]:
         for age in (w["age"], None):
@@ -43,7 +45,8 @@ def search(cid):
     return []
 
 
-def add(v, cid):
+def add(v: dict, cid: str) -> str:
+    """Add a shared voice to the account library (needed before the API can use it); returns its voice_id."""
     body = json.dumps({"new_name": f"Fog Line {cid}"}).encode()
     req = urllib.request.Request(f"{API}/v1/voices/add/{v['public_owner_id']}/{v['voice_id']}", data=body, method="POST",
                                  headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})

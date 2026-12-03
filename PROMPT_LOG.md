@@ -823,7 +823,7 @@ put a full test harness on all code that matters.
 lastly, go through all code and make sure it complies with clean code principles. break up larger blocks of code into smaller ones, use comments, docstrings, etc. the code should be beautiful to read by humans
 ```
 
-**What came back:** Queued after the voice work: a full test harness first (so the cleanup has a safety net), then a clean-code pass, then 20 full play-throughs with every results screen checked.
+**What came back:** Tests first, then cleanup, then play-throughs. 139 Python tests now cover every module (engine, game rules, scoring, interviews, mentor, debrief, API, cost logging), with all network calls mocked, plus 7 JavaScript tests for the practice-round math. The Python was restructured (routes split into game, AI and admin modules; long functions broken up; docstrings throughout) and the front end split from one 900-line file into 13 documented modules, with snapshots proving no behavior changed. scripts/playtest.py played 20 complete games with varied strategies and checked every final-screen number against the quarter records: 20 of 20 passed, and all five permit outcomes occurred. The play-throughs caught three real bugs, all fixed: a careful player could never earn the all-weather permit (a rounding error made 95.0% count as 94.99%); objective 1 showed "shown" even with 1,145 stalled cars; and character greetings never played in the browser (the request was sent as GET instead of POST).
 
 ### 86. Wed 2026-12-02: characters greet you
 

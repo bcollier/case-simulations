@@ -38,7 +38,7 @@ From `fogline/scoring.py`. Statuses: Shown, Partly, Not yet.
 
 | # | Objective | Measure | Scoring rule | Shown on final screen as |
 |---|---|---|---|---|
-| G1 | 1 | **Threshold** | In quarters run on fog nights, the true catch rate met 95% without flagging far more than needed (recall below 0.985) | Shown (≥ 75% of those quarters), Partly (≥ 50%), Not yet |
+| G1 | 1 | **Threshold** | In quarters run on fog nights, the true catch rate met 95% (as displayed, to 0.1%) without flagging far more than needed (recall below 98.5%), **and** stalls stayed within the permit's 10 a night | Shown (≥ 75% of those quarters), Partly (≥ 50%), Not yet |
 | G2 | 2 | **Stages** | Each quarter the student names their main move and the Prediction Machines stage it changes. Correct: threshold or fog service = Judgment, team = Action, upgrade = Prediction or Data, measurement = Outcome or Data | Same scale, over 4 quarters |
 | G3 | 3 | **Move the curve** | In quarters where the current sensors could not reach 95% within the team's capacity, credit for staffing up, upgrading or pausing, rather than raising the threshold below the permit. Quarters where the threshold alone could meet both rules are not tested | Same scale; Shown if never tested |
 | G4 | 4 | **Evaluation** | Briefing-folder ratings (rely / use with caution / set aside) match the key on at least 4 of 5 cards, **and** replay review used in at least 2 quarters | Shown (both), Partly (one), Not yet |

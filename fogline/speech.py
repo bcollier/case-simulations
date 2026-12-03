@@ -18,17 +18,26 @@ STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
 TIMEOUT = httpx.Timeout(45.0, connect=5.0)
 MAX_TTS_CHARS = 600
 MAX_AUDIO_BYTES = 4_000_000   # Vercel request limit is 4.5MB; ~2 minutes of opus audio
+AUDIO_BYTES_PER_SECOND = 4000  # ~32 kbps opus; only used to estimate transcription cost
+AUDIO_EXTENSIONS = (("webm", "webm"), ("mp4", "mp4"), ("ogg", "ogg"))
 
 
 class SpeechError(RuntimeError):
-    pass
+    """Voice isn't configured, or ElevenLabs failed. The API turns this into a 503."""
 
 
 def available() -> bool:
+    """True when an ElevenLabs key is configured."""
     return bool(config.ELEVENLABS_API_KEY)
 
 
+def _extension(content_type: str) -> str:
+    """File extension ElevenLabs should see for the browser's recording format."""
+    return next((ext for marker, ext in AUDIO_EXTENSIONS if marker in content_type), "wav")
+
+
 def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> bytes:
+    """Speak `text` in `voice_id`; returns MP3 bytes. Logs characters and cost on `run`."""
     if not available() or not voice_id:
         raise SpeechError("Voice is not configured")
     started, text = time.time(), text[:MAX_TTS_CHARS]
@@ -48,12 +57,13 @@ def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> byt
 
 
 def stt(audio: bytes, content_type: str, run: dict = None) -> str:
+    """Transcribe the student's recording; returns the text. Logs estimated audio length and cost on `run`."""
     if not available():
         raise SpeechError("Voice is not configured")
     started = time.time()
     if len(audio) > MAX_AUDIO_BYTES:
         raise SpeechError("Recording too long; keep questions under a minute")
-    ext = "webm" if "webm" in content_type else "mp4" if "mp4" in content_type else "ogg" if "ogg" in content_type else "wav"
+    ext = _extension(content_type)
     try:
         r = httpx.post(STT_URL, headers={"xi-api-key": config.ELEVENLABS_API_KEY},
                        data={"model_id": config.ELEVENLABS_STT_MODEL, "language_code": "en"},
@@ -62,7 +72,7 @@ def stt(audio: bytes, content_type: str, run: dict = None) -> str:
         usage.record(run, "elevenlabs", "stt", config.ELEVENLABS_STT_MODEL, started, f"error {type(exc).__name__}")
         raise SpeechError("Voice service unreachable") from exc
     ok = r.status_code == 200
-    seconds = len(audio) / 4000   # ~32 kbps opus; an estimate for the cost log
+    seconds = len(audio) / AUDIO_BYTES_PER_SECOND
     usage.record(run, "elevenlabs", "stt", config.ELEVENLABS_STT_MODEL, started, "ok" if ok else f"error {r.status_code}",
                  seconds / 3600 * usage.STT_PER_HOUR if ok else 0.0, audio_seconds=round(seconds, 1))
     if not ok:

@@ -1,0 +1,133 @@
+"""The instructor dashboard: runs, API calls and costs, conversation transcripts and
+the class CSV. Every route needs FOG_ADMIN_KEY (X-Admin-Key header; the CSV also
+accepts ?key= so it can be downloaded with a plain link)."""
+import csv
+import hmac
+import io
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import PlainTextResponse
+
+from .. import characters, config, debrief, scoring, store, usage
+from ..views import completion_code
+from .common import get_run
+
+router = APIRouter()
+
+OK_STATUSES = ("ok", "end_turn", "max_tokens", "refusal")   # API call outcomes that aren't errors
+RECENT_CALLS = 150
+CSV_HEADER = ["run_id", "andrew_id", "course", "phase", "plan", "facts_found", "permit_outcome", "final_cash", "final_rating",
+              "replay_quarters", "unflagged_true", "stalls", "pre_total", "post_total", "G1", "G2", "G3", "G4", "rubric_avg",
+              "completion_code", "api_calls", "api_cost_usd"]
+
+
+def require_admin(request: Request, key: str = "") -> None:
+    """403 unless the request carries the admin key. With no key configured, the dashboard stays closed."""
+    given = request.headers.get("x-admin-key") or key
+    if not config.ADMIN_KEY or not hmac.compare_digest(given.encode(), config.ADMIN_KEY.encode()):
+        raise HTTPException(403, "Forbidden")
+
+
+def run_cost(run: dict) -> float:
+    """Estimated dollars spent on paid APIs for one run."""
+    return round(sum(c.get("cost", 0) for c in run.get("api_log", [])), 4)
+
+
+def _current_runs() -> list:
+    """Runs from the current design (runs from before the redesign have no Andrew ID)."""
+    return [r for r in store.all_runs() if "andrew_id" in r]
+
+
+# ---------------------------------------------------------------------------
+# Summary
+# ---------------------------------------------------------------------------
+
+def _cost_by_purpose(calls: list) -> list:
+    """Calls, errors, tokens, characters, cost and average latency per (vendor, purpose, model), costliest first."""
+    groups = {}
+    for c in calls:
+        key = (c["vendor"], c["purpose"].split(":")[0], c["model"])
+        g = groups.setdefault(key, {"vendor": key[0], "purpose": key[1], "model": key[2], "calls": 0, "errors": 0,
+                                    "cost": 0.0, "input_tokens": 0, "output_tokens": 0, "characters": 0, "ms": 0})
+        g["calls"] += 1
+        g["errors"] += 0 if c["status"] in OK_STATUSES else 1
+        g["cost"] += c.get("cost", 0)
+        g["ms"] += c.get("ms", 0)
+        for field in ("input_tokens", "output_tokens", "characters"):
+            g[field] += c.get(field, 0) or 0
+    for g in groups.values():
+        g["cost"], g["avg_ms"] = round(g["cost"], 4), round(g.pop("ms") / max(g["calls"], 1))
+    return sorted(groups.values(), key=lambda g: -g["cost"])
+
+
+def _run_row(r: dict) -> dict:
+    """One line of the runs table."""
+    ended = r.get("finished") or r.get("updated") or r.get("started", 0)
+    return {"id": r["id"], "andrew_id": r.get("andrew_id"), "course": r.get("course"), "phase": r.get("phase"),
+            "started": r.get("started"), "minutes": round((ended - r.get("started", 0)) / 60),
+            "quarters": len(r.get("quarters", [])), "facts": len(r.get("notebook", [])),
+            "permit": (r.get("audit") or {}).get("label", ""), "calls": len(r.get("api_log", [])), "cost": run_cost(r)}
+
+
+@router.get("/api/admin/summary")
+def admin_summary(request: Request):
+    """Runs, cost by purpose, totals, the most recent calls and the price list used for estimates."""
+    require_admin(request)
+    runs = _current_runs()
+    calls = [{**c, "run": r["id"][:8]} for r in runs for c in r.get("api_log", [])]
+    by_purpose = _cost_by_purpose(calls)
+    return {"runs": [_run_row(r) for r in sorted(runs, key=lambda r: r.get("started", 0), reverse=True)],
+            "by_purpose": by_purpose,
+            "total_cost": round(sum(g["cost"] for g in by_purpose), 4), "total_calls": len(calls),
+            "recent": sorted(calls, key=lambda c: -c["t"])[:RECENT_CALLS],
+            "prices": {"anthropic_per_million": {m: {"input": p[0], "output": p[1]} for m, p in usage.ANTHROPIC_PRICES.items()}}}
+
+
+# ---------------------------------------------------------------------------
+# One run's conversations
+# ---------------------------------------------------------------------------
+
+@router.get("/api/admin/runs/{run_id}")
+def admin_run(run_id: str, request: Request):
+    """Everything said in one run: interviews, mentor and the board debrief."""
+    require_admin(request)
+    run = get_run(run_id)
+    deb = run.get("debrief") or {}
+    return {"id": run["id"], "andrew_id": run.get("andrew_id"), "course": run.get("course"), "phase": run.get("phase"),
+            "plan": run.get("plan"), "evidence": run.get("evidence"), "notebook": characters.notebook_entries(run),
+            "chats": {characters.BY_ID[c]["name"]: t for c, t in run.get("chats", {}).items() if c in characters.BY_ID},
+            "mentor": run.get("mentor", []), "debrief": deb.get("turns", []),
+            "verdict": deb.get("verdict"), "notes": [q["decision"].get("note", "") for q in run.get("quarters", [])]}
+
+
+# ---------------------------------------------------------------------------
+# Class CSV
+# ---------------------------------------------------------------------------
+
+def _csv_row(run: dict) -> list:
+    """One student's run as a CSV row (see CSV_HEADER)."""
+    qs = run.get("quarters", [])
+    measures = scoring.objective_status(run, debrief.rubric_average(run))["measures"] if qs else {}
+    counts = [q["results"].get("counts") or {} for q in qs]
+    return [run["id"], run.get("andrew_id", run.get("name", "")), run.get("course"), run.get("phase"),
+            (run.get("plan") or {}).get("choice", ""), len(run.get("notebook", [])),
+            (run.get("audit") or {}).get("outcome", ""), run["state"].get("cash"), run["state"].get("rider_rating"),
+            sum(1 for q in qs if q["decision"].get("measure") == "replay"),
+            sum(c.get("fn", 0) or 0 for c in counts), sum(c.get("stalls", 0) or 0 for c in counts),
+            (run.get("pre") or {}).get("score", {}).get("total"), (run.get("post") or {}).get("score", {}).get("total"),
+            *[measures.get(g, {}).get("status", "") for g in ("G1", "G2", "G3", "G4")],
+            debrief.rubric_average(run), completion_code(run["id"]) if run.get("phase") == "final" else "",
+            len(run.get("api_log", [])), run_cost(run)]
+
+
+@router.get("/api/admin/export.csv", response_class=PlainTextResponse)
+def export(request: Request, key: str = ""):
+    """The class CSV: one row per run from the current design."""
+    require_admin(request, key)
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(CSV_HEADER)
+    for run in store.all_runs():
+        if "andrew_id" in run:
+            writer.writerow(_csv_row(run))
+    return out.getvalue()

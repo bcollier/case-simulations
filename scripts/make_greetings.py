@@ -28,6 +28,7 @@ def record(voice_id: str, text: str) -> bytes:
 
 
 def main():
+    """Record every greeting for every character (and Sam) into public/audio."""
     out = os.path.join(ROOT, "public", "audio")
     os.makedirs(out, exist_ok=True)
     for cid, lines in GREETINGS.items():

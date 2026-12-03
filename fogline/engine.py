@@ -1,8 +1,8 @@
-"""The Fog Line: detector model and quarter step function (v1.0).
+"""The Fog Line: the detector model and one quarter of the game (v1.0).
 
-Written with Claude Code for version 1.0. Ben's hand-written contribution is a
-v1.1 feature, added after 1.0 works (see PROMPT_LOG.md). The contract these
-functions satisfy is checked by tests/test_engine.py.
+Pure functions, no I/O: everything here is deterministic and tested in
+tests/test_engine.py. Written with Claude Code for version 1.0; Ben's
+hand-written contribution is a v1.1 feature (see PROMPT_LOG.md).
 
 The decision students make
 --------------------------
@@ -34,7 +34,7 @@ import math
 # Separation (d') in fog by stack. Cameras lose most in fog (case Exhibit 4).
 SEPARATION = {"vision": 2.00, "hybrid": 2.70, "fusion": 3.40}
 FOG_DATA_GAIN = 0.20          # d' gained per quarter of labeled fog footage
-FOG_DATA_MAX = 4
+FOG_DATA_MAX = 4               # labeling stops helping after four quarters
 LOOKALIKES_PER_HAZARD = 12    # in fog, a dozen harmless shapes for every real hazard
 CUTOFF_MIN, CUTOFF_MAX = -0.5, 3.5   # threshold 0..1 maps to a score cutoff
 
@@ -67,22 +67,36 @@ TRUST_PER_STALL_OVER = 0.03       # per stall beyond the permit limit
 RATING_BASE = 4.8
 RATING_PER_STALL = 0.0012
 RATING_PAUSE = 0.15
+RATING_PER_INCIDENT = 0.05
+RATING_MIN, RATING_MAX = 1.0, 5.0
+TRUST_MIN, TRUST_MAX = 0.0, 100.0
+NOTE_STALL_FLOOR = 0.5            # below this many stalls a night, the note says the team kept up
 
+
+# ---------------------------------------------------------------------------
+# Detector model
+# ---------------------------------------------------------------------------
 
 def _phi(x: float) -> float:
+    """Standard normal cumulative distribution function."""
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
 
 def separation(stack: str, fog_data: int) -> float:
+    """How far apart real hazards and look-alikes score (d') for a sensor stack and labeled fog data."""
     return SEPARATION[stack] + FOG_DATA_GAIN * min(fog_data, FOG_DATA_MAX)
 
 
 def cutoff(threshold: float) -> float:
+    """Map the student's 0..1 threshold slider onto the detector's score scale."""
     return CUTOFF_MIN + (CUTOFF_MAX - CUTOFF_MIN) * threshold
 
 
 def operating_point(stack: str, threshold: float, fog_data: int = 0) -> dict:
-    """Recall, false-alarm rate and precision in fog at a threshold (0..1)."""
+    """Recall, false-alarm rate and precision on fog nights at a threshold (0..1).
+
+    Precision counts look-alikes at their real frequency: a dozen for every hazard.
+    """
     d, c = separation(stack, fog_data), cutoff(threshold)
     recall = 1 - _phi(c - d)
     fpr = 1 - _phi(c)
@@ -92,7 +106,7 @@ def operating_point(stack: str, threshold: float, fog_data: int = 0) -> dict:
 
 
 def threshold_for_recall(stack: str, fog_data: int, recall: float = PERMIT_RECALL) -> float:
-    """Highest threshold that still flags `recall` of real hazards."""
+    """Highest threshold that still flags `recall` of real hazards (bisection; recall falls as threshold rises)."""
     lo, hi = 0.0, 1.0
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -104,13 +118,24 @@ def threshold_for_recall(stack: str, fog_data: int, recall: float = PERMIT_RECAL
 
 
 def night(stack: str, threshold: float, fog_data: int, hazards: float, team: int) -> dict:
-    """Expected counts for one fog night across the active fleet."""
+    """Expected counts for one fog night across the active fleet.
+
+    Returns the operating point plus the confusion matrix (tp, fp, fn, tn), the
+    flags sent to remote assist, the team's capacity, and the stalls (flags nobody answered).
+    """
     op = operating_point(stack, threshold, fog_data)
     lookalikes = hazards * LOOKALIKES_PER_HAZARD
     tp, fp = hazards * op["recall"], lookalikes * op["fpr"]
     flags, capacity = tp + fp, team * FLAGS_PER_OPERATOR_NIGHT
     return {**op, "hazards": hazards, "lookalikes": lookalikes, "tp": tp, "fp": fp, "fn": hazards - tp,
             "tn": lookalikes - fp, "flags": flags, "capacity": capacity, "stalls": max(0.0, flags - capacity)}
+
+
+# ---------------------------------------------------------------------------
+# One quarter
+# ---------------------------------------------------------------------------
+
+COUNT_KEYS = ("hazards", "tp", "fp", "fn", "tn", "flags", "stalls")
 
 
 def step(state: dict, decision: dict, quarter: dict) -> tuple:
@@ -120,94 +145,141 @@ def step(state: dict, decision: dict, quarter: dict) -> tuple:
               invest ("none" | "fog_data" | "radar" | "lidar"), measure ("incidents" | "replay").
     Upgrades bought this quarter take effect next quarter.
     """
-    s = dict(state)
-    stack, fog_data = s["stack"], s["fog_data"]
     operate = decision["fog_service"] == "operate"
-    in_shop = RETROFIT_DOWNTIME if s.get("retrofit") else 0.0
-    active = s["cars"] * (1 - in_shop)
-    nights = quarter["fog_nights"]
-    hazards = quarter["hazards_per_night"] * active / FLEET
-    team, invest = int(decision["team"]), decision["invest"]
+    team = int(decision["team"])
+    active = _active_cars(state)
+    n = night(state["stack"], decision["threshold"], state["fog_data"],
+              quarter["hazards_per_night"] * active / FLEET, team)
+    counts = _quarter_counts(n, quarter["fog_nights"], operate)
 
-    n = night(stack, decision["threshold"], fog_data, hazards, team)
-    if operate:
-        tot = {k: round(n[k] * nights) for k in ("hazards", "tp", "fp", "fn", "tn", "flags", "stalls")}
-        tot["incidents"] = round(tot["fn"] * INCIDENT_SHARE)
-    else:
-        tot = {k: 0 for k in ("hazards", "tp", "fp", "fn", "tn", "flags", "stalls", "incidents")}
+    revenue = _revenue(active, quarter["fog_nights"], operate)
+    costs = _costs(state, decision, quarter, counts, operate, team)
+    trust_change, rating = _trust_and_rating(state, counts, quarter["fog_nights"], operate)
 
-    revenue = active * REVENUE_PER_CAR - (0 if operate else active * FOG_NIGHT_REVENUE_PER_CAR * nights)
+    results = _results(decision, quarter, n, counts, operate, revenue, costs, trust_change, rating)
+    results["notes"] = _notes(state, decision, quarter, n, counts, operate, team, active)
+    return _next_state(state, decision, results, trust_change, operate, team), results
+
+
+def _active_cars(state: dict) -> float:
+    """Cars on the road this quarter: a lidar retrofit keeps part of the fleet in the shop."""
+    in_shop = RETROFIT_DOWNTIME if state.get("retrofit") else 0.0
+    return state["cars"] * (1 - in_shop)
+
+
+def _quarter_counts(n: dict, nights: int, operate: bool) -> dict:
+    """True confusion-matrix totals for the quarter, plus the close calls that got reported."""
+    if not operate:
+        return {k: 0 for k in COUNT_KEYS + ("incidents",)}
+    counts = {k: round(n[k] * nights) for k in COUNT_KEYS}
+    counts["incidents"] = round(counts["fn"] * INCIDENT_SHARE)
+    return counts
+
+
+def _revenue(active: float, nights: int, operate: bool) -> float:
+    """Fares for the quarter; pausing fog nights gives up the peak-demand fares on those nights."""
+    lost = 0 if operate else active * FOG_NIGHT_REVENUE_PER_CAR * nights
+    return active * REVENUE_PER_CAR - lost
+
+
+def _costs(state: dict, decision: dict, quarter: dict, counts: dict, operate: bool, team: int) -> dict:
+    """Every cost line for the quarter. Labeling only happens if there was fog footage to label."""
+    invest = decision["invest"]
     retrofit = {"radar": RETROFIT_PER_CAR["radar"], "lidar": quarter["lidar_price_per_car"]}.get(invest, 0)
     labeling = LABEL_COST if invest == "fog_data" and operate else 0
-    costs = {
-        "operations": s["cars"] * OPEX_PER_CAR + OPEX_FIXED,
+    return {
+        "operations": state["cars"] * OPEX_PER_CAR + OPEX_FIXED,
         "remote_team": team * OPERATOR_COST,
-        "upgrade": retrofit * s["cars"] + labeling,
+        "upgrade": retrofit * state["cars"] + labeling,
         "replay_review": REPLAY_COST if decision["measure"] == "replay" else 0,
-        "incidents": tot["incidents"] * INCIDENT_COST,
+        "incidents": counts["incidents"] * INCIDENT_COST,
     }
-    cash_change = round(revenue - sum(costs.values()))
 
-    stalls_over = max(0, tot["stalls"] - PERMIT_STALLS_PER_NIGHT * nights) if operate else 0
-    trust_change = TRUST_RECOVERY * (1 if s["city_trust"] < TRUST_START_TARGET else 0) \
-        - TRUST_PER_INCIDENT * tot["incidents"] - TRUST_PER_STALL_OVER * stalls_over
-    rating = RATING_BASE - RATING_PER_STALL * tot["stalls"] - (0 if operate else RATING_PAUSE) \
-        - 0.05 * tot["incidents"]
 
-    recall_true = n["recall"] if operate else None
-    stalls_per_night = n["stalls"] if operate else 0.0
-    permit = {
-        "operated": operate,
-        "recall_ok": None if not operate else recall_true >= PERMIT_RECALL - 1e-9,
-        "stalls_ok": stalls_per_night <= PERMIT_STALLS_PER_NIGHT + 1e-9,
-    }
+def _trust_and_rating(state: dict, counts: dict, nights: int, operate: bool) -> tuple:
+    """City trust change and rider rating. Close calls and stalls beyond the permit limit cost trust;
+    stalls, close calls and paused nights cost rating. Trust recovers a little in any quarter below target."""
+    stalls_over = max(0, counts["stalls"] - PERMIT_STALLS_PER_NIGHT * nights) if operate else 0
+    recovery = TRUST_RECOVERY * (1 if state["city_trust"] < TRUST_START_TARGET else 0)
+    trust_change = recovery - TRUST_PER_INCIDENT * counts["incidents"] - TRUST_PER_STALL_OVER * stalls_over
+    rating = RATING_BASE - RATING_PER_STALL * counts["stalls"] - (0 if operate else RATING_PAUSE) \
+        - RATING_PER_INCIDENT * counts["incidents"]
+    return trust_change, rating
+
+
+def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool, revenue: float,
+             costs: dict, trust_change: float, rating: float) -> dict:
+    """The quarter's results record. `counts` are true numbers; `measured` is what the student could see."""
     replay = decision["measure"] == "replay"
-    results = {
+    recall = n["recall"] if operate else None
+    stalls_per_night = n["stalls"] if operate else 0.0
+    return {
         "operated": operate,
-        "fog_nights": nights,
-        "counts": tot,                                    # true counts; fn is hidden unless replay review
+        "fog_nights": quarter["fog_nights"],
+        "counts": counts,
         "per_night": {k: round(n[k], 1) for k in ("hazards", "flags", "capacity", "stalls")},
-        "recall": round(recall_true, 3) if operate else None,
+        "recall": round(recall, 3) if operate else None,
         "precision": round(n["precision"], 3) if operate else None,
-        "measured": {"fn": tot["fn"] if replay else None, "recall": round(recall_true, 3) if (replay and operate) else None,
-                     "incidents": tot["incidents"]},
-        "permit": permit,
+        "measured": {"fn": counts["fn"] if replay else None,
+                     "recall": round(recall, 3) if (replay and operate) else None,
+                     "incidents": counts["incidents"]},
+        "permit": {
+            "operated": operate,
+            # Judged at the precision students see (95.0%), so a threshold shown as meeting the floor does.
+            "recall_ok": None if not operate else round(recall, 3) >= PERMIT_RECALL,
+            "stalls_ok": stalls_per_night <= PERMIT_STALLS_PER_NIGHT + 1e-9,
+        },
         "revenue": round(revenue),
         "costs": costs,
-        "cash_change": cash_change,
+        "cash_change": round(revenue - sum(costs.values())),
         "trust_change": round(trust_change, 1),
-        "rider_rating": round(max(1.0, min(5.0, rating)), 2),
+        "rider_rating": round(max(RATING_MIN, min(RATING_MAX, rating)), 2),
         "notes": [],
     }
 
-    notes = results["notes"]
+
+def _notes(state: dict, decision: dict, quarter: dict, n: dict, counts: dict, operate: bool,
+           team: int, active: float) -> list:
+    """Plain-language explanations of what drove the quarter, for the results screen."""
+    notes, nights = [], quarter["fog_nights"]
     if operate:
-        if n["stalls"] > 0.5:
-            notes.append(f"Your detector raised about {n['flags']:.0f} flags a fog night; your {team} operators can answer {n['capacity']:.0f}. "
+        if n["stalls"] > NOTE_STALL_FLOOR:
+            notes.append(f"Your detector raised about {n['flags']:.0f} flags a fog night; "
+                         f"your {team} operators can answer {n['capacity']:.0f}. "
                          f"The rest left cars stopped in their lanes: about {n['stalls']:.0f} stalls a night.")
         else:
-            notes.append(f"Your team answered every flag: about {n['flags']:.0f} a night against capacity for {n['capacity']:.0f}.")
-        if tot["incidents"]:
-            notes.append(f"{tot['incidents']} reported close call{'s' if tot['incidents'] > 1 else ''} with a pedestrian or cyclist the car never flagged.")
+            notes.append(f"Your team answered every flag: about {n['flags']:.0f} a night "
+                         f"against capacity for {n['capacity']:.0f}.")
+        if counts["incidents"]:
+            plural = "s" if counts["incidents"] > 1 else ""
+            notes.append(f"{counts['incidents']} reported close call{plural} "
+                         "with a pedestrian or cyclist the car never flagged.")
     else:
-        notes.append(f"You paused service on {nights} fog nights: about ${active * FOG_NIGHT_REVENUE_PER_CAR * nights / 1e6:.2f}M in fares lost, "
+        lost = active * FOG_NIGHT_REVENUE_PER_CAR * nights
+        notes.append(f"You paused service on {nights} fog nights: about ${lost / 1e6:.2f}M in fares lost, "
                      "and no fog footage to learn from.")
-    if s.get("retrofit"):
-        notes.append(f"A quarter of the fleet was in the shop for the lidar retrofit.")
+    if state.get("retrofit"):
+        notes.append("A quarter of the fleet was in the shop for the lidar retrofit.")
+    if decision["invest"] == "fog_data" and not operate:
+        notes.append("No fog footage this quarter, so there was nothing to label. The $300K was not spent.")
+    return notes
 
-    # State for next quarter
-    s["cash"] += cash_change
-    s["city_trust"] = round(max(0.0, min(100.0, s["city_trust"] + trust_change)), 1)
+
+def _next_state(state: dict, decision: dict, results: dict, trust_change: float, operate: bool, team: int) -> dict:
+    """The company going into next quarter. Upgrades bought now take effect then.
+    City trust moves by the unrounded change; the results show it rounded."""
+    s = dict(state)
+    invest, stack = decision["invest"], state["stack"]
+    s["cash"] += results["cash_change"]
+    s["city_trust"] = round(max(TRUST_MIN, min(TRUST_MAX, s["city_trust"] + trust_change)), 1)
     s["rider_rating"] = results["rider_rating"]
     s["team"] = team
     s["retrofit"] = False
     if invest == "fog_data" and operate:
-        s["fog_data"] = fog_data + 1
-    elif invest == "fog_data":
-        notes.append("No fog footage this quarter, so there was nothing to label. The $300K was not spent.")
+        s["fog_data"] = state["fog_data"] + 1
     if invest == "radar" and stack == "vision":
         s["stack"] = "hybrid"
     if invest == "lidar" and stack != "fusion":
         s["stack"] = "fusion"
         s["retrofit"] = True
-    return s, results
+    return s

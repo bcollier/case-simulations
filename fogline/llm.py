@@ -1,10 +1,13 @@
-"""One Claude Messages API call with a JSON-schema answer. Plain httpx (no SDK),
-the same pattern as Faculty Twin: small Vercel bundle, server-side fallbacks."""
+"""One Claude Messages API call with a JSON-schema answer.
+
+Plain httpx (no SDK), the same pattern as Faculty Twin: a small Vercel bundle and
+server-side model fallbacks. Every call is logged on the run with its tokens and
+estimated cost (fogline/usage.py), including calls that fail.
+"""
 import json
+import time
 
 import httpx
-
-import time
 
 from . import config, usage
 
@@ -21,22 +24,21 @@ def student_first(messages: list) -> list:
 
 
 class Unavailable(RuntimeError):
-    """No API key, or the model declined."""
+    """No API key, or the model declined. Callers fall back to an offline reply."""
 
 
-def json_call(system: str, messages: list, schema: dict, model: str, effort: str = "medium", max_tokens: int = 16000,
-              run: dict = None, purpose: str = "") -> dict:
-    """One call; logged on `run` with tokens and cost (also when it fails)."""
-    if not config.ANTHROPIC_API_KEY:
-        raise Unavailable("no ANTHROPIC_API_KEY")
-    started = time.time()
-    headers = {
+def _headers() -> dict:
+    return {
         "x-api-key": config.ANTHROPIC_API_KEY,
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "server-side-fallback-2026-07-01",
         "content-type": "application/json",
     }
-    body = {
+
+
+def _body(system: str, messages: list, schema: dict, model: str, effort: str, max_tokens: int) -> dict:
+    """The request: cached system prompt, structured JSON output, server-side fallback models."""
+    return {
         "model": model,
         "max_tokens": max_tokens,
         "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
@@ -44,6 +46,19 @@ def json_call(system: str, messages: list, schema: dict, model: str, effort: str
         "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema}},
         "fallbacks": "default",
     }
+
+
+def json_call(system: str, messages: list, schema: dict, model: str, effort: str = "medium", max_tokens: int = 16000,
+              run: dict = None, purpose: str = "") -> dict:
+    """Make one call and return the parsed JSON answer.
+
+    Logs the call on `run` (tokens, latency, cost), also when it fails.
+    Raises Unavailable with no API key or on a refusal; re-raises HTTP errors.
+    """
+    if not config.ANTHROPIC_API_KEY:
+        raise Unavailable("no ANTHROPIC_API_KEY")
+    started = time.time()
+    headers, body = _headers(), _body(system, messages, schema, model, effort, max_tokens)
     try:
         r = httpx.post(ANTHROPIC_URL, headers=headers, json=body, timeout=TIMEOUT)
         r.raise_for_status()
@@ -54,7 +69,8 @@ def json_call(system: str, messages: list, schema: dict, model: str, effort: str
     data = r.json()
     u = data.get("usage", {})
     usage.record(run, "anthropic", purpose, data.get("model", model), started, data.get("stop_reason", "ok"),
-                 usage.anthropic_cost(model, u), input_tokens=u.get("input_tokens", 0), output_tokens=u.get("output_tokens", 0),
+                 usage.anthropic_cost(model, u),
+                 input_tokens=u.get("input_tokens", 0), output_tokens=u.get("output_tokens", 0),
                  cache_read=u.get("cache_read_input_tokens", 0), cache_write=u.get("cache_creation_input_tokens", 0))
     if data.get("stop_reason") == "refusal":
         raise Unavailable("refusal")
