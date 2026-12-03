@@ -30,7 +30,7 @@ def main():
     html = urllib.request.urlopen(BASE + "/", timeout=30).read().decode()
     assert "The Fog Line" in html, "index.html not served"
     print("index page ok")
-    rid = call("/api/runs", {"andrew_id": "smoketest", "course": "smoke"})["id"]
+    rid = call("/api/runs", {"first_name": "Smoke", "last_name": "Test", "course": "smoke"})["id"]
     call(f"/api/runs/{rid}/phase", {"to": "pre"})
     call(f"/api/runs/{rid}/pre", {"answers": {}})
     call(f"/api/runs/{rid}/phase", {"to": "investigate"})

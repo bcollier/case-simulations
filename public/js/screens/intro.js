@@ -20,33 +20,47 @@ async function loadIntro() {
 
 /* ---------------------------------------------------------------- setup card */
 
-/** "Before we start": sound on or off, and type or talk. Sets defaults for the intro and every interview. */
+/** Line icons for the setup choices (stroke uses currentColor, so they follow the theme). */
+const SETUP_ICONS = {
+  sound: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h10l14-12v36L20 38H10z" fill="currentColor" opacity=".15"/><path d="M10 26h10l14-12v36L20 38H10z"/><path d="M42 24c4 4 4 12 0 16M48 18c8 8 8 20 0 28"/></svg>`,
+  quiet: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h10l14-12v36L20 38H10z" fill="currentColor" opacity=".15"/><path d="M10 26h10l14-12v36L20 38H10z"/><path d="M42 24l14 16M56 24L42 40"/></svg>`,
+  type: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="18" width="52" height="30" rx="5" fill="currentColor" opacity=".12"/><rect x="6" y="18" width="52" height="30" rx="5"/><path d="M14 27h4M24 27h4M34 27h4M44 27h6M14 35h4M24 35h4M34 35h4M44 35h6M20 42h24"/></svg>`,
+  talk: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="24" y="8" width="16" height="30" rx="8" fill="currentColor" opacity=".15"/><rect x="24" y="8" width="16" height="30" rx="8"/><path d="M16 30c0 9 7 16 16 16s16-7 16-16M32 46v10M24 56h16"/></svg>`,
+};
+
+/** A big, clear choice card: icon, title, one line, and an optional "Shhh" badge for quiet places. */
+const setupChoice = (group, value, icon, title, line, on, quiet = false) => `<button class="choice-card ${on ? "on" : ""}" data-group="${group}" data-v="${value}" aria-pressed="${on}">
+  ${quiet ? `<span class="shh" aria-hidden="true">Shhh</span>` : ""}<span class="choice-icon">${SETUP_ICONS[icon]}</span>
+  <b>${title}</b><small>${line}</small></button>`;
+
+/** "Before we start": can you play sound, and do you want to type or talk? Sets defaults for the intro and every interview. */
 function soundCheck() {
   header("story");
   let sound = true, talk = false;
   $("#main").innerHTML = `<section class="intro setup"><div class="fogA"></div><div class="fogB"></div>
     <div class="setup-card">
-      <img class="setup-icon" src="/img/icon-team.svg" alt="">
       <h2>Before we start</h2>
-      <p>This game is best played with <b>sound on</b>. Your boss and your team talk to you, so <b>headphones</b> are a good idea.</p>
-      <div class="setup-q">Sound</div>
-      <div class="tiles two" id="snd">
-        <button class="tile on" data-v="on"><b>Sound on</b><small>Hear the characters' voices, with captions.</small></button>
-        <button class="tile" data-v="off"><b>Sound off</b><small>Captions only.</small></button></div>
-      <div class="setup-q">When you talk to people in the game</div>
-      <div class="tiles two" id="mode">
-        <button class="tile on" data-v="type"><b>I'll type</b><small>Good for a library or anywhere quiet.</small></button>
-        <button class="tile" data-v="talk"><b>I'll talk out loud</b><small>Uses your microphone. Your words appear as text.</small></button></div>
-      <p class="small muted" style="margin-top:10px">You can switch any time inside a conversation.</p>
+      <p>Your boss and your team <b>talk to you</b> in this game. It's best with sound on and headphones, but you can play anywhere.</p>
+      <div class="setup-q">Can you play sound where you are?</div>
+      <div class="choice-row">
+        ${setupChoice("sound", "on", "sound", "Yes, sound on", "Hear every character's voice, with captions.", true)}
+        ${setupChoice("sound", "off", "quiet", "No, I'm somewhere quiet", "Library, café or shared space? Read captions instead.", false, true)}
+      </div>
+      <div class="setup-q">How do you want to talk to the characters?</div>
+      <div class="choice-row">
+        ${setupChoice("mode", "type", "type", "Type my questions", "Quiet and private. Best in a library or anywhere you can't talk.", true, true)}
+        ${setupChoice("mode", "talk", "talk", "Speak out loud", "Uses your microphone. Your words appear as text.", false)}
+      </div>
+      <p class="small muted" style="margin-top:12px">You can change both any time inside a conversation.</p>
       <div class="foot"><span></span><button class="btn" id="go">Start</button></div>
     </div></section>`;
-  const pick = (id, set) => $$(`#${id} .tile`).forEach((tile) => tile.onclick = () => {
-    $$(`#${id} .tile`).forEach((x) => x.classList.remove("on"));
-    tile.classList.add("on");
-    set(tile.dataset.v);
+  $$(".choice-card").forEach((card) => card.onclick = () => {
+    $$(`.choice-card[data-group="${card.dataset.group}"]`).forEach((c) => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); });
+    card.classList.add("on");
+    card.setAttribute("aria-pressed", "true");
+    if (card.dataset.group === "sound") sound = card.dataset.v === "on";
+    else talk = card.dataset.v === "talk";
   });
-  pick("snd", (v) => { sound = v === "on"; });
-  pick("mode", (v) => { talk = v === "talk"; });
   $("#go").onclick = () => {
     voiceMode = talk ? "talk" : sound ? "listen" : "text";
     saveSetting("fog_mode", voiceMode);
@@ -55,10 +69,6 @@ function soundCheck() {
     story();   // this click counts as the user gesture browsers require before audio can play
   };
 }
-
-
-
-
 
 /* ---------------------------------------------------------------- narrated intro */
 

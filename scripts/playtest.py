@@ -40,7 +40,7 @@ def strategy(rng: random.Random, n: int) -> dict:
         "pause": [rng.random() < 0.12 for _ in range(4)],
         "measure": rng.choice(["incidents", "replay", "mixed"]),
         "interviews": rng.sample(["marco", "dana", "ingrid", "kenji", "priya"], k=rng.randint(0, 4)),
-        "name": f"playtest{n:02d}",
+        "name": f"Tester {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(n - 1) % 26]}",
     }
 
 
@@ -56,7 +56,7 @@ QUESTIONS = {
 def play(rng: random.Random, n: int) -> dict:
     """Play one full game; return the final screen, the full run, and the strategy."""
     plan = strategy(rng, n)
-    rid = call("/api/runs", {"andrew_id": plan["name"], "course": "playtest"})["id"]
+    rid = call("/api/runs", {"first_name": "Player", "last_name": plan["name"], "course": "playtest"})["id"]
     call(f"/api/runs/{rid}/phase", {"to": "pre"})
     call(f"/api/runs/{rid}/pre", {"answers": {"q2": rng.randint(0, 3), "q4": rng.randint(0, 3)}})
     call(f"/api/runs/{rid}/phase", {"to": "investigate"})
@@ -101,7 +101,7 @@ def check(game: dict) -> list:
         expect(f["audit"]["outcome"] == "clear_only", "pausing in Q4 means clear weather only")
     expect(set(f["objectives"]) == {"1", "2", "3", "4", "5"} and set(f["objectives"].values()) <= {"shown", "partly", "not yet"}, "objectives 1-5")
     expect(f["code"].startswith("FOG-") and len(f["code"]) == 11, "completion code format")
-    expect(f["andrew_id"] == game["plan"]["name"], "Andrew ID on the final screen")
+    expect(f["student"] == f"Player {game['plan']['name']}", "student name on the final screen")
     expect(0 <= f["facts_found"] <= f["facts_total"], "facts found within total")
     expect(1.0 <= f["state"]["rider_rating"] <= 5.0 and 0 <= f["state"]["city_trust"] <= 100, "rating and trust in range")
     return fails

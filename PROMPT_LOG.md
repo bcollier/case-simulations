@@ -833,6 +833,30 @@ each of the characters should great the user when they click interview, so recor
 
 **What came back:** Claude wrote three greetings per character (and for Sam), in each one's voice and personality, recorded all 18 once with ElevenLabs, and saved them with the site. The first time I open an interview, the character speaks first with one of them, chosen at random, and asks what I'm working on. Greetings never give away a fact.
 
+### 87. Wed 2026-12-02: names or class codes instead of Andrew IDs
+
+```
+change it back to First and Last Name instead of Andrew ID. I don't want worries about FERPA if andrew id . also add the option of using a code given by the instructor (so have an option to send a code to each student that pre-fills in the ID and course). That way student names or Andrew ID's are not used, professors generate a list of code for a class of students then the invite goes to email and that is a unique login for that student
+```
+
+**What came back:** Sign-in now asks for first and last name, or a class code. On the instructor screen I enter a course and class size and get one code and invite link per student (with a CSV for a mail merge). A link like /?code=45884-07-K3PX fills in the code and course, and the same code always resumes that student's game, so it works as their login. Codes are signed with FOG_CODE_SECRET, so they can't be guessed and need no database; I keep the list of who has which code, and the app never stores a name for code users. The app doesn't send the emails; I send them from my own mail.
+
+### 88. Wed 2026-12-02: request an invitation
+
+```
+also add a "request an invitation to play the simulation" page where you can enter email
+```
+
+**What came back:** A new page, /request.html, linked from the welcome screen, takes an email plus optional name, role, organization and note (with a hidden honeypot field against bots). Requests appear on the instructor screen; "Approve and email" creates a personal GUEST code and opens a drafted invitation in my own email program.
+
+### 89. Wed 2026-12-02: make the type-or-talk choice clear
+
+```
+for this screen make the second choice clearer with a visual icon, shhhhh or something, if you are in a quiet place and would prefer to type rather than talk in this game, ..... etc. make the choice clear
+```
+
+**What came back:** The setup card now asks two plain questions ("Can you play sound where you are?" and "How do you want to talk to the characters?") with big icon cards: a speaker, a muted speaker, a keyboard and a microphone, a check mark on the chosen card, and a "Shhh" badge on the quiet options.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

@@ -17,7 +17,7 @@ def decision(**overrides) -> dict:
 
 def new_run(**overrides) -> dict:
     """A run dict as the API creates it, before any quarter is played."""
-    run = {"id": "0" * 32, "andrew_id": "tester", "course": "45-884", "started": 0.0, "phase": "quarter",
+    run = {"id": "0" * 32, "student": "Tess Tester", "course": "45-884", "started": 0.0, "phase": "quarter",
            "state": copy.deepcopy(START_STATE), "quarters": [], "evidence": {}, "plan": None,
            "notebook": [], "chats": {}, "pre": None, "post": None}
     run.update(overrides)

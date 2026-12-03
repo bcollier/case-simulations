@@ -7,16 +7,17 @@ import io
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel, Field
 
-from .. import characters, config, debrief, scoring, store, usage
-from ..views import completion_code
+from .. import characters, config, debrief, roster, scoring, store, usage
+from ..views import completion_code, student_label
 from .common import get_run
 
 router = APIRouter()
 
 OK_STATUSES = ("ok", "end_turn", "max_tokens", "refusal")   # API call outcomes that aren't errors
 RECENT_CALLS = 150
-CSV_HEADER = ["run_id", "andrew_id", "course", "phase", "plan", "facts_found", "permit_outcome", "final_cash", "final_rating",
+CSV_HEADER = ["run_id", "student", "class_code", "course", "phase", "plan", "facts_found", "permit_outcome", "final_cash", "final_rating",
               "replay_quarters", "unflagged_true", "stalls", "pre_total", "post_total", "G1", "G2", "G3", "G4", "rubric_avg",
               "completion_code", "api_calls", "api_cost_usd"]
 
@@ -34,8 +35,8 @@ def run_cost(run: dict) -> float:
 
 
 def _current_runs() -> list:
-    """Runs from the current design (runs from before the redesign have no Andrew ID)."""
-    return [r for r in store.all_runs() if "andrew_id" in r]
+    """Runs from the current design (runs from before the redesign have neither a student label nor an Andrew ID)."""
+    return [r for r in store.all_runs() if "student" in r or "andrew_id" in r]
 
 
 # ---------------------------------------------------------------------------
@@ -63,7 +64,7 @@ def _cost_by_purpose(calls: list) -> list:
 def _run_row(r: dict) -> dict:
     """One line of the runs table."""
     ended = r.get("finished") or r.get("updated") or r.get("started", 0)
-    return {"id": r["id"], "andrew_id": r.get("andrew_id"), "course": r.get("course"), "phase": r.get("phase"),
+    return {"id": r["id"], "student": student_label(r), "course": r.get("course"), "phase": r.get("phase"),
             "started": r.get("started"), "minutes": round((ended - r.get("started", 0)) / 60),
             "quarters": len(r.get("quarters", [])), "facts": len(r.get("notebook", [])),
             "permit": (r.get("audit") or {}).get("label", ""), "calls": len(r.get("api_log", [])), "cost": run_cost(r)}
@@ -93,7 +94,7 @@ def admin_run(run_id: str, request: Request):
     require_admin(request)
     run = get_run(run_id)
     deb = run.get("debrief") or {}
-    return {"id": run["id"], "andrew_id": run.get("andrew_id"), "course": run.get("course"), "phase": run.get("phase"),
+    return {"id": run["id"], "student": student_label(run), "course": run.get("course"), "phase": run.get("phase"),
             "plan": run.get("plan"), "evidence": run.get("evidence"), "notebook": characters.notebook_entries(run),
             "chats": {characters.BY_ID[c]["name"]: t for c, t in run.get("chats", {}).items() if c in characters.BY_ID},
             "mentor": run.get("mentor", []), "debrief": deb.get("turns", []),
@@ -109,7 +110,7 @@ def _csv_row(run: dict) -> list:
     qs = run.get("quarters", [])
     measures = scoring.objective_status(run, debrief.rubric_average(run))["measures"] if qs else {}
     counts = [q["results"].get("counts") or {} for q in qs]
-    return [run["id"], run.get("andrew_id", run.get("name", "")), run.get("course"), run.get("phase"),
+    return [run["id"], student_label(run), run.get("class_code", ""), run.get("course"), run.get("phase"),
             (run.get("plan") or {}).get("choice", ""), len(run.get("notebook", [])),
             (run.get("audit") or {}).get("outcome", ""), run["state"].get("cash"), run["state"].get("rider_rating"),
             sum(1 for q in qs if q["decision"].get("measure") == "replay"),
@@ -127,7 +128,28 @@ def export(request: Request, key: str = ""):
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(CSV_HEADER)
-    for run in store.all_runs():
-        if "andrew_id" in run:
-            writer.writerow(_csv_row(run))
+    for run in _current_runs():
+        writer.writerow(_csv_row(run))
     return out.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# Class codes
+# ---------------------------------------------------------------------------
+
+class CodeRequest(BaseModel):
+    course: str = Field(..., min_length=1, max_length=20)
+    count: int = Field(..., ge=1, le=roster.MAX_CLASS_SIZE)
+
+
+@router.post("/api/admin/codes")
+def make_codes(body: CodeRequest, request: Request):
+    """One code and invite link per student. The instructor keeps the list of who gets which code."""
+    require_admin(request)
+    try:
+        codes = roster.class_codes(body.course, body.count)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    base = str(request.base_url).rstrip("/")
+    return {"course": roster.course_slug(body.course),
+            "codes": [{"seat": n, "code": c, "link": f"{base}/?code={c}"} for n, c in enumerate(codes, 1)]}

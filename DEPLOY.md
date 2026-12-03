@@ -19,7 +19,7 @@ Same setup as Faculty Twin and Slide Finder: Vercel imports the GitHub repo and 
 | `ANTHROPIC_API_KEY` | your Anthropic key (board debrief, character interviews, mentor) |
 | `SUPABASE_URL` | Project URL from step 1 |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key from step 1 |
-| `FOG_CODE_SECRET` | any long random string (signs completion codes) |
+| `FOG_CODE_SECRET` | any long random string (signs completion codes and class codes; keep it stable, because changing it invalidates codes you've handed out) |
 | `FOG_ADMIN_KEY` | any long random string (unlocks the instructor dashboard and CSV) |
 | `FOG_MODEL` | `claude-opus-5-5` |
 | `ELEVENLABS_API_KEY` | your ElevenLabs key (character voices and speech-to-text) |
