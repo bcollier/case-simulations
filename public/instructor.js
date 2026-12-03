@@ -25,6 +25,7 @@ async function show() {
         <span><button class="btn small ghost" id="refresh">Refresh</button> <button class="btn small" id="csv">Download class CSV</button></span></div></div>
       <div class="card"><h3>Cost by purpose</h3><table class="audit"><tr><th>Vendor</th><th>Purpose</th><th>Model</th><th>Calls</th><th>Errors</th><th>Tokens in / out</th><th>Characters</th><th>Avg time</th><th>Cost</th></tr>
         ${d.by_purpose.map((b) => `<tr><td>${esc(b.vendor)}</td><td>${esc(b.purpose)}</td><td>${esc(b.model)}</td><td>${b.calls}</td><td>${b.errors || ""}</td><td>${b.input_tokens.toLocaleString()} / ${b.output_tokens.toLocaleString()}</td><td>${b.characters ? b.characters.toLocaleString() : ""}</td><td>${(b.avg_ms / 1000).toFixed(1)}s</td><td><b>${usd(b.cost)}</b></td></tr>`).join("") || `<tr><td colspan="9" class="muted">No calls yet.</td></tr>`}</table></div>
+      <div class="card" id="access"><h3>Who can play, and spending</h3><div id="accessBody" class="small muted">Loading…</div></div>
       <div class="card" id="models"><h3>AI models</h3><div id="modelsBody" class="small muted">Loading…</div></div>
       <div class="card" id="prompts"><h3>Characters and prompts</h3><p class="small muted">Everything each AI is told, read-only. Click a name to open it.</p><div id="promptsBody" class="small muted">Loading…</div></div>
       ${codesCard()}
@@ -39,6 +40,7 @@ async function show() {
   loadInvites();
   loadModels();
   loadPrompts();
+  loadAccess();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
     const r = await fetch("/api/admin/export.csv", { headers: { "X-Admin-Key": KEY } });
@@ -176,4 +178,36 @@ async function loadPrompts() {
          <h4>Recorded greetings</h4>${list(d.mentor.greetings)}<p class="muted">${esc(d.mentor.note)}</p>${pre(d.mentor.prompt)}</details>`
     + `<details class="pcard"><summary><b>The board</b> · debrief and scoring (${esc(d.models.debrief_model)})</summary>
          <p class="muted">${esc(d.board.note)}</p>${pre(d.board.prompt)}</details>`;
+}
+
+
+/* ---------------------------------------------------------------- who can play, and the daily spending limit */
+
+async function loadAccess() {
+  const r = await fetch("/api/admin/access", { headers: { "X-Admin-Key": KEY } });
+  drawAccess(await r.json());
+}
+
+function drawAccess(a) {
+  const body = $("#accessBody");
+  body.classList.remove("muted");
+  body.innerHTML = `
+    <label class="toggle"><input type="checkbox" id="codesOnly" ${a.codes_only ? "checked" : ""}>
+      <span><b>Invite-only: only class codes can start a game.</b> Name sign-in is turned off, so strangers who find the link can't play.
+      Make codes in the Class codes card below; a code's link signs that person straight in (good for a TA).</span></label>
+    <div class="budget-row"><label for="budget"><b>Daily AI spending limit</b></label>
+      <span>$<input id="budget" type="number" min="0" step="5" value="${a.daily_budget}"></span>
+      <button class="btn small" id="saveBudget">Save</button>
+      <span>Spent today: <b>${usd(a.spent_today)}</b>${a.paused ? ' · <span class="chip bad">Paused until midnight</span>' : ""}</span></div>
+    <p class="muted" style="margin-top:6px">When today's spending reaches the limit, characters, Sam and the board switch to short scripted replies and voice pauses until midnight (Pittsburgh time). The game keeps working. 0 means no limit.</p>
+    <div id="accessSaved" class="small" style="color:var(--teal-ink)"></div>`;
+  const save = async (change) => {
+    const r = await fetch("/api/admin/access", { method: "POST", headers: { "X-Admin-Key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(change) });
+    const d = await r.json();
+    if (!r.ok) { $("#accessSaved").textContent = d.detail || "Couldn't save."; return; }
+    drawAccess(d);
+    $("#accessSaved").textContent = "Saved. Applies to everyone within about a minute.";
+  };
+  $("#codesOnly").onchange = (e) => save({ codes_only: e.target.checked });
+  $("#saveBudget").onclick = () => save({ daily_budget: Number($("#budget").value) });
 }

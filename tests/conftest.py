@@ -30,3 +30,12 @@ def client():
     from fastapi.testclient import TestClient
     from fogline.app import app
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def open_signup_and_no_budget(monkeypatch):
+    """Most tests sign in by name and make AI calls; the access tests turn the rules on themselves."""
+    from fogline import budget
+    monkeypatch.setattr(config, "CODES_ONLY", False)
+    monkeypatch.setattr(config, "DAILY_BUDGET", 0.0)
+    budget.clear_cache()

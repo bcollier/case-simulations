@@ -1,9 +1,10 @@
 """Helpers shared by every route module."""
+import hmac
 import re
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
-from .. import store
+from .. import config, store
 
 RUN_ID = re.compile(r"[0-9a-f]{32}")
 
@@ -16,3 +17,9 @@ def get_run(run_id: str) -> dict:
     if not run:
         raise HTTPException(404, "Run not found")
     return run
+
+
+def is_admin(request: Request, key: str = "") -> bool:
+    """True when the request carries the instructor's admin key. With no key configured, nobody is admin."""
+    given = request.headers.get("x-admin-key") or key
+    return bool(config.ADMIN_KEY) and hmac.compare_digest(given.encode(), config.ADMIN_KEY.encode())

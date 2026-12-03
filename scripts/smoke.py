@@ -7,6 +7,7 @@ stops before the board debrief. With --ai it runs two interviews, one mentor
 question and the full debrief (roughly $0.30-0.50). Standard library only.
 """
 import json
+import os
 import sys
 import urllib.request
 
@@ -18,7 +19,7 @@ def call(path: str, body: dict = None) -> dict:
     """GET (no body) or POST JSON to the deployment; returns the parsed JSON."""
     req = urllib.request.Request(BASE + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", "X-Admin-Key": os.environ.get("FOG_ADMIN_KEY", "")})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())
 

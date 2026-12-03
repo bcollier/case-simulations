@@ -12,7 +12,7 @@ import time
 
 import httpx
 
-from . import config, settings, usage
+from . import budget, config, settings, usage
 
 TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
@@ -28,8 +28,8 @@ class SpeechError(RuntimeError):
 
 
 def available() -> bool:
-    """True when an ElevenLabs key is configured."""
-    return bool(config.ELEVENLABS_API_KEY)
+    """True when an ElevenLabs key is configured and today's spending limit isn't reached."""
+    return bool(config.ELEVENLABS_API_KEY) and budget.allowed()
 
 
 def _extension(content_type: str) -> str:
