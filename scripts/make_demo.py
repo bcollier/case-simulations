@@ -28,8 +28,7 @@ SCALE = 1.25                             # ...captured at 1920 x 1080
 FPS = 30
 XFADE = 0.6
 # Playback speed per clip, so about 90 seconds of play fit (typing and waiting are sped up most).
-SPEED = {"01-title": 1.3, "02-intro": 1.2, "03-practice": 1.5, "04-interview": 1.4, "05-evidence": 1.4,
-         "06-decision": 1.8, "07-debrief": 1.3}
+SPEED = {"01-title": 1.3, "04-interview": 1.4, "05-evidence": 1.4, "06-decision": 2.0, "07-debrief": 1.3}   # voiced clips: 1.0
 
 OVERLAY_JS = r"""
 (() => {
@@ -75,6 +74,7 @@ class Recorder:
     def __init__(self, page, cdp, root: Path):
         self.page, self.cdp, self.root = page, cdp, root
         self.frames, self.dir, self.paused_at, self.offset, self.started = [], None, None, 0.0, 0.0
+        self.events = []   # (clip time, audio file) for the soundtrack
         cdp.on("Page.screencastFrame", lambda p: asyncio.ensure_future(self._frame(p)))
 
     async def _frame(self, p):
@@ -93,7 +93,7 @@ class Recorder:
         self.dir = self.root / name
         shutil.rmtree(self.dir, ignore_errors=True)
         self.dir.mkdir(parents=True)
-        self.frames, self.offset, self.paused_at, self.started = [], 0.0, None, time.time()
+        self.frames, self.offset, self.paused_at, self.started, self.events = [], 0.0, None, time.time(), []
         await self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": 1920, "maxHeight": 1080, "everyNthFrame": 1})
         await self.nudge()
 
@@ -102,6 +102,11 @@ class Recorder:
         await self.page.evaluate("""(() => { const c = document.getElementById('demo-cursor'); if (!c) return;
             c.style.transition = 'none'; c.style.left = (parseFloat(c.style.left || 0) + (c.dataset.n = c.dataset.n === '1' ? '' : '1') ? 1 : -1) + 'px';
             c.offsetWidth; c.style.transition = ''; })()""")
+
+    def mark(self, audio: str):
+        """Note that `audio` starts playing now (in clip time), for the soundtrack."""
+        now = self.paused_at if self.paused_at is not None else time.time()
+        self.events.append((now - self.offset - self.started, audio))
 
     def pause(self):
         self.paused_at = time.time()
@@ -115,7 +120,8 @@ class Recorder:
     async def stop(self) -> dict:
         end = time.time() - self.offset
         await self.cdp.send("Page.stopScreencast")
-        clip = {"name": self.dir.name, "frames": [(t - self.started, str(p)) for t, p in self.frames], "end": end - self.started}
+        clip = {"name": self.dir.name, "frames": [(t - self.started, str(p)) for t, p in self.frames], "end": end - self.started,
+                "events": self.events}
         (self.dir / "clip.json").write_text(json.dumps(clip))
         self.dir = None
         return clip
@@ -199,6 +205,28 @@ class Demo:
         await self.rec.resume()
 
 
+HOOK_JINGLE = """(() => { if (window.__jingleHook) return; window.__jingles = 0; const play = window.playJingle;
+  window.playJingle = function () { window.__jingles++; return play.apply(this, arguments); }; window.__jingleHook = true; })()"""
+
+
+async def watch(d: "Demo", expr: str, stop: asyncio.Event):
+    """Poll a page expression that names the audio now playing; mark each change for the soundtrack.
+    The expression returns an audio file stem (e.g. 'intro-0'), 'jingle:<n>', or '' for silence."""
+    last = None
+    while not stop.is_set():
+        try:
+            now = await d.page.evaluate(expr)
+        except Exception:
+            now = last
+        if now != last:
+            for item in (now or "").split("|"):
+                first_jingle_reading = last is None and item.startswith("jingle:")
+                if item and item not in (last or "").split("|") and not first_jingle_reading:
+                    d.rec.mark(item.split(":")[0])
+            last = now
+        await asyncio.sleep(0.08)
+
+
 def api(base: str, path: str, body=None, admin: str = "") -> dict:
     req = urllib.request.Request(base + path, method="GET" if body is None else "POST",
                                  data=None if body is None else json.dumps(body).encode(),
@@ -232,55 +260,61 @@ async def clip_title(d: Demo, a):
 
 
 async def clip_intro(d: Demo, a):
-    """Ingrid's narrated introduction, with captions."""
+    """Ingrid's narrated introduction: her first scene in full, with captions and her recorded voice."""
     await d.page.wait_for_selector("#slide", timeout=20000)
+    await d.page.wait_for_timeout(600)
+    if await d.page.locator("#tap:visible").count():
+        await d.page.click("#tapbtn")
+    stop = asyncio.Event()
+    await d.page.click("#chips li:nth-child(1) button", force=True)   # restart scene 1 so the voice lines up
     await d.rec.start("02-intro")
+    d.rec.mark("intro-0")
     await d.caption("The beginning", "Your new boss explains the job")
-    await d.wait(5.0)
+    await d.wait(3.2)
     await d.caption("")
-    await d.click("#next")
-    await d.wait(4.2)
-    await d.click("#next")
-    await d.wait(3.8)
+    await d.page.wait_for_function("document.querySelector('#chips li:nth-child(2)').className === 'now'", timeout=30000)
+    await d.wait(0.4)
     clip = await d.rec.stop()
     await d.page.click("#skip")
     return clip
 
 
 async def clip_practice(d: Demo, a):
-    """The practice round: Sam narrates; the student meets the safety rule, then staffs for it (confetti both times).
-    Capture pauses while Sam talks between the steps."""
+    """The practice round: Sam explains the city's rule (in his voice); the student meets it, then staffs for it.
+    Each celebration plays the jingle. Capture pauses while Sam explains the step in between."""
     if await d.page.locator("#submit").count():          # the warm-up questions: answer them off camera
         run = await d.page.evaluate("V.id")
         api(a.local, f"/api/runs/{run}/pre", {"answers": {}})
         await d.page.evaluate("(async () => { V = await api('/api/runs/' + V.id); route(); })()")
     await d.page.wait_for_selector("#t", timeout=20000)
     await d.page.wait_for_function("typeof COACH !== 'undefined' && COACH && COACH.i === 0", timeout=20000)
-    await d.rec.start("03-practice")
-    await d.caption("Practice round", "Sam, your mentor, walks you through one foggy night")
-    await d.wait(3.4)
-    await d.caption("")
-    d.rec.pause()
+    await d.page.evaluate(HOOK_JINGLE)
     await d.page.evaluate("goStep(1)")
     await d.page.evaluate("window.scrollTo(0, 0)")
-    await d.wait(0.8)
-    await d.rec.resume()
-    await d.wait(1.6)
+    await d.rec.start("03-practice")
+    stop = asyncio.Event()
+    watcher = asyncio.ensure_future(watch(d, """(COACH ? 'tour-practice-' + COACH.steps[COACH.i].id : '') + '|jingle:' + window.__jingles""", stop))
+    await d.caption("Practice round", "Sam, your mentor, walks you through one foggy night")
+    await d.wait(3.0)
+    await d.caption("")
+    await d.wait(3.6)
     t95 = await d.page.evaluate("""(() => { const team = Number(document.querySelector('#team').textContent);
         let t = 1; while (t > 0 && practiceNight(PRACTICE.cameras, t, team, PRACTICE.capacityPerOperator).recall < 0.955) t -= 0.005; return t; })()""")
     await d.slide("#t", t95, seconds=2.0)
-    await d.wait(3.0)                                      # celebration
+    await d.wait(3.2)                                      # celebration
     d.rec.pause()
     await d.page.evaluate("goStep(3)")
-    await d.wait(0.8)
+    await d.wait(0.6)
     await d.rec.resume()
-    await d.wait(1.2)
+    await d.wait(6.5)                                      # Sam: "One fix is more operators..."
     need = await d.page.evaluate("""(() => { let n = Number(document.querySelector('#team').textContent);
         const t = Number(document.querySelector('#t').value);
         let k = 0; while (practiceNight(PRACTICE.cameras, t, n + k, PRACTICE.capacityPerOperator).stalls > 10 && k < 12) k++; return k; })()""")
     for _ in range(need):
         await d.click("#plus", 0.3)
     await d.wait(3.0)                                      # celebration
+    stop.set()
+    await watcher
     return await d.rec.stop()
 
 
@@ -617,24 +651,28 @@ def ffmpeg() -> str:
 
 
 def clip_to_mp4(clip_dir: Path) -> tuple:
-    """Frames with timestamps -> a constant 30 fps 1920x1080 clip. Returns (path, seconds)."""
+    """Frames with timestamps -> a constant 30 fps 1920x1080 clip, played at the clip's speed. Returns (path, seconds).
+
+    The capture's frame times are irregular (about 50 a second while the page moves, none while it's still).
+    Each output frame shows the latest capture at its moment. (ffmpeg's concat of single images rounds every
+    duration up to 1/25 s, which stretched clips, so the sequence is built here instead.)"""
+    import bisect
+    import tempfile
     clip = json.loads((clip_dir / "clip.json").read_text())
-    frames = clip["frames"]
-    lines = ["ffconcat version 1.0"]
-    frames = [(t, str(Path(p).resolve())) for t, p in frames]
-    for i, (t, path) in enumerate(frames):
-        nxt = frames[i + 1][0] if i + 1 < len(frames) else clip["end"]
-        start = 0.0 if i == 0 else t
-        lines += [f"file '{path}'", f"duration {max(nxt - start, 1 / FPS):.4f}"]
-    lines.append(f"file '{frames[-1][1]}'")
-    listing = clip_dir / "frames.ffconcat"
-    listing.write_text("\n".join(lines) + "\n")
-    out = clip_dir.parent / f"{clip_dir.name}.mp4"
+    times = [t for t, _ in clip["frames"]]
+    paths = [str(Path(p).resolve()) for _, p in clip["frames"]]
     speed = SPEED.get(clip_dir.name, 1.0)
-    subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
-                    "-vf", f"setpts=PTS/{speed},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,fps={FPS},format=yuv420p",
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", str(out)], check=True)
-    return out, clip["end"] / speed
+    seconds = clip["end"] / speed
+    seq = Path(tempfile.mkdtemp(prefix=f"fog-{clip_dir.name}-"))
+    for k in range(max(1, round(seconds * FPS))):
+        i = max(0, bisect.bisect_right(times, k * speed / FPS) - 1)
+        os.symlink(paths[i], seq / f"{k:05d}.jpg")
+    out = clip_dir.parent / f"{clip_dir.name}.mp4"
+    subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(seq / "%05d.jpg"),
+                    "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-r", str(FPS), str(out)], check=True)
+    shutil.rmtree(seq, ignore_errors=True)
+    return out, seconds
 
 
 def card_mp4(root: Path, name: str, html: str, seconds: float) -> tuple:
@@ -682,6 +720,75 @@ background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.55)),url('{bg}') ce
 <body><div class="box"><div class="bar"></div><h1>{title}</h1><div class="sub">{sub}</div><p>{body}</p></div></body></html>"""
 
 
+def jingle_wav(path: Path):
+    """The game's celebration jingle (celebrate.js: C5 E5 G5 C6 triangle-wave arpeggio), as a WAV file."""
+    import math
+    import struct
+    import wave
+    rate, notes = 44100, [523.25, 659.25, 783.99, 1046.5]
+    n = int(rate * 1.0)
+    buf = [0.0] * n
+    for i, f in enumerate(notes):
+        start, length = int(rate * (0.02 + i * 0.09)), (0.6 if i == len(notes) - 1 else 0.22)
+        for k in range(int(rate * 0.7)):
+            t = k / rate
+            env = min(1, t / 0.02) * (0.22 * (0.0001 / 0.22) ** max(0, (t - 0.02) / (length - 0.02)) if t > 0.02 else 0.22 * t / 0.02)
+            tri = 2 / math.pi * math.asin(math.sin(2 * math.pi * f * t))
+            if start + k < n:
+                buf[start + k] += env * tri
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, v)) * 32000)) for v in buf))
+
+
+def media_seconds(path: Path) -> float:
+    out = subprocess.run([ffmpeg(), "-i", str(path)], capture_output=True, text=True).stderr
+    h, m, sec = out.split("Duration: ")[1].split(",")[0].split(":")
+    return int(h) * 3600 + int(m) * 60 + float(sec)
+
+
+def soundtrack(root: Path, timeline: list, video: Path, out: Path):
+    """Place each clip's recorded voices and jingles at their moment in the edit, then mux with the video."""
+    audio_dir = Path(__file__).resolve().parent.parent / "public" / "audio"
+    jingle = root / "jingle.wav"
+    jingle_wav(jingle)
+    cues = []   # (start, max length, file, volume)
+    for name, start, end in timeline:
+        info = root / name / "clip.json"
+        if not info.exists():
+            continue
+        clip = json.loads(info.read_text())
+        speed = SPEED.get(name, 1.0)
+        events = sorted(clip.get("events", []))
+        voices = [(t, f) for t, f in events if f != "jingle"]
+        for t, f in events:
+            at = start + t / speed
+            if f == "jingle":
+                cues.append((at, 1.0, jingle, 0.9))
+                continue
+            nxt = [u for u, _ in voices if u > t]
+            limit = min((nxt[0] - t) / speed if nxt else 1e9, end - at - 0.2)
+            path = audio_dir / f"{f}.mp3"
+            if path.exists() and limit > 0.3:
+                cues.append((at, min(limit, media_seconds(path)), path, 1.0))
+    if not cues:
+        shutil.copy(video, out)
+        return
+    args = [ffmpeg(), "-y", "-loglevel", "error", "-i", str(video)]
+    parts = []
+    for i, (at, length, path, vol) in enumerate(cues):
+        args += ["-i", str(path)]
+        ms = int(at * 1000)
+        parts.append(f"[{i + 1}:a]atrim=0:{length:.3f},afade=t=out:st={max(0, length - 0.25):.3f}:d=0.25,volume={vol},"
+                     f"aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{i}]")
+    mix = "".join(f"[a{i}]" for i in range(len(cues)))
+    parts.append(f"{mix}amix=inputs={len(cues)}:normalize=0,apad[aout]")
+    args += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+             "-shortest", "-movflags", "+faststart", str(out)]
+    subprocess.run(args, check=True)
+    print(f"soundtrack: {len(cues)} cues")
+
+
 def edit(a):
     root = Path(a.frames).resolve()
     photo = Path(__file__).resolve().parent.parent / "public/img/photo/bridge.jpg"
@@ -702,7 +809,9 @@ def edit(a):
     transitions = ["fade", "smoothleft", "smoothleft", "fadeblack", "circleopen", "smoothleft", "fadeblack",
                    "smoothleft", "smoothleft", "fadeblack", "fade", "circleopen", "fadeblack"]
     out = Path(os.path.expanduser(a.out))
-    assemble(parts, transitions, out)
+    silent = root / "silent.mp4"
+    assemble(parts, transitions, silent)
+    soundtrack(root, timeline, silent, out)
     total = sum(s for _, s in parts) - XFADE * (len(parts) - 1)
     print(f"wrote {out} ({total:.1f}s)")
 
