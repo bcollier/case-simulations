@@ -115,6 +115,8 @@ async function boot() {
   const id = new URLSearchParams(location.search).get("run") || loadId();
   if (id) { try { V = await api(`/api/runs/${id}`); } catch (e) { V = null; } }
   $("#peopleBtn").onclick = () => openDrawer({ kind: "people" });
+  $("#saveBtn").onclick = openSaveBox;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#savebox").hidden) closeSaveBox(); });
   $("#scrim").onclick = closeDrawer;
   route();
 }

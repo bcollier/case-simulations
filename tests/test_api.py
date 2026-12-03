@@ -309,3 +309,14 @@ def test_sqlite_store_round_trip():
     store.save({"id": "b" * 32, "x": 1})
     assert store.load("b" * 32)["x"] == 1 and store.load("c" * 32) is None
     assert [r["id"] for r in store.all_runs()] == ["b" * 32]
+
+
+def test_admin_prompts_show_every_character_and_need_the_key(client, monkeypatch):
+    from fogline import config
+    monkeypatch.setattr(config, "ADMIN_KEY", "k")
+    assert client.get("/api/admin/prompts").status_code in (401, 403)
+    d = client.get("/api/admin/prompts", headers={"X-Admin-Key": "k"}).json()
+    assert {c["id"] for c in d["characters"]} == {"ingrid", "marco", "dana", "priya", "yuki"}
+    marco = next(c for c in d["characters"] if c["id"] == "marco")
+    assert "You are Marco Ruiz" in marco["prompt"] and marco["secrets"] and marco["greetings"]
+    assert "Sam Whitaker" in d["mentor"]["prompt"] and "board" in d["board"]["prompt"]

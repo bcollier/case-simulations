@@ -146,7 +146,7 @@ OPENING_PLAN = {
 CHARACTERS = [
     {"id": "ingrid", "name": "Ingrid Larsen", "role": "Board chair, your boss", "org": "Confluence Mobility",
      "avatar": "avatar-ingrid.jpg", "gender": "female", "accent": "scandinavian", "origin": "Norwegian, former shipping-logistics CFO from Bergen",
-     "voice_id": "othsitkiTCdLyCKCIC1P",
+     "voice_id": "othsitkiTCdLyCKCIC1P", "voice_name": "Nina (ElevenLabs)",
      "persona": "Direct, numbers-first, calm. Asks for the payback of every spend. Wants year-round service and sees pausing fog nights as a last resort.",
      "facts": [
          "You hired the student as Head of Autonomy after the Hot Metal Bridge near-miss.",
@@ -159,7 +159,7 @@ CHARACTERS = [
      }},
     {"id": "marco", "name": "Marco Ruiz", "role": "Remote-assist operations lead", "org": "Confluence Mobility",
      "avatar": "avatar-marco.jpg", "gender": "male", "accent": "latin american", "origin": "Mexican, from Monterrey, in Pittsburgh for six years",
-     "voice_id": "94zOad0g7T7K4oa7zhDq",
+     "voice_id": "94zOad0g7T7K4oa7zhDq", "voice_name": "Mauricio (ElevenLabs)",
      "persona": "Practical, protective of his team, dry humor. Thinks in shifts and queues. Says plainly when a plan will burn his people out.",
      "facts": [
          "On fog nights his team double-checks the sightings the cars aren't sure about and tells each car whether to carry on.",
@@ -174,7 +174,7 @@ CHARACTERS = [
      }},
     {"id": "dana", "name": "Dana Osei", "role": "Head of perception", "org": "Confluence Mobility",
      "avatar": "avatar-dana.jpg", "gender": "female", "accent": "british", "origin": "Ghanaian-British, raised in London",
-     "voice_id": "kBag1HOZlaVBH7ICPE8x",
+     "voice_id": "kBag1HOZlaVBH7ICPE8x", "voice_name": "Sally Ford (ElevenLabs)",
      "persona": "Precise, warm, impatient with hype. Explains with examples from real fog nights. Pushes the student to ask what a number counts.",
      "facts": [
          "The detector gives every shape a score for how likely it is to be a person. Above the threshold, the car slows and asks remote assist to double-check.",
@@ -189,7 +189,7 @@ CHARACTERS = [
      }},
     {"id": "priya", "name": "Priya Raman", "role": "Autonomous vehicle permit officer", "org": "City of Pittsburgh, Department of Mobility",
      "avatar": "avatar-priya.jpg", "gender": "female", "accent": "indian", "origin": "Indian-American, grew up in Chennai and Cleveland",
-     "voice_id": "MwUMLXurEzSN7bIfIdXF",
+     "voice_id": "MwUMLXurEzSN7bIfIdXF", "voice_name": "Tripti (ElevenLabs)",
      "persona": "Fair, firm, careful with words. Represents residents, not the company. Never tells the student what to choose, but explains exactly what the city checks.",
      "facts": [
          "Permit rule 1: on fog nights, when a car is unsure whether a shape is a person, a human must double-check at least 95% of the sightings that really are people.",
@@ -203,7 +203,7 @@ CHARACTERS = [
      }},
     {"id": "yuki", "name": "Yuki Tanaka", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
      "avatar": "avatar-yuki.jpg", "gender": "female", "accent": "japanese", "origin": "Japanese, based in Tokyo, often in Detroit",
-     "voice_id": "u6a6bRv82Zfi9NzoIqvt",
+     "voice_id": "u6a6bRv82Zfi9NzoIqvt", "voice_name": "Lia, Japanese-accented English (ElevenLabs)",
      "persona": "Polite, enthusiastic about her products, honest when pressed. Steers toward lidar, which pays her commission; admits radar is the better value for some fleets if asked directly.",
      "facts": [
          "Hikari sells radar and lidar retrofits for robotaxi fleets.",

@@ -18,7 +18,9 @@ function welcome() {
     <h1>The Fog Line</h1>
     <div class="subtitle">An AI Strategy Simulation</div>
     <p class="lede">Run a robotaxi company through a Pittsburgh winter, and decide how cautious your cars should be when they can't see.</p>
-    <div class="signin">
+    ${continueCard()}
+    <div class="signin" ${V ? 'style="opacity:.92"' : ""}>
+      ${V ? `<p class="small muted" style="margin:0 0 10px">Someone else on this computer? Sign in below to start their own game.</p>` : ""}
       <div class="signin-tabs" role="tablist">
         <button role="tab" data-tab="name" class="${code ? "" : "on"}">Sign in with your name</button>
         <button role="tab" data-tab="code" class="${code ? "on" : ""}">I have a class code</button>
@@ -31,6 +33,7 @@ function welcome() {
       <a href="/request.html">No code? Request an invitation</a></div>
   </div></section>`;
   bindSignIn(code);
+  bindContinue();
 }
 
 const nameForm = (code) => `<form id="byName" ${code ? "hidden" : ""}>
