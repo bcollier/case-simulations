@@ -25,6 +25,7 @@ async function show() {
         <span><button class="btn small ghost" id="refresh">Refresh</button> <button class="btn small" id="csv">Download class CSV</button></span></div></div>
       <div class="card"><h3>Cost by purpose</h3><table class="audit"><tr><th>Vendor</th><th>Purpose</th><th>Model</th><th>Calls</th><th>Errors</th><th>Tokens in / out</th><th>Characters</th><th>Avg time</th><th>Cost</th></tr>
         ${d.by_purpose.map((b) => `<tr><td>${esc(b.vendor)}</td><td>${esc(b.purpose)}</td><td>${esc(b.model)}</td><td>${b.calls}</td><td>${b.errors || ""}</td><td>${b.input_tokens.toLocaleString()} / ${b.output_tokens.toLocaleString()}</td><td>${b.characters ? b.characters.toLocaleString() : ""}</td><td>${(b.avg_ms / 1000).toFixed(1)}s</td><td><b>${usd(b.cost)}</b></td></tr>`).join("") || `<tr><td colspan="9" class="muted">No calls yet.</td></tr>`}</table></div>
+      <div class="card" id="models"><h3>AI models</h3><div id="modelsBody" class="small muted">Loading…</div></div>
       ${codesCard()}
       <div class="card" id="invites"><h3>Invitation requests</h3><div id="invList" class="small muted">Loading…</div></div>
       <div class="card"><h3>Runs</h3><table class="audit"><tr><th>Student</th><th>Course</th><th>Phase</th><th>Quarters</th><th>Facts found</th><th>Permit</th><th>Minutes</th><th>API calls</th><th>Cost</th></tr>
@@ -35,6 +36,7 @@ async function show() {
   $("#refresh").onclick = show;
   bindCodes();
   loadInvites();
+  loadModels();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
     const r = await fetch("/api/admin/export.csv", { headers: { "X-Admin-Key": KEY } });
@@ -123,4 +125,29 @@ async function approve(id) {
 function download(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
   const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+
+
+/* ---------------------------------------------------------------- AI models */
+
+/** One dropdown per AI job; changes save immediately and apply to every student within seconds. */
+async function loadModels() {
+  const r = await fetch("/api/admin/settings", { headers: { "X-Admin-Key": KEY } });
+  if (!r.ok) return;
+  drawModels(await r.json());
+}
+
+function drawModels(d) {
+  const priceText = (c) => c.price ? ` · $${c.price.input}/$${c.price.output} per M tokens` : "";
+  document.querySelector("#modelsBody").classList.remove("muted");
+  document.querySelector("#modelsBody").innerHTML = `<table class="audit"><tr><th>Job</th><th>Model</th><th></th></tr>
+    ${Object.entries(d.jobs).map(([job, spec]) => `<tr><td><b>${esc(spec.label)}</b></td>
+      <td><select data-job="${job}">${spec.choices.map((c) => `<option value="${c.id}" ${d.values[job] === c.id ? "selected" : ""}>${esc(c.label)} (${esc(c.note)}${priceText(c)})</option>`).join("")}</select></td>
+      <td class="small muted">${d.values[job] === d.defaults[job] ? "default" : `default: ${esc(d.defaults[job])}`}</td></tr>`).join("")}</table>
+    <p class="small muted" id="modelsSaved">Changes save right away and apply to every student within about 15 seconds. The cost table above shows what each model actually spends.</p>`;
+  document.querySelectorAll("[data-job]").forEach((sel) => sel.onchange = async () => {
+    const r = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": KEY },
+      body: JSON.stringify({ [sel.dataset.job]: sel.value }) });
+    if (r.ok) { drawModels(await r.json()); document.querySelector("#modelsSaved").textContent = "Saved. New conversations use this model within about 15 seconds."; }
+  });
 }
