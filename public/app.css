@@ -536,3 +536,7 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .notebook li.glow { animation: factGlow 2.6s ease; border-radius: 8px; }
 @keyframes factGlow { 0%, 60% { background: #ffe7a3; box-shadow: 0 0 0 6px #ffe7a3; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .notebook li.glow { animation: none; background: #fff4d6; } }
+
+.endcard { background: var(--fog-2); border-radius: var(--r-sm); padding: 14px 16px; animation: npIn .25s ease; }
+.endcard p { margin: 0 0 10px; }
+.endbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
