@@ -29,6 +29,8 @@ uv run --no-project --with-requirements requirements-dev.txt uvicorn main:app --
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Run storage (local SQLite without them) |
 | `FOG_CODE_SECRET`, `FOG_ADMIN_KEY` | Completion codes; instructor dashboard and CSV |
 
+**Class analytics:** the top of the instructor screen charts learning gains (pre/post by section, with 95% confidence intervals), time and completion, permit outcomes, decisions, investigation, the debrief rubric and AI cost. "Your classes" uses real runs; "Sample data" shows about 470 made-up students, generated in memory from the real game engine (`fogline/analytics.py`). They are never stored, never in the CSV and never in cost totals.
+
 **AI models:** the instructor screen's "AI models" card picks the model for character interviews, Sam, the board debrief, and live character voices (Haiku 5.5, Sonnet 5.5, Opus 5.5 or Fable 5.2; ElevenLabs Flash or Multilingual). Choices are saved in the database and apply to every student within about 15 seconds. `FOG_MODEL`, `FOG_CHAT_MODEL` and `ELEVENLABS_TTS_MODEL` only set the defaults.
 
 ## Sign-in, class codes and invitations

@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import budget, characters, config, debrief, mentor, roster, scoring, settings, store, usage
+from .. import analytics, budget, characters, config, debrief, mentor, roster, scoring, settings, store, usage
 from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
 from .common import get_run, is_admin
@@ -81,6 +81,22 @@ def admin_summary(request: Request):
             "total_cost": round(sum(g["cost"] for g in by_purpose), 4), "total_calls": len(calls),
             "recent": sorted(calls, key=lambda c: -c["t"])[:RECENT_CALLS],
             "prices": {"anthropic_per_million": {m: {"input": p[0], "output": p[1]} for m, p in usage.ANTHROPIC_PRICES.items()}}}
+
+
+# ---------------------------------------------------------------------------
+# Class analytics
+# ---------------------------------------------------------------------------
+
+@router.get("/api/admin/analytics")
+def class_analytics(request: Request, source: str = "real", course: str = "", semester: str = ""):
+    """Learning gains, time, completion, outcomes, decisions, investigation, rubric and cost.
+    source=real uses students' runs; source=sample uses made-up classes that are generated in
+    memory and never stored, so they can't mix into real results or costs."""
+    require_admin(request)
+    if source not in ("real", "sample"):
+        raise HTTPException(400, "source must be real or sample")
+    runs = list(analytics.sample_runs()) if source == "sample" else _current_runs()
+    return analytics.report(runs, source, course, semester)
 
 
 # ---------------------------------------------------------------------------

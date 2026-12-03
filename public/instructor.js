@@ -15,6 +15,8 @@ async function show() {
   $("#login").hidden = true; $("#dash").hidden = false;
   const done = d.runs.filter((r) => r.phase === "final").length;
   $("#dash").innerHTML = `
+    <section id="analytics" class="analytics"></section>
+    <div class="ops-head"><h2>Class operations</h2><p class="muted">Access, spending, AI models, codes, invitations and every run.</p></div>
     <div class="stack">
       <div class="card"><div class="permit-row" style="grid-template-columns:repeat(4,1fr)">
         <div class="stat"><div class="v num">${d.runs.length}</div>runs started</div>
@@ -40,6 +42,7 @@ async function show() {
   loadInvites();
   loadModels();
   loadPrompts();
+  loadAnalytics();
   loadAccess();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
