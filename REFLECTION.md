@@ -15,7 +15,9 @@ Over the semester I tried many differnet formats, I've coded with Copilot, Kivo,
 
 ## Where did AI get it wrong? Describe at least one time a tool was confidently incorrect, proposed something that couldn't work, or introduced a bug it then couldn't find, and what you did about it. Or, at the very least, tell us about something it did that you disagreed with and changed. These observations are what we use to build the class's shared best practices, so be specific.
 
+Claude's writing kept falling into the same patterns: fragments like "This is one fog night," lists of three, and padded scene-setting ("a foggy Pittsburgh bridge in the fog"). I rejected it four times before plain human speech became the default. My takeaway: name the specific pattern you dislike, since "make it better" doesn't work, and check every new piece of text for it, because it creeps back in.
 
+In the first design of the game the AI had a bunch of decisions that students would make right away about "target recall rate" and "target precision rate", before introducing the company or telling them what those rates meant. I added an orientation setting and made sure any rates or decisions students have to make they have reasonable information to support the decision instead of just guessing.
 
 
 ## What changed from your pre-113 approach? Compare your approach to how you might have approached the project before 15-113. What has changed, if anything? Do you feel more or less well-equipped to create projects like this within a reasonable time frame?
