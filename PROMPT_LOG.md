@@ -1049,6 +1049,14 @@ this is just wonky, doesn't feel like real life. he should know if I have the nu
 
 **What came back:** Each character now knows what the student has learned from others and who they haven't talked to yet. If they need a number the student already has, they say where it came from and use it ('Dana's numbers should be in your notes...'); if the student doesn't have it yet, they ask 'Have you talked to Dana yet?'. A reply that refers to the notes gets a '📌 In your notes' link, and the matching fact in the notes pane scrolls into view and glows.
 
+### 113. Wed 2026-12-02: characters help end the conversation
+
+```
+characters need to help you end the conversatoin. they should say I have to run or I'll see you later or leave the conversation somehow if we both say we are done. say go do X and come back and see me etc.
+```
+
+**What came back:** When the student signals they're done, or the talk is going in circles, the character says goodbye like a busy colleague and gives one concrete next step, usually someone the student hasn't talked to and what to ask them ("I've got to get back to the floor. Go see Priya about how the city checks the 95%, then come back..."). The chat then shows a wrap-up card: "Go see Priya", "Back to my plan", or "I have one more question". Hands-free stops listening after a goodbye. Characters also now round headcounts up (8 operators, not 7).
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

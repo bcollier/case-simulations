@@ -74,7 +74,8 @@ function renderConversation(cid) {
     ${modeSwitch(mode, speaks(cid))}
     <div class="dbody"><div class="dhint">${conversationHint(cid, person)}</div>
       <div class="chat" id="dchat">${turns.map((t, i) => turnHtml(t, cid, i)).join("")}</div></div>
-    <div class="dfoot">${mode === "handsfree" ? handsfreeHtml() + orType(cid, person) : mode === "talk" ? micHtml() + orType(cid, person) : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
+    <div class="dfoot">${wrappedUp(cid) ? endHtml(cid, person, turns[turns.length - 1])
+      : mode === "handsfree" ? handsfreeHtml() + orType(cid, person) : mode === "talk" ? micHtml() + orType(cid, person) : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
   bindConversation(cid, mode);
   renderNotesPane();
 }
@@ -127,6 +128,27 @@ const micHtml = () => `<button class="mic" id="mic">Click to talk</button>
   <div class="small muted" style="margin-top:8px">Click once and speak, then click again to send. ElevenLabs turns your words into text.
     First time? Your browser will ask to use your microphone (look near the address bar). Choose <b>Allow while visiting the site</b>.</div>`;
 
+/* ---------------------------------------------------------------- wrapping up */
+
+const keptTalking = new Set();   // conversations the student reopened after the character said goodbye
+const wrappedUp = (cid) => cid !== "mentor" && !keptTalking.has(cid) && conversation(cid).at(-1)?.ended;
+
+/** After a goodbye: where to go next, back to the plan, or keep talking. */
+function endHtml(cid, person, last) {
+  const first = person.name.split(" ")[0];
+  const next = last.send_to && char(last.send_to);
+  return `<div class="endcard"><p><b>${esc(first)} headed back to work.</b> Come back any time.</p>
+    <div class="endbtns">${next ? `<button class="btn" data-next="${last.send_to}">Go see ${esc(next.name.split(" ")[0])}</button>` : ""}
+      <button class="btn ${next ? "ghost" : ""}" id="endclose">Back to my plan</button>
+      <button class="linkish" id="endmore">I have one more question</button></div></div>`;
+}
+
+function bindEnd(cid) {
+  $$("[data-next]", $("#drawer")).forEach((b) => b.onclick = () => openDrawer({ kind: "character", id: b.dataset.next }));
+  $("#endclose").onclick = closeDrawer;
+  $("#endmore").onclick = () => { keptTalking.add(cid); renderDrawer(); };
+}
+
 /** In voice modes, a typing box is always there too. */
 const orType = (cid, person) => `<div class="or-type"><span>or type</span>${textInputHtml(cid, person)}</div>`;
 
@@ -147,6 +169,7 @@ function bindConversation(cid, mode) {
   $$("[data-point]", $("#drawer")).forEach((b) => b.onclick = () => highlightNotes(b.dataset.point.split(",")));
   $("#dchat").scrollTop = 1e6;
   $(".dbody", $("#drawer")).scrollTop = 1e6;
+  if (wrappedUp(cid)) { stopHandsfree(); bindEnd(cid); return; }
   if (mode === "talk") $("#mic").onclick = toggleRecording;
   if (mode === "handsfree") {
     const greeting = greetingAudio;
@@ -220,6 +243,7 @@ async function askMentor(message) {
 async function askCharacter(cid, message) {
   const r = await runApi(`/chat/${cid}`, { message });
   V = r.view;
+  keptTalking.delete(cid);   // a new goodbye shows the wrap-up again
   renderDrawer();
   const audio = voiceMode !== "text" && speaks(cid) ? playTurn(cid, r.index) : null;
   afterReply(audio);

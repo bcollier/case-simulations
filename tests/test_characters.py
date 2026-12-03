@@ -99,3 +99,24 @@ def test_points_to_keeps_only_notes_the_student_has(monkeypatch):
     out = characters.chat(run, "marco", "I have Dana's numbers")
     assert out["points_to"] == ["sensor_effect"]
     assert run["chats"]["marco"][-1]["points_to"] == ["sensor_effect"]
+
+
+def test_wrap_up_records_the_goodbye_and_a_valid_next_person(monkeypatch):
+    run = {"notebook": [], "chats": {}}
+    monkeypatch.setattr(characters.llm, "json_call", lambda *a, **k: {
+        "reply": "I've got to run. Go see Dana.", "revealed": [], "points_to": [], "wrap_up": True, "send_to": "dana"})
+    out = characters.chat(run, "marco", "Thanks, that's all")
+    assert out["ended"] is True and out["send_to"] == "dana"
+    assert run["chats"]["marco"][-1]["ended"] is True
+
+
+def test_wrap_up_ignores_unknown_or_self_referral(monkeypatch):
+    run = {"notebook": [], "chats": {}}
+    monkeypatch.setattr(characters.llm, "json_call", lambda *a, **k: {
+        "reply": "Bye.", "revealed": [], "points_to": [], "wrap_up": True, "send_to": "marco"})
+    assert characters.chat(run, "marco", "bye")["send_to"] is None
+
+
+def test_prompt_lists_what_is_still_needed_from_others():
+    p = characters.system_prompt(MARCO, {"notebook": [], "chats": {}})
+    assert "still need to find out from others" in p and "(Dana Osei knows, id dana)" in p
