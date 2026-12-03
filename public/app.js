@@ -100,7 +100,38 @@ async function loadIntro() {
   try { INTRO.audio = await api("/audio/intro-manifest.json"); } catch (e) { INTRO.audio = null; }
   return INTRO;
 }
+let soundChecked = false;
+function soundCheck() {
+  header("story");
+  let sound = true, talk = false;
+  $("#main").innerHTML = `<section class="intro setup"><div class="fogA"></div><div class="fogB"></div>
+    <div class="setup-card">
+      <img class="setup-icon" src="/img/icon-team.svg" alt="">
+      <h2>Before we start</h2>
+      <p>This game is best played with <b>sound on</b>. Your boss and your team talk to you, so <b>headphones</b> are a good idea.</p>
+      <div class="setup-q">Sound</div>
+      <div class="tiles two" id="snd">
+        <button class="tile on" data-v="on"><b>Sound on</b><small>Hear the characters' voices, with captions.</small></button>
+        <button class="tile" data-v="off"><b>Sound off</b><small>Captions only.</small></button></div>
+      <div class="setup-q">When you talk to people in the game</div>
+      <div class="tiles two" id="mode">
+        <button class="tile on" data-v="type"><b>I'll type</b><small>Good for a library or anywhere quiet.</small></button>
+        <button class="tile" data-v="talk"><b>I'll talk out loud</b><small>Uses your microphone. Your words appear as text.</small></button></div>
+      <p class="small muted" style="margin-top:10px">You can switch any time inside a conversation.</p>
+      <div class="foot"><span></span><button class="btn" id="go">Start</button></div>
+    </div></section>`;
+  const pick = (id, set) => $$(`#${id} .tile`).forEach((t) => t.onclick = () => { $$(`#${id} .tile`).forEach((x) => x.classList.remove("on")); t.classList.add("on"); set(t.dataset.v); });
+  pick("snd", (v) => { sound = v === "on"; });
+  pick("mode", (v) => { talk = v === "talk"; });
+  $("#go").onclick = () => {
+    voiceMode = talk ? "talk" : sound ? "listen" : "text";
+    try { localStorage.setItem("fog_mode", voiceMode); localStorage.setItem("fog_intro_muted", sound ? "0" : "1"); } catch (e) {}
+    soundChecked = true;
+    story();
+  };
+}
 async function story() {
+  if (!soundChecked) return soundCheck();
   header("story");
   const I = await loadIntro(), N = I.scenes.length, who = char(I.speaker);
   let muted = false; try { muted = localStorage.getItem("fog_intro_muted") === "1"; } catch (e) {}

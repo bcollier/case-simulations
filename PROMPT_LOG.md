@@ -789,6 +789,14 @@ where do I put key in vercel, and give me link why do I have to say over and ove
 
 **What came back:** Claude found the project's settings in my Vercel account, opened https://vercel.com/cmu-demos/case-simulations/settings/environment-variables in Chrome, and gave step-by-step instructions with links for adding ELEVENLABS_API_KEY, rotating FOG_ADMIN_KEY with openssl rand -hex 24, and redeploying. It saved the Vercel links so future answers include them.
 
+### 82. Wed 2026-12-02: sound on, type or talk
+
+```
+in the orientation give a quick thing that says the game is best played with sound on "headphones" and that users can choose to type or talk aloud (if they are playing in a library etc)
+```
+
+**What came back:** The intro now opens with a short "Before we start" card: the game is best with sound on and headphones, and I choose sound on or off and whether to type or talk out loud (typing suits a library). My choices set the defaults for the intro and every conversation, and I can switch inside any conversation.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
