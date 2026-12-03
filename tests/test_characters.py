@@ -82,3 +82,20 @@ def test_open_leads_filter_by_quarter_and_mark_done():
     done = {l["id"]: l["done"] for l in characters.open_leads(run, 4)}
     assert done["capacity"] is True and done["finale"] is False
     assert len(done) == len(LEADS)
+
+
+def test_prompt_lists_what_the_student_learned_from_others_and_who_they_have_not_met():
+    run = {"notebook": ["sensor_effect", "op_capacity"], "chats": {"dana": [{"role": "student", "text": "hi"}]}}
+    p = characters.system_prompt(MARCO, run)
+    assert "[sensor_effect] from Dana Osei" in p          # Dana's fact, visible to Marco
+    assert "[op_capacity] from" not in p                  # Marco's own secret is not repeated as 'learned from others'
+    assert "NOT talked to yet" in p and "Dana Osei" not in p.split("NOT talked to yet")[1].split("\n")[0]
+
+
+def test_points_to_keeps_only_notes_the_student_has(monkeypatch):
+    run = {"notebook": ["sensor_effect"], "chats": {}}
+    monkeypatch.setattr(characters.llm, "json_call", lambda *a, **k: {
+        "reply": "Dana's numbers are in your notes.", "revealed": [], "points_to": ["sensor_effect", "radar_price", "op_cost"]})
+    out = characters.chat(run, "marco", "I have Dana's numbers")
+    assert out["points_to"] == ["sensor_effect"]
+    assert run["chats"]["marco"][-1]["points_to"] == ["sensor_effect"]

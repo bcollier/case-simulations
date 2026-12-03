@@ -135,7 +135,7 @@ function bindPeople(root = document) { $$("[data-talk]", root).forEach((b) => b.
 function notebookHtml() {
   const ins = V.insights || { conclusions: [], open_questions: [] };
   const facts = V.notes.length
-    ? `<ul class="notebook">${V.notes.map((n) => `<li><b>${esc(n.label)}</b> <span>(from ${esc(n.name.split(" ")[0])})</span><br>${esc(n.text)}</li>`).join("")}</ul>`
+    ? `<ul class="notebook">${V.notes.map((n) => `<li data-fact="${n.id}"><b>${esc(n.label)}</b> <span>(from ${esc(n.name.split(" ")[0])})</span><br>${esc(n.text)}</li>`).join("")}</ul>`
     : `<p class="muted small">Nothing yet. When someone tells you something useful, it's saved here, and any number appears on your decision screen.</p>`;
   const meaning = ins.conclusions.length
     ? `<ul class="conclusions">${ins.conclusions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`

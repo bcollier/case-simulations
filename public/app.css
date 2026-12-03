@@ -514,3 +514,25 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .decisions dt { font-weight: 800; font-family: var(--display); }
 .decisions dd { margin: 0; font-size: 15px; line-height: 1.45; }
 @media (max-width: 760px) { .decisions > div { grid-template-columns: 1fr; gap: 4px; } }
+
+/* "What I know" beside an open conversation */
+.notes-toggle { margin-top: 8px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+  padding: 4px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.notes-toggle:hover { background: rgba(255,255,255,.22); }
+.notespane { position: fixed; top: 0; bottom: 0; right: min(480px, 100vw); width: 400px; z-index: 41; background: #fff;
+  overflow: auto; padding: 22px 22px 40px; border-right: 1px solid var(--line); box-shadow: -14px 0 40px -24px rgba(0,0,0,.45);
+  animation: npIn .22s ease; }
+.notespane[hidden] { display: none; }
+.np-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.np-head h3 { margin: 0; }
+.notespane .notebook li { font-size: 14px; }
+@keyframes npIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1099px) { .notespane { right: 0; width: min(480px, 100vw); z-index: 42; } }
+@media (prefers-reduced-motion: reduce) { .notespane { animation: none; } }
+
+.in-notes { display: block; margin-top: 8px; border: 0; background: #fff4d6; color: var(--ink); border-radius: 999px; padding: 4px 12px;
+  font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
+.in-notes:hover { background: #ffe7a3; }
+.notebook li.glow { animation: factGlow 2.6s ease; border-radius: 8px; }
+@keyframes factGlow { 0%, 60% { background: #ffe7a3; box-shadow: 0 0 0 6px #ffe7a3; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .notebook li.glow { animation: none; background: #fff4d6; } }

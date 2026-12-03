@@ -1033,6 +1033,22 @@ the voice just 2.1 "M" instead of million
 
 **What came back:** Before any live reply is spoken, shorthand is spelled out: '$2.1M' is read as '2.1 million dollars' and '$840K' as '840 thousand dollars'. The written text on screen stays short. Pre-recorded narration had no shorthand. A test covers it.
 
+### 111. Wed 2026-12-02: see my notes while I chat
+
+```
+where do I get this information? all the things I know are behind it make this interface work so I can look at notes while I chat
+```
+
+**What came back:** When a conversation is open, What I know sits in a pane beside the chat (on wide screens it's open by default; a 'Show my notes / Hide my notes' button is in the chat header, and on narrow screens the notes slide over the chat). The 'Still need to know' Ask buttons in the pane jump straight to that person.
+
+### 112. Wed 2026-12-02: characters should know what I know
+
+```
+this is just wonky, doesn't feel like real life. he should know if I have the numbers, he should say something have you gotten a hcance to talk to Dana? he could hint that perhaps I have the number in my notes then an animation could highlight the number in my notes he is looking for. I'm not even sure where this number is
+```
+
+**What came back:** Each character now knows what the student has learned from others and who they haven't talked to yet. If they need a number the student already has, they say where it came from and use it ('Dana's numbers should be in your notes...'); if the student doesn't have it yet, they ask 'Have you talked to Dana yet?'. A reply that refers to the notes gets a '📌 In your notes' link, and the matching fact in the notes pane scrolls into view and glows.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
