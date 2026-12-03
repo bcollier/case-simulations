@@ -1001,6 +1001,22 @@ I should still be able to type text when I'm in voice mode like this
 
 **What came back:** Click to talk and Hands-free both show an "or type" box under the voice controls. In hands-free, clicking into the box pauses listening (so the microphone doesn't hear the keyboard), and listening resumes after I send. Claude noted the screenshot showed a cached older version and suggested a hard refresh.
 
+### 107. Wed 2026-12-02: explain how cautious the cars are
+
+```
+this needs more explanatioan how cautious the cars are
+```
+
+**What came back:** The mission card now explains each Q1 decision and its trade-off in its own row. 'How cautious the cars are': when a car isn't sure a shape in the fog is a person, does it slow down and ask a remote operator? More cautious means more real people get a human check (the city wants 95%) but many more false alarms for the team; it's set with a slider called the flag threshold. The same plain name replaces 'Flag threshold' on the checklist and the decision screen.
+
+### 108. Wed 2026-12-02: upgrade our sensor suite
+
+```
+whether to upgrade should be specific whether to upgrade our sensor sweet
+```
+
+**What came back:** Renamed to 'Whether to upgrade our sensor suite' (radar or lidar on every car, with labeling fog footage as the smaller option), and the decision card to 'Upgrade the sensor suite'.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

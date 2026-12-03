@@ -508,3 +508,9 @@ body:has(.coachbar) main { padding-bottom: 150px; }
 .or-type { margin-top: 12px; }
 .or-type > span { display: block; text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .or-type textarea { min-height: 44px; }
+
+.decisions { margin: 8px 0 0; display: grid; gap: 10px; }
+.decisions > div { display: grid; grid-template-columns: 210px 1fr; gap: 14px; padding: 10px 12px; background: var(--fog-2); border-radius: var(--r-sm); }
+.decisions dt { font-weight: 800; font-family: var(--display); }
+.decisions dd { margin: 0; font-size: 15px; line-height: 1.45; }
+@media (max-width: 760px) { .decisions > div { grid-template-columns: 1fr; gap: 4px; } }
