@@ -1145,6 +1145,16 @@ the fog line demo voiceover sounds like AI, its in groups of threes weird short 
 
 **What came back:** Rewrote the voiceover in plain, conversational sentences with no lists of three, about 200 words, and marked 0:30 to 1:09 as quiet so Ingrid and Sam can be heard.
 
+### 125. Wed 2026-12-02: Yuki's voice in the demo
+
+```
+this doesn't haev a voice response for yuki
+```
+
+(with a screenshot of the interview in the demo video)
+
+**What came back:** The interview's live game had already finished, so Claude fetched the spoken version of Yuki's exact on-screen reply from the deployed game, found the frame where her reply appears, and placed her voice there (the first two sentences, ending at a natural pause). The interview now plays at normal speed and holds until she finishes. The voiceover script's times moved to match, with a second quiet stretch while Yuki talks.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.
