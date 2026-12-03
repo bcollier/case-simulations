@@ -70,7 +70,7 @@ function renderConversation(cid) {
     ${modeSwitch(mode, speaks(cid))}
     <div class="dbody"><div class="dhint">${conversationHint(cid, person)}</div>
       <div class="chat" id="dchat">${turns.map((t, i) => turnHtml(t, cid, i)).join("")}</div></div>
-    <div class="dfoot">${mode === "handsfree" ? handsfreeHtml() : mode === "talk" ? micHtml() : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
+    <div class="dfoot">${mode === "handsfree" ? handsfreeHtml() + orType(cid, person) : mode === "talk" ? micHtml() + orType(cid, person) : textInputHtml(cid, person)}<div class="err" id="derr"></div></div>`;
   bindConversation(cid, mode);
 }
 
@@ -89,6 +89,9 @@ const micHtml = () => `<button class="mic" id="mic">Click to talk</button>
   <div class="small muted" style="margin-top:8px">Click once and speak, then click again to send. ElevenLabs turns your words into text.
     First time? Your browser will ask to use your microphone (look near the address bar). Choose <b>Allow while visiting the site</b>.</div>`;
 
+/** In voice modes, a typing box is always there too. */
+const orType = (cid, person) => `<div class="or-type"><span>or type</span>${textInputHtml(cid, person)}</div>`;
+
 const textInputHtml = (cid, person) => `<div class="row"><textarea id="dmsg" placeholder="${cid === "mentor" ? "Ask Sam…" : `Ask ${esc(person.name.split(" ")[0])}…`}"></textarea>
   <button class="btn" id="dsend">Send</button></div>`;
 
@@ -104,18 +107,32 @@ function bindConversation(cid, mode) {
   $$("[data-play]", $("#drawer")).forEach((b) => b.onclick = () => playTurn(cid, Number(b.dataset.play)));
   $("#dchat").scrollTop = 1e6;
   $(".dbody", $("#drawer")).scrollTop = 1e6;
-  if (mode === "talk") { $("#mic").onclick = toggleRecording; return; }
+  if (mode === "talk") $("#mic").onclick = toggleRecording;
   if (mode === "handsfree") {
     const greeting = greetingAudio;
     greetingAudio = null;
     bindHandsfree();
     if (greeting && !greeting.ended) afterReply(greeting);   // let the character finish saying hello
-    return;
   }
-  const send = () => { const m = $("#dmsg").value.trim(); if (m) sendMessage(m); };
+  bindTyping(mode);
+}
+
+/** The typing box (in every mode). In hands-free, typing pauses listening so the mic doesn't hear the keyboard. */
+function bindTyping(mode) {
+  const box = $("#dmsg");
+  const send = () => {
+    const m = box.value.trim();
+    if (!m) return;
+    if (mode === "handsfree" && HF) { HF.paused = false; HF.state = "sending"; }   // the reply resumes listening
+    sendMessage(m);
+  };
   $("#dsend").onclick = send;
-  $("#dmsg").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
-  $("#dmsg").focus();
+  box.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+  if (mode === "handsfree") {
+    box.onfocus = () => { if (HF && !HF.paused) { HF.paused = true; holdHandsfree("paused", "Typing… listening resumes after you send."); } };
+    box.onblur = () => { if (HF && HF.paused && !box.value.trim() && HF.state === "paused") { HF.paused = false; HF.state = "idle"; listenAgain(); } };
+  }
+  if (mode === "text" || mode === "listen") box.focus();
 }
 
 /** One message bubble. Character replies can be replayed and show any fact they revealed. */
