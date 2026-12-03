@@ -28,7 +28,7 @@ SCALE = 1.25                             # ...captured at 1920 x 1080
 FPS = 30
 XFADE = 0.6
 # Playback speed per clip, so about 90 seconds of play fit (typing and waiting are sped up most).
-SPEED = {"01-title": 1.3, "04-interview": 1.4, "05-evidence": 1.4, "06-decision": 2.0, "07-debrief": 1.3}   # voiced clips: 1.0
+SPEED = {"01-title": 1.3, "05-evidence": 1.4, "06-decision": 2.0, "07-debrief": 1.3}   # voiced clips play at 1.0
 
 OVERLAY_JS = r"""
 (() => {
@@ -768,7 +768,7 @@ def soundtrack(root: Path, timeline: list, video: Path, out: Path):
                 continue
             nxt = [u for u, _ in voices if u > t]
             limit = min((nxt[0] - t) / speed if nxt else 1e9, end - at - 0.2)
-            path = audio_dir / f"{f}.mp3"
+            path = root / f"{f}.mp3" if (root / f"{f}.mp3").exists() else audio_dir / f"{f}.mp3"   # a live reply saved for the video, or a game recording
             if path.exists() and limit > 0.3:
                 cues.append((at, min(limit, media_seconds(path)), path, 1.0))
     if not cues:
