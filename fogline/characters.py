@@ -32,7 +32,7 @@ def system_prompt(c: dict) -> str:
     return f"""You are {c['name']}, {c['role']} at {c['org']}. Background: {c['origin']}.
 Personality: {c['persona']}
 
-You are being interviewed by the new Head of Autonomy at Confluence Mobility, a Pittsburgh robotaxi startup, in a business-school simulation built on a Tesla vs. Waymo teaching case. On fog nights the car's hazard detector flags uncertain shapes to a remote-assist team. The city permit requires flagging 95% of real hazards with no more than 10 stalled cars a fog night.
+You are being interviewed by the new Head of Autonomy at Confluence Mobility, a Pittsburgh robotaxi startup, in a business-school simulation built on a Tesla vs. Waymo teaching case. On fog nights the car's cameras see shapes they aren't sure about; above a threshold the car slows and asks a remote-assist operator to double-check. The city permit requires a human double-check on at least 95% of uncertain sightings that are real people, with no more than 10 stalled cars a fog night. A sighting that skips the check is not a crash: only about 1 in 250 turns into a reported close call.
 
 Things you share freely when relevant:
 {facts}

@@ -105,7 +105,7 @@ main { min-height: calc(100vh - 64px); }
 
 /* ---------- welcome ---------- */
 .hero { position: relative; min-height: 100vh; display: grid; align-items: center; color: #fff; overflow: hidden;
-  background: var(--night) url(/img/hero-bridge.svg) center / cover no-repeat; }
+  background: var(--night) url(/img/photo/hero.jpg) center / cover no-repeat; }
 .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.7) 38%, rgba(0,0,0,0) 70%); }
 .hero-in { position: relative; max-width: 1240px; width: 100%; margin: 0 auto; padding: 40px 48px; }
 .hero .logo { width: 260px; margin-bottom: 36px; }
@@ -117,7 +117,7 @@ main { min-height: calc(100vh - 64px); }
 
 /* ---------- story ---------- */
 .story { background: var(--night); color: #fff; min-height: calc(100vh - 64px); }
-.story-art { height: 300px; background: url(/img/hero-bridge.svg) center 40% / cover no-repeat; position: relative; }
+.story-art { height: 300px; background: url(/img/photo/hero.jpg) center 40% / cover no-repeat; position: relative; }
 .story-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, var(--night) 100%); }
 .story .page { max-width: 860px; padding-top: 8px; }
 .timestamp { font-family: var(--display); color: var(--amber); font-weight: 700; font-size: 18px; }
@@ -249,7 +249,7 @@ main { min-height: calc(100vh - 64px); }
 
 /* ---------- final ---------- */
 .cert { max-width: 980px; margin: 0 auto; background: #fff; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
-.cert-top { background: var(--night) url(/img/q4.svg) center / cover; color: #fff; padding: 28px 32px; position: relative; }
+.cert-top { background: var(--night) url(/img/photo/q4.jpg) center / cover; color: #fff; padding: 28px 32px; position: relative; }
 .cert-top::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.78); }
 .cert-top > * { position: relative; }
 .cert-top .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
@@ -433,3 +433,10 @@ main { min-height: calc(100vh - 64px); }
 .shh::before { content: "🤫 "; }
 .setup-card .setup-q { font-family: var(--display); font-size: 18px; margin: 18px 0 10px; }
 @media (max-width: 640px) { .choice-row { grid-template-columns: 1fr; } }
+/* celebrations */
+.confetti { position: fixed; z-index: 70; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; animation: confetti 1.3s cubic-bezier(.2,.8,.4,1) forwards; }
+@keyframes confetti { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 260px)) rotate(var(--rot)); opacity: 0; } }
+.cheer { position: fixed; z-index: 72; left: 50%; top: 22%; transform: translateX(-50%); display: grid; gap: 4px; text-align: center; background: #000; color: #fff; border-top: 5px solid var(--red); border-radius: var(--r-md); padding: 18px 28px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.6); animation: cheer 2.4s ease forwards; max-width: min(520px, 90vw); }
+.cheer b { font-family: var(--display); font-size: 30px; color: #fdb515; }
+.cheer span { font-size: 16px; }
+@keyframes cheer { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 18% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }

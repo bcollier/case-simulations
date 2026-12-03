@@ -19,10 +19,11 @@ PERMIT = {
     "recall": engine.PERMIT_RECALL,
     "stalls_per_night": engine.PERMIT_STALLS_PER_NIGHT,
     "rules": [
-        {"id": "safety", "title": "Flag at least 95% of real hazards on fog nights",
-         "why": "A hazard the car never flags is one only its default driving can handle."},
+        {"id": "safety", "title": "Get a human double-check on at least 95% of uncertain sightings of people",
+         "why": "When the car can't tell whether a shape in the fog is a person, a remote operator confirms before it carries on. "
+                "A sighting that skips the check isn't a crash, but it's a risk the city wants a person to share."},
         {"id": "traffic", "title": "No more than 10 stalled cars a fog night",
-         "why": "A flag nobody answers leaves the car stopped in its lane, blocking buses and ambulances."},
+         "why": "Checks the team can't answer in time leave cars waiting in their lanes, blocking buses and ambulances."},
     ],
 }
 
@@ -35,9 +36,9 @@ STACKS = {
 # The five decisions each quarter, each tied to a Prediction Machines stage.
 LEVERS = {
     "threshold": {"label": "Flag threshold", "stage": "Judgment", "icon": "icon-threshold.svg",
-                  "help": "How sure the car must be that a shape is a hazard before it flags it to remote assist."},
+                  "help": "How sure the car must be that a shape is a person before it asks a remote operator to double-check."},
     "team": {"label": "Remote-assist team", "stage": "Action", "icon": "icon-team.svg",
-             "help": "Operators answer the car's flags on fog nights. A flag nobody answers becomes a stall."},
+             "help": "Operators double-check what the cars aren't sure about. Checks nobody answers in time leave cars waiting."},
     "fog_service": {"label": "Fog-night service", "stage": "Judgment", "icon": "icon-fog.svg",
                     "help": "Run the fleet on fog nights, or pause and lose the fares."},
     "invest": {"label": "Upgrade", "stage": "Prediction", "icon": "icon-invest.svg",
@@ -54,26 +55,26 @@ INVESTMENTS = {
 }
 
 MEASURES = {
-    "incidents": {"label": "Incident reports only", "note": "Free. You see close calls, not the hazards the car never flagged."},
-    "replay": {"label": "Review replays of every fog night", "note": f"${engine.REPLAY_COST // 1000}K. Shows every unflagged hazard, so you know your real catch rate."},
+    "incidents": {"label": "Incident reports only", "note": "Free. You see close calls, not the sightings of people that skipped a check."},
+    "replay": {"label": "Review replays of every fog night", "note": f"${engine.REPLAY_COST // 1000}K. Shows every sighting of a person that skipped a check, so you know your real check rate."},
 }
 
 STAGES = ["Data", "Prediction", "Judgment", "Action", "Outcome"]
 
 QUARTERS = [
-    {"n": 1, "name": "Q1 Winter", "season": "Winter", "image": "q1.svg", "fog_nights": 9, "hazards_per_night": 40,
+    {"n": 1, "name": "Q1 Winter", "season": "Winter", "image": "photo/q1.jpg", "fog_nights": 9, "hazards_per_night": 800,
      "lidar_price_per_car": 15_000,
-     "briefing": "Nine fog nights are forecast on the rivers. On cameras alone, flagging 95% of hazards means a low threshold, and that floods a four-person remote team.",
+     "briefing": "Nine fog nights are forecast on the rivers. On cameras alone, double-checking 95% of uncertain sightings of people means a low threshold, and that floods a four-person remote team.",
      "event": "The ice-storm week brought all nine fog nights, three of them back to back."},
-    {"n": 2, "name": "Q2 Spring", "season": "Spring", "image": "q2.svg", "fog_nights": 4, "hazards_per_night": 40,
+    {"n": 2, "name": "Q2 Spring", "season": "Spring", "image": "photo/q2.jpg", "fog_nights": 4, "hazards_per_night": 800,
      "lidar_price_per_car": 6_000,
      "briefing": "Lidar prices fell about 60%: a retrofit now costs $6,000 a car instead of $15,000. Spring rain, but only four fog nights.",
      "event": "Rain most weeks and four fog nights. The lidar price cut held."},
-    {"n": 3, "name": "Q3 Summer–fall", "season": "Summer–fall", "image": "q3.svg", "fog_nights": 3, "hazards_per_night": 60,
+    {"n": 3, "name": "Q3 Summer–fall", "season": "Summer–fall", "image": "photo/q3.jpg", "fog_nights": 3, "hazards_per_night": 1200,
      "lidar_price_per_car": 6_000,
-     "briefing": "Game nights and river festivals: about 50% more people walk near the rivers on fog nights. Your insurer asks how you know your real catch rate.",
+     "briefing": "Game nights and river festivals: about 50% more people walk near the rivers on fog nights. Your insurer asks how you know your real check rate.",
      "event": "Three fog nights, two of them during the river festival."},
-    {"n": 4, "name": "Q4 Winter", "season": "Winter", "image": "q4.svg", "fog_nights": 11, "hazards_per_night": 40,
+    {"n": 4, "name": "Q4 Winter", "season": "Winter", "image": "photo/q4.jpg", "fog_nights": 11, "hazards_per_night": 800,
      "lidar_price_per_car": 6_000,
      "briefing": "Dense river-fog season: eleven fog nights forecast. The city audits your permit at the end of this quarter.",
      "event": "Eleven fog nights, the most of the year. The city's auditors pulled your fog-night records."},
@@ -112,9 +113,9 @@ EVIDENCE_CARDS = [
     {"id": "incident_reports", "title": "Only 1 close call reported in 40 fog nights",
      "source": "Your safety team's incident log", "key": "caution", "advisor": "priya",
      "who": "Your safety team.",
-     "counts": "Incidents someone reported: a close call or a contact. A hazard the car never flagged, that nobody happened to notice, isn't in the log.",
+     "counts": "Close calls someone reported. A sighting of a person that skipped a double-check, and didn't turn into a close call, isn't in the log.",
      "conditions": "40 fog nights in your winter pilot.",
-     "note": "Incident reports only catch the misses that turned into a close call, roughly 1 in 12. The car may have missed many more people that nobody saw. A clean log isn't the same as a safe car."},
+     "note": "Only about 1 in 250 sightings that skip a double-check turns into a reported close call. A clean log can hide hundreds of unchecked sightings. It isn't the same as meeting the permit."},
     {"id": "lidar_price", "title": "Lidar prices have fallen about 60% in three years",
      "source": "Industry market report", "key": "rely", "advisor": "kenji",
      "who": "An independent market research firm.",
@@ -124,7 +125,7 @@ EVIDENCE_CARDS = [
 ]
 
 OPENING_PLAN = {
-    "prompt": "On cameras alone, flagging 95% of fog hazards takes about 210 flags a night. Your team of 4 can answer about 120. What will you try first?",
+    "prompt": "On cameras alone, double-checking 95% of uncertain sightings of people takes about 4,200 checks a fog night. Your team of 4 can clear about 2,400. What will you try first?",
     "options": {
         "threshold": "Raise the threshold so the team can keep up",
         "team": "Hire more remote-assist operators",
@@ -149,7 +150,7 @@ CHARACTERS = [
          "She expects the student to talk to Marco, Dana, Priya and Kenji before deciding anything.",
      ],
      "secrets": {
-         "pause_cost": "Fog nights are peak demand. Pausing service costs about $600 in fares per car per fog night: roughly $756K in Q1 and $924K in Q4.",
+         "pause_cost": "Fog nights fall in the evening peak. Pausing costs about $200 in fares per car per fog night: roughly $250K in Q1 and $310K in Q4.",
          "board_criteria": "The board will judge the year on three things, in order: the permit outcome (all-weather renewal is the goal), cash at year end, and rider rating.",
      }},
     {"id": "marco", "name": "Marco Ruiz", "role": "Remote-assist operations lead", "org": "Confluence Mobility",
@@ -157,13 +158,13 @@ CHARACTERS = [
      "voice_id": "94zOad0g7T7K4oa7zhDq",
      "persona": "Practical, protective of his team, dry humor. Thinks in shifts and queues. Says plainly when a plan will burn his people out.",
      "facts": [
-         "His team watches flags from the cars on fog nights and tells each car what to do.",
+         "On fog nights his team double-checks the sightings the cars aren't sure about and tells each car whether to carry on.",
          "The team today is 4 operators.",
-         "When flags come in faster than the team can answer, a car stops in its lane and waits. That is a stall.",
+         "When checks come in faster than the team can clear them, cars wait. A few wait long enough to block a lane. That is a stall.",
      ],
      "secrets": {
-         "op_capacity": f"One operator can answer about {engine.FLAGS_PER_OPERATOR_NIGHT} flags on a fog night. With 4 operators that is about 120 flags a night.",
-         "op_cost": f"Each operator costs about ${engine.OPERATOR_COST:,} a quarter (night shifts, standby pay, training). New hires can start the same quarter.",
+         "op_capacity": f"One operator can clear about {engine.FLAGS_PER_OPERATOR_NIGHT} checks on a fog night, about one a minute over a ten-hour shift. With 4 operators that is about 2,400 a night.",
+         "op_cost": f"Each operator seat costs about ${engine.OPERATOR_COST:,} a quarter (night-shift coverage, standby pay, training). New hires can start the same quarter.",
          "stall_harm": "A stalled car strands its rider and can block buses and ambulances. Riders rate stalled trips badly and the city counts every stall.",
      }},
     {"id": "dana", "name": "Dana Osei", "role": "Head of perception", "org": "Confluence Mobility",
@@ -171,12 +172,13 @@ CHARACTERS = [
      "voice_id": "kBag1HOZlaVBH7ICPE8x",
      "persona": "Precise, warm, impatient with hype. Explains with examples from real fog nights. Pushes the student to ask what a number counts.",
      "facts": [
-         "The detector gives every shape a hazard score. Above the threshold, the car slows and flags it to remote assist.",
-         "In river fog there are about 12 harmless shapes (steam, signs, shadows, bags) for every real hazard.",
-         "Lowering the threshold catches more hazards but flags many more harmless shapes. That is moving along the curve.",
+         "The detector gives every shape a score for how likely it is to be a person. Above the threshold, the car slows and asks remote assist to double-check.",
+         "In river fog there are about 12 harmless shapes (steam, signs, shadows, bags) for every real person the car is unsure about.",
+         "A sighting that skips the double-check is not a crash. The car still brakes for anything it sees clearly; it just loses the extra margin.",
+         "Lowering the threshold sends more real people for a check but many more harmless shapes too. That is moving along the curve.",
      ],
      "secrets": {
-         "sensor_effect": "To flag 95% of fog hazards: cameras alone need about 210 flags a night (only about 18% are real hazards); with radar about 108 (35% real); with lidar about 57 (67% real). Better sensors move the whole curve.",
+         "sensor_effect": "To double-check 95% of sightings of people: cameras alone send about 4,200 checks a fog night (only about 18% are real people); with radar about 2,200 (35%); with lidar about 1,100 (67%). Better sensors move the whole curve.",
          "label_data": "Labeling a quarter's fog footage improves the cameras a little each time, a few percent fewer false alarms, but only if the fleet drove on fog nights that quarter.",
          "stat_traps": "The vendor's 99% claim came from daytime highway video. Tesla's crash rate counts only airbag crashes over mostly supervised highway miles.",
      }},
@@ -185,13 +187,13 @@ CHARACTERS = [
      "voice_id": "MwUMLXurEzSN7bIfIdXF",
      "persona": "Fair, firm, careful with words. Represents residents, not the company. Never tells the student what to choose, but explains exactly what the city checks.",
      "facts": [
-         "Permit rule 1: on fog nights the car must flag at least 95% of real hazards.",
+         "Permit rule 1: on fog nights, when a car is unsure whether a shape is a person, a human must double-check at least 95% of the sightings that really are people.",
          "Permit rule 2: no more than 10 stalled cars a fog night.",
          "Close calls and stalls both lower the city's trust in the company.",
      ],
      "secrets": {
-         "audit_method": "At the end of Q4 the city reviews replays of every fog night and counts every hazard the car never flagged, not just reported incidents.",
-         "incident_undercount": "Incident reports catch only the misses that became a close call, roughly 1 in 12. A clean incident log can hide a catch rate below 95%.",
+         "audit_method": "At the end of Q4 the city reviews replays of every fog night and counts every sighting of a person that skipped a double-check, not just reported close calls.",
+         "incident_undercount": "Only about 1 in 250 unchecked sightings of a person turns into a reported close call. A clean incident log can hide a check rate below 95%.",
          "pause_rule": "If the company pauses fog-night service in Q4, the city can only renew the permit for clear weather.",
      }},
     {"id": "kenji", "name": "Kenji Watanabe", "role": "Sales engineer", "org": "Hikari Sensors (lidar and radar supplier)",
@@ -205,7 +207,7 @@ CHARACTERS = [
      "secrets": {
          "radar_price": f"Radar retrofit: ${engine.RETROFIT_PER_CAR['radar']:,} per car, about $420K for 140 cars, installed overnight with no downtime.",
          "lidar_price_drop": "Lidar costs $15,000 per car this quarter ($2.1M for the fleet). The new unit ships in Q2 at about $6,000 per car ($840K).",
-         "lidar_downtime": "A lidar retrofit puts a quarter of the fleet in the shop for the following quarter.",
+         "lidar_downtime": "A lidar retrofit takes about a week per car. We rotate cars through the shop, so you lose about 8% of the fleet for the following quarter.",
      }},
 ]
 
@@ -316,7 +318,7 @@ CHECK_ITEMS = {
 
 DEBRIEF_QUESTION_TYPES = {
     "reconstruct": "Pick the quarter where the student's note to the board and the outcome split furthest apart; ask what they believed then and what should have changed their mind sooner.",
-    "measurement": "Use their measured vs. true unflagged hazards; ask them to design the monitoring they wish they had: what it counts, who collects it, what it costs, who would object.",
+    "measurement": "Use their measured vs. true sightings that skipped a check; ask them to design the monitoring they wish they had: what it counts, who collects it, what it costs, who would object.",
     "stakeholder": "Ask them to write the first sentences of a reply to someone affected by a specific quarter: a rider stranded in a stall, a remote-assist operator, a resident near a close call, the permit officer.",
     "counterfactual": "Ask them to replay a specific quarter with a different lever (threshold, team, upgrade, pausing): what gets better, what gets worse, who notices first.",
     "curve": "Ask them to explain, with their own numbers, when they moved along the curve (threshold) versus moved the curve (sensors, labeled data), and whether that was the right call.",

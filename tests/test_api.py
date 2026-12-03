@@ -1,7 +1,7 @@
 """The HTTP API end to end (fogline/app.py), with a fresh SQLite store per test and no network."""
 import pytest
 
-from fogline import config, speech, store
+from fogline import config, engine, speech, store
 from fogline.scenario import CHARACTERS, EVIDENCE_CARDS, GREETINGS, QUARTERS
 from helpers import ADMIN_KEY, decision
 
@@ -156,7 +156,7 @@ def test_chat_is_gated_by_phase_and_character(client):
     assert client.post(f"/api/runs/{rid}/chat/nobody", json={"message": "hi"}).status_code == 404
     r = client.post(f"/api/runs/{rid}/chat/marco", json={"message": "How many flags can one operator answer on a fog night?"}).json()
     assert r["revealed"] == ["op_capacity"] and r["index"] == 1
-    assert r["view"]["known"]["capacity_per_operator"] == 30
+    assert r["view"]["known"]["capacity_per_operator"] == engine.FLAGS_PER_OPERATOR_NIGHT
 
 
 def test_preview_hides_capacity_until_marco_is_asked(client):
@@ -164,7 +164,7 @@ def test_preview_hides_capacity_until_marco_is_asked(client):
     assert client.get(f"/api/runs/{rid}/preview?threshold=0.2&team=4").json()["capacity"] is None
     client.post(f"/api/runs/{rid}/chat/marco", json={"message": "How many flags can one operator answer on a fog night?"})
     p = client.get(f"/api/runs/{rid}/preview?threshold=0.2&team=4").json()
-    assert p["capacity"] == 120 and p["operators_needed_at_permit"] > 4
+    assert p["capacity"] == 4 * engine.FLAGS_PER_OPERATOR_NIGHT and p["operators_needed_at_permit"] > 4
 
 
 def test_curves_add_sensor_comparison_once_dana_explains(client):

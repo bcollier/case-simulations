@@ -93,7 +93,7 @@ def play_quarter(run: dict, decision: dict) -> dict:
 def visible(record: dict) -> dict:
     """The quarter as the student sees it before the audit.
 
-    Without replay review, the hazards the car never flagged (and so the true catch rate)
+    Without replay review, the sightings of people that skipped a check (and so the true check rate)
     stay hidden. Precision stays visible: an operator reviews every flag.
     """
     r = copy.deepcopy(record)

@@ -7,7 +7,7 @@
  */
 "use strict";
 
-const PRACTICE = { cameras: 2.0, betterSensor: 2.7, capacityPerOperator: 25, startThreshold: 0.55, startTeam: 4 };
+const PRACTICE = { cameras: 2.0, betterSensor: 2.7, capacityPerOperator: 500, startThreshold: 0.55, startTeam: 4 };
 
 /** Show the practice round. */
 function practice() {
@@ -36,7 +36,7 @@ function practice() {
 }
 
 const practiceHeading = () => `<div class="practice-head"><div><h2>Practice round</h2>
-  <p class="muted">Before you take over, try running a single foggy night. Nothing you do here counts. It's a chance to see how the car decides what to flag.</p></div>
+  <p class="muted">Before you take over, try running a single foggy night. Nothing you do here counts. It's a chance to see how the car decides when to ask a human.</p></div>
   <span class="chip unknown">These are practice numbers. Marco can tell you the real ones.</span></div>`;
 
 function practiceChartCard(P) {
@@ -52,7 +52,7 @@ function practiceChartCard(P) {
 const practiceTeamCard = (P) => `<div class="card"><h4>Practice team</h4><div class="stepper">
   <button id="minus" aria-label="Fewer operators">−</button><span class="n num" id="team">${P.team}</span>
   <button id="plus" aria-label="More operators">+</button>
-  <span class="muted small">operators, each able to check ${P.cap} shapes a night</span></div></div>`;
+  <span class="muted small">operators, each able to clear ${P.cap} checks a night</span></div></div>`;
 
 /** The five levers, each tagged with its Prediction Machines stage. */
 function leversCard() {
@@ -72,9 +72,9 @@ function drawPractice(P) {
   $("#dist").innerHTML = distSvg(P.d, P.t);
   $("#team").textContent = P.team;
   $("#readout").innerHTML = `
-    <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of the people and cyclists get sent to an operator. This is recall, and the city needs it at 95% or higher.</div>
-    <div class="stat"><div class="v num">${pct(n.precision)}</div>of the shapes sent to an operator really are people. This is precision.</div>
-    <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>cars left stuck waiting. The car sends ${Math.round(n.flags)} shapes tonight and your team can check ${n.capacity}. The city allows 10 stuck cars.</div>`;
+    <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of uncertain sightings of real people get a human double-check. This is recall, and the city needs 95% or higher.</div>
+    <div class="stat"><div class="v num">${pct(n.precision)}</div>of the checks are real people. This is precision.</div>
+    <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>cars left blocking a lane. The cars ask for ${Math.round(n.flags).toLocaleString()} checks tonight and your team can clear ${n.capacity.toLocaleString()}. The city allows 10.</div>`;
 }
 
 function setSensor(P, better) {
@@ -98,22 +98,22 @@ function practiceSteps(P) {
   const now = () => practiceNight(P.d, P.t, P.team, P.cap);
   return [
     { target: "#dist", next: "Got it",
-      text: "Let's walk through a single foggy night. The car's cameras spot a lot of shapes. The top chart shows the 40 real people and cyclists it meets tonight, and the bottom chart shows about 480 things that only look like people in the fog, like steam, signs and shadows. The car gives every shape a score, and anything to the right of the red line gets sent to a remote operator to check." },
-    { target: "#t", until: () => now().recall >= 0.95,
-      text: "The city wants the car to send at least 95% of the real people and cyclists to an operator. Drag the slider to the left until the car catches 95% of them." },
+      text: "Let's walk through a single foggy night. Across the fleet tonight, the cameras will see about 800 real people they aren't sure about in the fog (top chart), and about 9,600 shapes that only look like people, like steam, signs and shadows (bottom chart). The car gives every shape a score. Anything to the right of the red line, the car slows for and asks a remote operator to double-check. Anything left of it, the car handles on its own with its normal caution." },
+    { target: "#t", until: () => now().recall >= 0.95, success: () => `${pct(now().recall)} of sightings of people get a human check. That meets the city's safety rule.`,
+      text: "The city wants a human to double-check at least 95% of the sightings that really are people. Drag the slider to the left until 95% of them get a check." },
     { target: "#readout", next: "I see the problem",
-      text: "You're catching enough people now, but look at the bottom chart. The car is also sending a lot of steam and shadows. Your operators can't check them all, and every shape they don't get to leaves a car stopped in its lane, waiting." },
-    { target: "#plus", until: () => now().stalls <= 10,
-      text: "One fix is more operators. Keep adding them until no more than 10 cars are left waiting. It works, but every operator costs money every quarter." },
-    { target: "#better", until: () => P.sensor,
+      text: "You're meeting the safety rule now, but look at the bottom chart. The cars are also asking about a lot of steam and shadows. Your operators can't clear them all in time, so cars wait, and some wait long enough to block a lane." },
+    { target: "#plus", until: () => now().stalls <= 10, success: () => `${P.team} operators clear every check in time. No more blocked lanes.`,
+      text: "One fix is more operators. Keep adding them until no more than 10 cars a night are left blocking a lane. It works, but every operator costs money every quarter." },
+    { target: "#better", until: () => P.sensor, success: "Better sensor installed. Watch the real people's scores move right.",
       text: "Another fix is a better sensor, like radar. Click Better sensor and watch the top chart." },
-    { target: "#t", until: () => P.sensor && now().recall >= 0.95 && now().recall < 0.97,
-      text: "Real people now get higher scores, so the car catches almost all of them at the same setting. That means you can afford to be less jumpy. Slide the threshold to the right until you're back near 95%." },
+    { target: "#t", until: () => P.sensor && now().recall >= 0.95 && now().recall < 0.97, success: "Back at 95%, with far fewer false alarms.",
+      text: "Real people now get higher scores, so almost all of them get a check at the same setting. That means you can afford to be less jumpy. Slide the threshold to the right until you're back near 95%." },
     { target: "#readout", next: "Next", text: () => {
         const before = P.before, n = now();
-        return `Same 95% catch rate, but now the car sends ${Math.round(n.fp)} false alarms a night instead of ${Math.round(before.fp)}. You'd need about ${Math.ceil(n.flags / P.cap)} operators instead of ${Math.ceil(before.flags / P.cap)}. Moving the slider only trades one kind of mistake for the other. A better sensor makes both kinds less likely, but it costs money and takes a quarter to install.`;
+        return `Same 95% check rate, but now the cars send ${Math.round(n.fp).toLocaleString()} false alarms a night instead of ${Math.round(before.fp).toLocaleString()}. You'd need about ${Math.ceil(n.flags / P.cap)} operators instead of ${Math.ceil(before.flags / P.cap)}. Moving the slider only trades one kind of mistake for the other. A better sensor makes both kinds less likely, but it costs money and takes a quarter to install.`;
       } },
     { target: "#go", next: "Close", onShow: enableStart,
-      text: "That's the job. You need to catch enough people, keep your team from drowning in false alarms, and spend wisely. The real numbers come from the people you're about to meet." },
+      text: "That's the job. You need enough human checks to meet the permit, a team that isn't drowning in false alarms, and money spent wisely. The real numbers come from the people you're about to meet." },
   ];
 }

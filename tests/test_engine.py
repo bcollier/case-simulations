@@ -172,5 +172,5 @@ def test_trust_and_rating_stay_in_bounds():
 def test_notes_explain_stalls_or_spare_capacity():
     _, swamped = step(threshold=0.1, team=1)
     _, calm = step(threshold=0.6, team=10)
-    assert "stalls a night" in swamped["notes"][0]
-    assert "answered every flag" in calm["notes"][0]
+    assert "block a lane" in swamped["notes"][0]
+    assert "cleared every check" in calm["notes"][0]

@@ -15,22 +15,24 @@
 
 | | Old | New |
 |---|---|---|
-| Safety | Student picks a cost ratio (1 miss = N phantom brakes) | **City permit:** flag at least 95% of real hazards on fog nights (a recall floor) |
-| False alarms | "Phantom brakes" annoy riders | Every flag goes to a **remote-assist operator**. Flags beyond the team's capacity become **stalled cars** (permit: at most 10 a night) |
+| Safety | Student picks a cost ratio (1 miss = N phantom brakes) | **City permit:** a human double-checks at least 95% of *uncertain sightings* of people on fog nights (a recall floor). A sighting that skips the check isn't a crash; about 1 in 250 becomes a reported close call |
+| False alarms | "Phantom brakes" annoy riders | Every check goes to a **remote-assist operator** and slows a trip. Checks beyond the team's capacity leave cars waiting; some block a lane (**stalls**, permit: at most 10 a night) |
 | Information | Six claims to rate, all at once | Numbers are **held by characters**; ask the right person and they unlock on the decision screen |
+
+**Realistic scale** (fleet of 140 cars, per fog night): about 800 uncertain sightings of real people and about 9,600 look-alikes (steam, signs, shadows). An operator clears about 600 checks a night (one a minute over a 10-hour shift) and a seat costs about $40K a quarter. Cameras alone need about 4,200 checks a night to double-check 95% of sightings of people (7 operators); radar about 2,200; lidar about 1,100. Each check costs about $3 in slower trips; a close call costs about $60K to investigate; pausing a fog night loses about $200 in fares per car. Radar is the best value, lidar the safest but slowest to pay back, and pausing every fog night keeps the most cash but only earns a clear-weather permit.
 
 **The levers each quarter** (each tied to a Prediction Machines stage): flag threshold (Judgment), remote-assist team (Action), fog-night service (Judgment), upgrade: radar, lidar or labeled fog footage (Prediction), and how you measure misses: incident reports or replay review (Outcome).
 
 **Flow:**
 
-Andrew ID sign-in → animated intro (six scenes, skippable) → warm-up check → **guided practice night** with pop-out coach marks → **investigation**: leads from Ingrid, interviews, a one-card-at-a-time briefing folder with expert feedback, an opening plan → **Q1–Q4** decisions → results each quarter → **city audit reveal** (what you saw vs. the true catch rate) → board debrief → post-check → final screen with completion code.
+Sign-in with a name or a class code → sound and type-or-talk setup → Ingrid's narrated intro (six scenes, auto-advancing, photographic) → warm-up check → **guided practice night** with pop-out coach marks → **investigation**: leads from Ingrid, interviews, a one-card-at-a-time briefing folder with expert feedback, an opening plan → **Q1–Q4** decisions → results each quarter → **city audit reveal** (what you saw vs. the true check rate) → board debrief → post-check → final screen with completion code.
 
 **Characters** (played by Claude; each has facts they share freely and secrets they share only when asked):
 
 | Character | Role | Background | Knows (secrets) |
 |---|---|---|---|
 | Ingrid Larsen | Board chair, your boss | Norwegian, ex-shipping CFO | What pausing fog nights costs; how the board judges the year |
-| Marco Ruiz | Remote-assist operations lead | Mexican, from Monterrey | Flags one operator can answer; operator cost; what a stall does |
+| Marco Ruiz | Remote-assist operations lead | Mexican, from Monterrey | Checks one operator can clear; operator cost; what a stall does |
 | Dana Osei | Head of perception | Ghanaian-British, London | False alarms at 95% for cameras, radar and lidar; when labeled fog data helps; statistic traps |
 | Priya Raman | City permit officer | Indian-American | How the audit counts misses; how much incident reports undercount; what pausing in Q4 means |
 | Kenji Watanabe | Sensor sales engineer (Hikari) | Japanese, Tokyo | Radar price; lidar price drop in Q2; lidar retrofit downtime; earns commission on lidar |

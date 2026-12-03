@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { erf, Phi, cut, practiceNight } = require("../../public/js/sim.js");
+const { erf, Phi, cut, practiceNight, STALL_SHARE } = require("../../public/js/sim.js");
 
 test("erf and Phi match known values", () => {
   assert.ok(Math.abs(erf(0)) < 1e-7);
@@ -26,17 +26,17 @@ test("lowering the threshold raises recall and lowers precision", () => {
   assert.ok(loose.precision < strict.precision);
 });
 
-test("counts add up: flags = caught + false alarms; caught + missed = 40 hazards", () => {
+test("counts add up: flags = caught + false alarms; caught + missed = 800 sightings", () => {
   const n = practiceNight(2.0, 0.3, 4, 25);
   assert.ok(Math.abs(n.flags - (n.tp + n.fp)) < 1e-9);
-  assert.ok(Math.abs(n.tp + n.fn - 40) < 1e-9);
+  assert.ok(Math.abs(n.tp + n.fn - 800) < 1e-9);
 });
 
-test("stalls are flags beyond what the team can check, never negative", () => {
-  const busy = practiceNight(2.0, 0.2, 4, 25);
-  assert.equal(busy.capacity, 100);
-  assert.ok(Math.abs(busy.stalls - (busy.flags - 100)) < 1e-9);
-  assert.equal(practiceNight(2.0, 0.9, 10, 25).stalls, 0);
+test("stalls are the share of unanswered checks that block a lane, never negative", () => {
+  const busy = practiceNight(2.0, 0.2, 4, 500);
+  assert.equal(busy.capacity, 2000);
+  assert.ok(Math.abs(busy.stalls - (busy.flags - 2000) * STALL_SHARE) < 1e-9);   // 1 in 20 waits long enough to block a lane
+  assert.equal(practiceNight(2.0, 0.9, 10, 500).stalls, 0);
 });
 
 test("a better sensor (higher d') gives fewer false alarms at the same recall", () => {
@@ -45,7 +45,7 @@ test("a better sensor (higher d') gives fewer false alarms at the same recall", 
   assert.ok(better.fp < cameras.fp / 1.8, `${better.fp} vs ${cameras.fp}`);
 });
 
-test("matches the engine's numbers: cameras at 95% flag about 211 a night", () => {
-  let t = 1; while (practiceNight(2.0, t, 4, 25).recall < 0.95) t -= 0.0005;
-  assert.ok(Math.abs(practiceNight(2.0, t, 4, 25).flags - 211) < 4);
+test("matches the engine: cameras at 95% send about 4,228 checks a night", () => {
+  let t = 1; while (practiceNight(2.0, t, 4, 500).recall < 0.95) t -= 0.0005;
+  assert.ok(Math.abs(practiceNight(2.0, t, 4, 500).flags - 4228) < 60);
 });

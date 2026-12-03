@@ -37,7 +37,7 @@ const auditOutcome = (a) => `<div class="outcome ${a.outcome}"><div class="kicke
 
 function auditTable(a) {
   return `<div class="card"><h3>What you saw vs. what the audit found</h3>
-    <table class="audit"><tr><th>Quarter</th><th>You measured</th><th>True catch rate</th><th>Stalls/night</th><th></th></tr>
+    <table class="audit"><tr><th>Quarter</th><th>You measured</th><th>True check rate</th><th>Stalls/night</th><th></th></tr>
     ${a.rows.map(auditRow).join("")}</table></div>`;
 }
 
@@ -47,7 +47,7 @@ function auditRow(r) {
     : r.measure === "replay" ? pct(r.measured_recall)
     : `${r.incidents} close call${r.incidents === 1 ? "" : "s"}`;
   const truth = r.operated ? pct(r.recall) : "—";
-  const unflagged = r.operated && r.fn_true ? ` <span class="small muted">(${r.fn_true} unflagged)</span>` : "";
+  const unflagged = r.operated && r.fn_true ? ` <span class="small muted">(${r.fn_true.toLocaleString()} skipped a check)</span>` : "";
   const verdict = r.ok ? `<span class="chip good">OK</span>` : `<span class="chip bad">Broke a rule</span>`;
   return `<tr><td>${esc(r.name)}</td><td>${measured}</td><td><b>${truth}</b>${unflagged}</td><td>${Math.round(r.stalls_per_night)}</td><td>${verdict}</td></tr>`;
 }
@@ -123,7 +123,7 @@ function certificateKpis(f) {
     `<div class="kpi"><div class="muted small">Permit</div><div class="v">${esc(f.audit.label)}</div></div>`,
     kpi("Cash at year end", money(f.state.cash)),
     kpi("Rider rating · city trust", `${f.state.rider_rating.toFixed(2)}★ · ${Math.round(f.state.city_trust)}`),
-    kpi("Hazards never flagged", f.unflagged_true, `<div class="small">You saw ${f.unflagged_seen} during the year</div>`),
+    kpi("Sightings that skipped a check", f.unflagged_true.toLocaleString(), `<div class="small">You saw ${f.unflagged_seen.toLocaleString()} during the year</div>`),
     kpi("Stalled cars", f.stalls),
     kpi("Facts uncovered in interviews", `${f.facts_found} of ${f.facts_total}`),
   ].join("");

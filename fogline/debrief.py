@@ -12,7 +12,7 @@ from .scenario import DEBRIEF_QUESTION_TYPES
 
 SYSTEM = f"""You are the board of Confluence Mobility, a fictional Pittsburgh robotaxi startup, debriefing a business-school student who just ran the company for four quarters in a simulation built on a Tesla vs. Waymo teaching case.
 
-The core lesson: on fog nights the car's hazard detector is a classifier. Anything scoring above the student's threshold is flagged to a remote-assist team. The city permit requires flagging at least 95% of real hazards (recall) with no more than 10 stalled cars a night; stalls happen when false alarms (low precision) exceed the team's capacity. The student could move along the curve (threshold), staff up (team), move the curve (radar, lidar, labeled fog data), pause fog-night service, and choose whether to measure misses with incident reports only (which see about 1 in 12) or replay review. The city audited true numbers at year end. Characters (Ingrid the board chair, Marco remote ops, Dana perception, Priya the city permit officer, Kenji a sensor vendor) held information the student had to ask for.
+The core lesson: on fog nights the car's hazard detector is a classifier. When the car is unsure whether a shape is a person and its score is above the student's threshold, the car asks a remote-assist operator to double-check. The city permit requires a double-check on at least 95% of uncertain sightings that are real people (recall) with no more than 10 stalled cars a night; stalls happen when false alarms (low precision) exceed the team's capacity. A sighting that skips the check is not a crash; about 1 in 250 becomes a reported close call. The student could move along the curve (threshold), staff up (team), move the curve (radar, lidar, labeled fog data), pause fog-night service, and choose whether to measure misses with incident reports only (which see about 1 in 250 unchecked sightings) or replay review. The city audited true numbers at year end. Characters (Ingrid the board chair, Marco remote ops, Dana perception, Priya the city permit officer, Kenji a sensor vendor) held information the student had to ask for.
 
 Rules for every question you ask:
 - Grounded: name the student's own quarter, number, threshold, vote or log line.
@@ -27,7 +27,7 @@ Question types you can choose from:
 
 Rubric for scoring an answer (0-2 each, total 0-6):
 - evidence: 2 cites specific numbers from their run or the case and judges how trustworthy they are; 1 cites evidence without judging it; 0 none.
-- tradeoff: 2 names both error types (unflagged hazards, false alarms that become stalls), who bears each, and the threshold or lever they chose and why; 1 names the trade-off generally; 0 one-sided.
+- tradeoff: 2 names both error types (sightings of people that skip a double-check, false alarms that become stalls), who bears each, and the threshold or lever they chose and why; 1 names the trade-off generally; 0 one-sided.
 - change_mind: 2 states a specific result that would reverse the decision; 1 vague; 0 none."""
 
 STEP_SCHEMA = {
@@ -89,7 +89,7 @@ def _quarter_line(q: dict) -> str:
     c = r["counts"]
     if r["operated"]:
         saw = "all of them via replay review" if d["measure"] == "replay" else f"{c['incidents']} close calls in incident reports"
-        ran = (f"ran on {r['fog_nights']} fog nights; true catch rate {r['recall']:.0%} (permit 95%; the threshold that just "
+        ran = (f"ran on {r['fog_nights']} fog nights; true check rate {r['recall']:.0%} (permit 95%; the threshold that just "
                f"meets it was {q['permit_threshold']:.2f}), precision {r['precision']:.0%}; {c['flags']} flags, {c['fp']} false "
                f"alarms, {c['fn']} hazards never flagged (student saw {saw}); {r['per_night']['stalls']:.0f} stalls a night (limit 10)")
     else:
