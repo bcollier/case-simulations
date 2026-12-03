@@ -89,7 +89,7 @@ def _start_with_code(code: dict) -> tuple[dict, bool]:
         if run.get("access_code_id") != code["id"]:
             raise HTTPException(400, "This invitation is no longer active.")
         return run, True
-    run = _blank_run(student=f"Seat {code['seat']}", course=code["course"])
+    run = _blank_run(student=roster.participant_label(code), course=code["course"])
     run.update(id=code["run_id"], access_code_id=code["id"], offering=code["offering"], seat=code["seat"])
     try:
         store.save(run)

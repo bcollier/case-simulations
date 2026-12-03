@@ -73,7 +73,7 @@ def test_class_code_signs_in_without_a_name_and_resumes(client):
     first = client.post("/api/runs", json={"code": code.lower()}).json()
     assert first["resumed"] is False
     view = client.get(f"/api/runs/{first['id']}").json()
-    assert view["student"] == "Seat 2" and view["course"] == "45-884"
+    assert view["student"] == codes["codes"][1]["participant"] and view["course"] == "45-884"
     assert view["uses_class_code"] and code not in str(view)
     again = client.post("/api/runs", json={"code": f"  {code} "}).json()
     assert again == {"id": first["id"], "resumed": True}          # the code is the student's login

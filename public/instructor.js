@@ -208,11 +208,11 @@ function bindCodes() {
     const r = await adminPost("/api/admin/codes", { course: $("#ccourse").value, count: Number($("#ccount").value) });
     const d = await r.json();
     if (!r.ok) { err.textContent = typeof d.detail === "string" ? d.detail : "Enter a course and a number of students (1-300)."; return; }
-    const csv = "seat,code,link\n" + d.codes.map((c) => `${c.seat},${c.code},${c.link}`).join("\n");
+    const csv = "seat,code,link,participant\n" + d.codes.map((c) => `${c.seat},${c.code},${c.link},${c.participant}`).join("\n");
     $("#cout").innerHTML = `<div class="foot" style="margin:12px 0 8px"><b>${d.codes.length} codes for ${esc(d.course)}</b>
         <span><button class="btn small ghost" id="ccopy">Copy all</button> <button class="btn small" id="cdl">Download CSV for mail merge</button></span></div>
-      <table class="audit"><tr><th>Seat</th><th>Code</th><th>Invite link</th></tr>
-      ${d.codes.map((c) => `<tr><td>${c.seat}</td><td><b>${esc(c.code)}</b></td><td class="small">${esc(c.link)}</td></tr>`).join("")}</table>`;
+      <table class="audit"><tr><th>Participant</th><th>Code</th><th>Invite link</th></tr>
+      ${d.codes.map((c) => `<tr><td>${esc(c.participant)}</td><td><b>${esc(c.code)}</b></td><td class="small">${esc(c.link)}</td></tr>`).join("")}</table>`;
     $("#ccopy").onclick = () => navigator.clipboard.writeText(csv);
     $("#cdl").onclick = () => download(`fogline-codes-${d.course}.csv`, csv);
   };

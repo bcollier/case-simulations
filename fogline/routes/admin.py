@@ -170,12 +170,13 @@ def make_codes(body: CodeRequest, request: Request):
     """One code and invite link per student. The instructor keeps the list of who gets which code."""
     require_admin(request)
     try:
-        codes = roster.class_codes(body.course, body.count)
+        codes = roster.issue_codes(body.course, body.count)
     except ValueError as e:
         raise HTTPException(400, str(e))
     base = str(request.base_url).rstrip("/")
     return {"course": body.course.strip(),
-            "codes": [{"seat": n, "code": c, "link": f"{base}/#code={c}"} for n, c in enumerate(codes, 1)]}
+            "codes": [{"seat": doc["seat"], "participant": roster.participant_label(doc),
+                       "code": code, "link": f"{base}/#code={code}"} for code, doc in codes]}
 
 
 class RevokeCode(BaseModel):
@@ -207,7 +208,7 @@ def replace_code(run_id: str, request: Request):
     run["session_generation"] = run.get("session_generation", 0) + 1
     run.pop("resume", None)
     if run.pop("class_code", None):
-        run["student"] = "Class participant"
+        run["student"] = roster.participant_label(doc)
     store.save(run)
     base = str(request.base_url).rstrip("/")
     return {"code": code, "link": f"{base}/#code={code}"}

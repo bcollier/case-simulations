@@ -31,7 +31,7 @@ def _code_document(course: str, offering: str, seat: int, run_id: str | None = N
                   "offering": offering, "seat": seat, "run_id": run_id or uuid.uuid4().hex}
 
 
-def class_codes(course: str, count: int) -> list[str]:
+def issue_codes(course: str, count: int) -> list[tuple[str, dict]]:
     """Issue fresh, independent credentials each time the instructor makes a batch."""
     course = course.strip()
     if not valid_course(course):
@@ -41,7 +41,16 @@ def class_codes(course: str, count: int) -> list[str]:
     offering = uuid.uuid4().hex
     pairs = [_code_document(course, offering, seat) for seat in range(1, count + 1)]
     store.insert_many([doc for _, doc in pairs])
-    return [code for code, _ in pairs]
+    return pairs
+
+
+def class_codes(course: str, count: int) -> list[str]:
+    return [code for code, _ in issue_codes(course, count)]
+
+
+def participant_label(code: dict) -> str:
+    """A non-credential reference in the instructor list and the certificate."""
+    return f"Seat {code['seat']} · {code['run_id'][:8].upper()}"
 
 
 def replacement_code(course: str, run_id: str, seat: int = 1) -> tuple[str, dict]:
