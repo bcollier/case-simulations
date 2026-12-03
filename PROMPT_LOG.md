@@ -1081,6 +1081,14 @@ how do I stop this game from draining all my api credits? should I make it invit
 
 **What came back:** Two protections, both set on the instructor screen in a new "Who can play, and spending" card. Invite-only is on by default: name sign-in is turned off and only class codes can start a game (a code's link signs a TA straight in). A daily AI spending limit (default $50, 0 = no limit) shows today's spending; once reached, characters, Sam and the board switch to scripted replies and voice pauses until midnight, so the game keeps working. The test scripts sign in with the admin key. Claude also suggested setting spending limits at Anthropic and ElevenLabs as a backstop.
 
+### 117. Wed 2026-12-02: a demo video and voiceover script
+
+```
+build a demo video of you going through the beginning, middle, and end of the game, about 1 full minute or 90 second of play. then generate a script for me to describe the game as a voiceover for the video. the demo should look good, have strong transitions etc.
+```
+
+**What came back:** A 1:53 full-HD video (about 85 seconds of play) and a timed voiceover script. Claude wrote scripts/make_demo.py, which drives Chrome through the game, captures frames with Chrome's own screen capture, draws a visible cursor and short captions, cuts out AI waiting time, speeds up typing, and joins the clips with ffmpeg transitions. The beginning (title, Ingrid's intro, the practice round with confetti) was recorded locally; the middle and end (a real interview with Yuki with the notes glowing, judging a claim, the Q1 decision and results, the all-weather audit, the board's real follow-up question, the certificate) were recorded on the live site with test runs, so the AI replies are real.
+
 ### 118. Wed 2026-12-02: instructor analytics
 
 ```
@@ -1088,6 +1096,22 @@ for this assignment it would be great if the instructor had substantial data ana
 ```
 
 **What came back:** A "Class analytics" section at the top of the instructor screen, with a switch between "Your classes" (real runs) and "Sample data", plus course and semester filters. The sample data is about 470 made-up students in ten sections over three semesters, made by playing the real game engine with simulated students. It is generated in memory, never saved, and marked with a persistent "Sample data" banner, so it can't mix into real results or costs. Six headline numbers lead into seven chapters: learning (pre/post dumbbells by section, mean gain with 95% confidence intervals, gains and mastery by objective), time and completion (funnel, time histogram, box plots by section and by outcome), outcomes (permit mix by section, cash and rider rating), decisions (threshold vs true recall by sensor suite against the 95% line, sensor mix and team size by quarter, replay review vs the audit), investigation (facts found vs outcomes and learning, who students interview), the debrief rubric (heatmap), and cost (daily spend vs the limit, spend by service and model, cost per student by section, and a class-cost calculator). Every chart title states its finding, and every chart has hover details and a table view. The charts are hand-built SVG in the Tepper palette, with a color-blind-checked palette for sensors.
+
+### 119. Wed 2026-12-02: open the video with the learning objectives
+
+```
+the video should start by showing slides of the learning objectives, good visuals from the documentations
+```
+
+**What came back:** Three animated slides open the video: the five learning objectives, the Prediction Machines framework mapped to the game's levers, and "move along the curve, or pay to move the curve", drawn from the game's own engine (checks per fog night at each recall for cameras, radar and lidar, with the 95% line and what four operators can clear). The PNGs in docs/ still use the earlier braking wording ("phantom brakes"), so the slides restate them in the game's current terms.
+
+### 120. Wed 2026-12-02: what to send the TA
+
+```
+what URL shoudl I give the TA to be invited to play the game, give them the instructor url as well and the FOG ADMIN KEY
+```
+
+**What came back:** Make a class code for the TA in the Class codes card on the instructor screen and send its link; send the instructor screen URL; the admin key is in Vercel's environment variables (Claude never reads or handles secret keys), and sharing it gives the TA full instructor access.
 
 ## Code I wrote or substantially modified
 
