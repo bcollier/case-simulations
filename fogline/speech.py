@@ -13,7 +13,7 @@ import wave
 
 import httpx
 
-from . import budget, config, settings, usage
+from . import budget, calllog, config, settings, usage
 
 TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 STT_URL = "https://api.elevenlabs.io/v1/speech-to-text"
@@ -54,14 +54,18 @@ def tts(voice_id: str, text: str, run: dict = None, purpose: str = "tts") -> byt
     text = speakable(text)[:MAX_TTS_CHARS]
     cost = len(text) / 1000 * usage.TTS_PER_1K_CHARS
     ticket = _reserve(run, purpose, voice_model, cost)
+    sent = {"kind": "tts", "voice_id": voice_id, "model": voice_model, "text": text}
     try:
         r = httpx.post(TTS_URL.format(voice_id=voice_id), params={"output_format": TTS_OUTPUT_FORMAT},
                        headers={"xi-api-key": config.ELEVENLABS_API_KEY, "content-type": "application/json"},
                        json={"text": text, "model_id": voice_model}, timeout=TIMEOUT)
     except httpx.HTTPError as exc:
+        calllog.record(ticket, sent, {"error": f"Voice service unreachable ({type(exc).__name__})"})
         budget.finish(ticket, f"error {type(exc).__name__}")
         raise SpeechError("Voice service unreachable") from exc
     ok = r.status_code == 200
+    calllog.record(ticket, sent, {"status": r.status_code, "audio_bytes": len(r.content or b"")} if ok
+                   else {"error": f"ElevenLabs answered {r.status_code}", "status": r.status_code, "body": _error_text(r)})
     budget.finish(ticket, "ok" if ok else f"error {r.status_code}",
                   cost if ok else _failure_cost(r.status_code), characters=len(text))
     if not ok:
@@ -76,14 +80,25 @@ def stt(audio: bytes, content_type: str, run: dict = None) -> str:
     audio, seconds = _pcm_audio(audio, content_type)
     cost = seconds / 3600 * usage.STT_PER_HOUR
     ticket = _reserve(run, "stt", config.ELEVENLABS_STT_MODEL, cost)
+    sent = {"kind": "stt", "model": config.ELEVENLABS_STT_MODEL, "language": "en", "seconds": seconds, "bytes": len(audio)}
     try:
         r = httpx.post(STT_URL, headers={"xi-api-key": config.ELEVENLABS_API_KEY},
                        data={"model_id": config.ELEVENLABS_STT_MODEL, "language_code": "en"},
                        files={"file": ("question.wav", audio, "audio/wav")}, timeout=TIMEOUT)
     except httpx.HTTPError as exc:
+        calllog.record(ticket, sent, {"error": f"Voice service unreachable ({type(exc).__name__})"})
         budget.finish(ticket, f"error {type(exc).__name__}")
         raise SpeechError("Voice service unreachable") from exc
     ok = r.status_code == 200
+    if ok:
+        try:
+            transcript = r.json().get("text")
+        except (AttributeError, ValueError):
+            transcript = None
+        calllog.record(ticket, sent, {"status": 200, "transcript": transcript})
+    else:
+        calllog.record(ticket, sent, {"error": f"ElevenLabs answered {r.status_code}", "status": r.status_code,
+                                      "body": _error_text(r)})
     if not ok:
         budget.finish(ticket, f"error {r.status_code}", _failure_cost(r.status_code))
         raise SpeechError(f"ElevenLabs transcription failed ({r.status_code})")
@@ -94,6 +109,14 @@ def stt(audio: bytes, content_type: str, run: dict = None) -> str:
         raise SpeechError("Voice service returned an unreadable transcript.") from exc
     budget.finish(ticket, "ok", cost, audio_seconds=seconds)
     return text
+
+
+def _error_text(response) -> str | None:
+    """An error response's body as text (ElevenLabs explains failures in JSON)."""
+    try:
+        return response.text
+    except Exception:
+        return None
 
 
 def _failure_cost(status: int) -> float | None:

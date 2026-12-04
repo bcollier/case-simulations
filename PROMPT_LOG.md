@@ -1195,6 +1195,30 @@ make sure there are good screenshots of the instructor screen in the readme and 
 
 **What came back:** A new docs/instructor-guide.md with a before-class checklist and a screenshot of every instructor card (analytics overview and chapters, who can play and spending, AI models, characters and prompts, class codes, invitation requests, runs, and one student's transcript), plus a 'Running a class' grid in the README. The screenshots come from a local server seeded with 20 playtest games, codes and invitation requests; scripts/make_screenshots.py now captures all of them.
 
+### 131. Fri 2026-12-04: explain the architecture; is there an achievements system?
+
+```
+go through this app and explain the architecture in terms of tech stack, etc. so that I could explain it to another person. is there an "achievements" system where students earn achievements?
+```
+
+**What came back:** Claude explained the stack layer by layer (vanilla JavaScript front end with no build step, FastAPI on one Vercel function, a deterministic engine, Claude for characters, Sam and the board, ElevenLabs for voice, runs as JSON documents in Supabase, the instructor dashboard, tests and CI) with a diagram and a two-sentence version. It first said there was no achievements system, because its local copy of the repository was behind GitHub; when it next pulled, it found PR #46 (three end-of-year achievements: Curious Investigator, Replay Reviewer, All-Weather Permit) and corrected itself.
+
+### 132. Fri 2026-12-04: how to make a login code
+
+```
+how do I actually generate a code for someone to login with
+```
+
+**What came back:** Step-by-step instructions for the Class codes card on the instructor screen (course label, number of students, Make codes, Copy all or the mail-merge CSV), plus how invitation requests become guest codes.
+
+### 133. Fri 2026-12-04: click an API call to see what was sent and returned
+
+```
+make it so I can click on every api call and see what was sent and what was returned in plain text, prefer a popup
+```
+
+**What came back:** Every Claude and ElevenLabs call now saves what it sent and what came back (fogline/calllog.py), in its own document so the dashboard's run listings stay fast; API keys are never saved and a failed save never costs the student a reply. A new admin-only route, /api/admin/calls/{id}, turns a call into two plain-text blocks, and each row in Recent API calls opens them in a native dialog popup with Copy buttons (Esc or the backdrop closes it; Enter opens it from the keyboard). Nine new tests; checked in headless Chrome at desktop and phone widths with no console errors.
+
 ## Code I wrote or substantially modified
 
 None yet. v1.0 is built with Claude Code so progress never waits on me. My hand-written contribution is planned as a v1.1 feature once v1.0 works.

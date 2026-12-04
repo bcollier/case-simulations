@@ -8,7 +8,7 @@ import json
 
 import httpx
 
-from . import budget, config, usage
+from . import budget, calllog, config, usage
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
@@ -71,13 +71,18 @@ def json_call(system: str, messages: list, schema: dict, model: str, effort: str
         ticket = budget.reserve(run, "anthropic", purpose, model, maximum)
     except budget.Unavailable as exc:
         raise Unavailable(str(exc)) from exc
+    sent = {"kind": "anthropic", "model": model, "effort": effort, "max_tokens": max_tokens,
+            "system": system, "messages": messages, "schema": schema}   # for the instructor's call popup (no key)
     try:
         r = httpx.post(ANTHROPIC_URL, headers=headers, json=body, timeout=TIMEOUT)
         r.raise_for_status()
     except httpx.HTTPError as exc:
-        code = getattr(getattr(exc, "response", None), "status_code", None)
+        response = getattr(exc, "response", None)
+        code = getattr(response, "status_code", None)
+        calllog.record(ticket, sent, {"error": f"{type(exc).__name__}", "status": code, "body": _text(response)})
         budget.finish(ticket, f"error {code or type(exc).__name__}", 0 if code and 400 <= code < 500 else None)
         raise Unavailable("Claude is temporarily unavailable.") from exc
+    calllog.record(ticket, sent, {"status": r.status_code, "body": _json_or_text(r)})
     try:
         data = r.json()
         details = data["usage"]
@@ -102,6 +107,22 @@ def json_call(system: str, messages: list, schema: dict, model: str, effort: str
         raise Unavailable("Claude returned an incomplete answer.") from exc
     budget.finish(ticket, status, cost, **fields)
     return answer
+
+
+def _text(response) -> str | None:
+    """An error response's body as text, if there is one."""
+    try:
+        return response.text if response is not None else None
+    except Exception:
+        return None
+
+
+def _json_or_text(response):
+    """A response body as parsed JSON when it is JSON, otherwise as text."""
+    try:
+        return response.json()
+    except ValueError:
+        return _text(response)
 
 
 def _matches(value, schema: dict) -> bool:

@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .. import access, analytics, budget, characters, debrief, game, mentor, roster, scoring, settings, store, usage
+from .. import access, analytics, budget, calllog, characters, debrief, game, mentor, roster, scoring, settings, store, usage
 from ..scenario import FACT_LABELS, GREETINGS
 from ..views import completion_code, student_label
 from .common import get_run, is_admin
@@ -80,6 +80,16 @@ def admin_summary(request: Request):
             "total_cost": round(sum(g["cost"] for g in by_purpose), 4), "total_calls": len(calls),
             "recent": sorted(calls, key=lambda c: -c["t"])[:RECENT_CALLS],
             "prices": {"anthropic_per_million": {m: {"input": p[0], "output": p[1]} for m, p in usage.ANTHROPIC_PRICES.items()}}}
+
+
+@router.get("/api/admin/calls/{call_id}")
+def call_details(call_id: str, request: Request):
+    """What one API call sent and what came back, as plain text for the dashboard's popup."""
+    require_admin(request)
+    doc = calllog.load(call_id)
+    if not doc:
+        raise HTTPException(404, "The full text of this call wasn't saved. Calls made before this feature was added kept only cost and tokens.")
+    return calllog.as_text(doc)
 
 
 # ---------------------------------------------------------------------------

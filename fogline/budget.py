@@ -67,7 +67,7 @@ def reserve(run: dict | None, vendor: str, purpose: str, model: str, maximum: fl
     started = time.time()
     maximum = math.ceil(maximum * 1_000_000) / 1_000_000
     run_id = run.get("id") if run else None
-    event = {"t": started, "vendor": vendor, "purpose": purpose, "model": model,
+    event = {"id": ident, "t": started, "vendor": vendor, "purpose": purpose, "model": model,
              "status": "sent", "ms": 0, "cost": 0.0, "reserved": maximum}
     try:
         if store._supabase():

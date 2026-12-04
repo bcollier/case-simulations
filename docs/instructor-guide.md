@@ -87,3 +87,14 @@ Every game appears in the runs table with its phase, quarters played, facts foun
 <img src="screenshots/34-instructor-transcript.jpg" alt="One student's interviews, with the fact each answer unlocked" width="100%">
 
 The run view shows the student's opening plan, their notes to the board, the facts they found, every interview (with the fact each answer unlocked), their questions to Sam, and the board debrief. Below the runs, **Recent API calls** lists each Anthropic and ElevenLabs call with tokens, time and estimated cost. **Download class CSV** exports one row per run for grading.
+
+Click any call (or tab to it and press Enter) to open it in a popup, in plain text:
+
+- **Sent:** the model, the full system prompt, the conversation so far and the answer format. For a voice call, the text that was spoken. For a transcription, how long the recording was (the audio itself is never kept).
+- **Returned:** the model's answer, its stop reason and token counts, or the error if the call failed.
+
+Each block has a Copy button. API keys are never saved. Calls made before this feature was added (Dec 4, 2026) show only their cost and tokens.
+
+The screenshot shows a sample call seeded on a local server, so the prompt is shortened.
+
+<img src="screenshots/35-instructor-api-call.jpg" alt="A popup showing one interview call: the system prompt and conversation sent to Claude, and the answer it returned" width="100%">
