@@ -3,3 +3,6 @@ fastapi==0.142.2
 httpx==0.28.1
 pydantic==2.13.5
 starlette==1.7.0
+# FastAPI pulls in opentelemetry-api>=1.44 with no upper bound; 1.46 (Dec 2026) changed get_logger()
+# and breaks every request in fastapi/telemetry/_asgi.py. Remove this pin once FastAPI supports 1.46.
+opentelemetry-api>=1.44,<1.46
