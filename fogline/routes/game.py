@@ -7,7 +7,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from .. import access, debrief, engine, game, roster, scoring, settings, speech, store
+from .. import access, achievements, debrief, engine, game, roster, scoring, settings, speech, store
 from ..scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
                         MENTOR_VOICE_ID, OPENING_PLAN, PERMIT, QUARTERS, STACKS, STAGES)
 from ..views import completion_code, known_numbers, quarter_no, student_label, student_view
@@ -324,7 +324,7 @@ def final(run: dict = Depends(get_student_run)):
             "unflagged_seen": sum(_unflagged_seen(q) for q in qs),
             "stalls": sum(q["results"]["counts"]["stalls"] for q in qs),
             "facts_found": len(run.get("notebook", [])), "facts_total": sum(len(c["secrets"]) for c in CHARACTERS),
-            "objectives": status["objectives"], "verdict": deb.get("verdict"),
+            "objectives": status["objectives"], "achievements": achievements.for_run(run), "verdict": deb.get("verdict"),
             "takeaway": next((t["text"] for t in reversed(deb.get("turns", [])) if t["role"] == "student"), ""),
             "pre": run["pre"]["score"] if run.get("pre") else None, "post": run["post"]["score"] if run.get("post") else None}
 

@@ -115,7 +115,20 @@ async function finalView() {
       <div style="grid-column:1 / 3"><h4>Learning objectives</h4><ul class="objs">${objectivesList(f.objectives)}</ul></div>
       <div><h4>The board's verdict</h4><p class="small">${esc(f.verdict || "")}</p></div>
       <div class="canvas-note">Screenshot this page and upload it to Canvas for your participation point.</div>
-    </div></div></div>`;
+    </div></div>${achievementPanel(f.achievements)}</div>`;
+}
+
+/** The badges appear below the certificate students submit to Canvas. */
+function achievementPanel(achievements) {
+  if (!achievements?.length) return "";
+  const badges = achievements.map(({ title, description, earned }) => `<li>
+    <h4>${esc(title)}</h4>
+    <p class="small muted">${esc(description)}</p>
+    <span class="chip${earned ? " good" : ""}">${earned ? "Earned" : "Locked"}</span>
+  </li>`).join("");
+  return `<section class="card achievements" aria-labelledby="achievement-heading">
+    <h3 id="achievement-heading">Achievements</h3><ul role="list">${badges}</ul>
+  </section>`;
 }
 
 /** The certificate's dark band: title, student, course, time played, and the completion code. */
