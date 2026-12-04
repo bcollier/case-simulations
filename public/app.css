@@ -624,3 +624,19 @@ pre.prompt { white-space: pre-wrap; background: var(--fog-2); border-radius: 8px
   * { animation: none !important; transition: none !important; }
   .notebook li.glow { background: #fff4d6; }   /* the fact stays highlighted instead of glowing */
 }
+
+/* Instructor: the "Recent API calls" popup (what one call sent and what came back). */
+tr.call-row { cursor: pointer; }
+tr.call-row:hover td, tr.call-row:focus-visible td { background: var(--fog-2); }
+tr.call-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.callbox { width: min(1000px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 0; border: 0;
+  border-radius: var(--r-lg); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); background: var(--paper); color: inherit; }
+.callbox::backdrop { background: rgba(20, 20, 20, .45); }
+.callbox-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 20px; background: inherit; border-bottom: 1px solid var(--line); }
+.callbox-head h3 { margin: 0; }
+.callbox-body { padding: 8px 20px 20px; }
+.callbox-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.callbox-sub h4 { margin: 0; }
+.callbox pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5; margin: 8px 0 0;
+  padding: 12px 14px; border-radius: var(--r-sm); background: var(--fog-2); overflow-x: auto; }

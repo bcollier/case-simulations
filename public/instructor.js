@@ -69,6 +69,7 @@ function bindDashboard() {
   loadPrompts();
   loadAnalytics();
   loadAccess();
+  bindCallRows();
   document.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => openRun(b.dataset.run));
   $("#csv").onclick = async () => {
     const r = await adminFetch("/api/admin/export.csv");
@@ -115,10 +116,55 @@ function runsCard(runs) {
 
 /** The latest paid API calls, newest first. */
 function recentCallsCard(calls) {
-  return opsTable("Recent API calls", ["Time", "Run", "Vendor", "Purpose", "Model", "Status", "Tokens in / out", "Time", "Cost"],
-    calls.map((c) => [new Date(c.t * 1000).toLocaleString(), esc(c.run), esc(c.vendor), esc(c.purpose), esc(c.model), esc(c.status),
-      usageText(c), `${(c.ms / 1000).toFixed(1)}s`, usd(c.cost)]),
-    "No calls yet.");
+  const head = ["Time", "Run", "Vendor", "Purpose", "Model", "Status", "Tokens in / out", "Time", "Cost"];
+  // Each row opens a popup with what was sent and what came back (calls logged before that was saved have no id).
+  const rows = calls.map((c) => {
+    const cells = [new Date(c.t * 1000).toLocaleString(), esc(c.run), esc(c.vendor), esc(c.purpose), esc(c.model), esc(c.status),
+      usageText(c), `${(c.ms / 1000).toFixed(1)}s`, usd(c.cost)].map((v) => `<td>${v}</td>`).join("");
+    return c.id
+      ? `<tr class="call-row" tabindex="0" data-call="${esc(c.id)}" data-label="${esc(`${c.purpose} · ${c.model}`)}" title="Show what was sent and what came back">${cells}</tr>`
+      : `<tr>${cells}</tr>`;
+  }).join("") || `<tr><td colspan="${head.length}" class="muted">No calls yet.</td></tr>`;
+  return `<div class="card"><h3>Recent API calls</h3><p class="small muted">Click a call to see exactly what was sent and what came back.</p>
+    <table class="audit">${`<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`}${rows}</table></div>`;
+}
+
+/** Wire the call rows: click or Enter opens the popup. */
+function bindCallRows() {
+  document.querySelectorAll("tr[data-call]").forEach((row) => {
+    row.onclick = () => openCall(row.dataset.call, row.dataset.label);
+    row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCall(row.dataset.call, row.dataset.label); } };
+  });
+}
+
+/** A popup (native <dialog>: Esc closes it, focus stays inside) with one call's request and response in plain text. */
+async function openCall(id, label) {
+  let box = $("#callbox");
+  if (!box) {
+    box = document.createElement("dialog");
+    box.id = "callbox";
+    box.className = "callbox";
+    box.addEventListener("click", (e) => { if (e.target === box) box.close(); });   // a click on the backdrop closes it
+    document.body.append(box);
+  }
+  box.innerHTML = `<div class="callbox-head"><h3>${esc(label || "API call")}</h3>
+      <button class="btn small ghost" id="callclose" aria-label="Close">Close</button></div>
+    <div class="callbox-body"><p class="muted">Loading…</p></div>`;
+  $("#callclose").onclick = () => box.close();
+  if (!box.open) box.showModal();
+  try {
+    const r = await adminFetch(`/api/admin/calls/${encodeURIComponent(id)}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || `Could not load (${r.status})`);
+    box.querySelector(".callbox-body").innerHTML = `
+      <section><div class="callbox-sub"><h4>Sent</h4><button class="btn small ghost" data-copy="sent">Copy</button></div><pre>${esc(d.sent)}</pre></section>
+      <section><div class="callbox-sub"><h4>Returned</h4><button class="btn small ghost" data-copy="returned">Copy</button></div><pre>${esc(d.returned)}</pre></section>`;
+    box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(d[b.dataset.copy]); b.textContent = "Copied"; } catch { b.textContent = "Copy failed"; }
+    });
+  } catch (e) {
+    box.querySelector(".callbox-body").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
 }
 
 /** What one call used: tokens for a language model, characters for a voice, seconds for speech to text. */
