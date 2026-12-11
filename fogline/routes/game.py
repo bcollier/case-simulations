@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from .. import access, achievements, debrief, engine, game, roster, scoring, settings, speech, store
-from ..scenario import (CHARACTERS, CHECK_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
+from ..scenario import (CHARACTERS, CHECK_ITEMS, POST_ONLY_ITEMS, EVIDENCE_CARDS, EXAMPLE_CARD, INVESTMENTS, LEADS, LEVERS, MEASURES,
                         MENTOR_VOICE_ID, OPENING_PLAN, PERMIT, QUARTERS, STACKS, STAGES)
 from ..views import completion_code, known_numbers, quarter_no, student_label, student_view
 from .common import get_run, get_student_run, is_admin
@@ -37,14 +37,21 @@ def scenario():
             "characters": [{k: c[k] for k in PUBLIC_CHARACTER_FIELDS} | {"voice": bool(c["voice_id"])} for c in CHARACTERS],
             "voice_enabled": speech.available() and any(c["voice_id"] for c in CHARACTERS),
             "mentor_voice": speech.available() and bool(MENTOR_VOICE_ID),
-            "pre": _check_items("A"), "post": _check_items("B"), "engine_ready": game.ENGINE_READY,
+            "pre": _check_items("A"), "post": _check_items("B") + _public(POST_ONLY_ITEMS),
+            "forms": {"A": _check_items("A"), "B": _check_items("B")}, "post_only": _public(POST_ONLY_ITEMS),
+            "engine_ready": game.ENGINE_READY,
             "codes_only": settings.access()["codes_only"],
             "constants": {"fleet": engine.FLEET, "lookalikes_per_hazard": engine.LOOKALIKES_PER_HAZARD,
                           "replay_cost": engine.REPLAY_COST, "label_cost": engine.LABEL_COST}}
 
 
 def _check_items(form: str) -> list:
-    return [{key: item[key] for key in PUBLIC_CHECK_FIELDS if key in item} for item in CHECK_ITEMS[form]]
+    return _public(CHECK_ITEMS[form])
+
+
+def _public(items: list) -> list:
+    """Check items without their answer keys."""
+    return [{key: item[key] for key in PUBLIC_CHECK_FIELDS if key in item} for item in items]
 
 
 class NewRun(BaseModel):
@@ -106,7 +113,9 @@ def _blank_run(student: str, course: str) -> dict:
     return {"id": uuid.uuid4().hex, "student": student, "course": course, "started": time.time(),
             "fog_seed": secrets.randbits(128),
             "phase": "story", "state": game.new_run_state(), "quarters": [], "evidence": {}, "plan": None,
-            "notebook": [], "chats": {}, "pre": None, "post": None}
+            "notebook": [], "chats": {}, "pre": None, "post": None,
+            # Counterbalanced pre/post forms: half the runs see A first, half B first.
+            "forms": {"pre": "A", "post": "B"} if secrets.randbits(1) else {"pre": "B", "post": "A"}}
 
 
 @router.get("/api/runs/current")
@@ -174,10 +183,11 @@ class CheckAnswers(BaseModel):
 
 @router.post("/api/runs/{run_id}/pre")
 def submit_pre(body: CheckAnswers, run: dict = Depends(get_student_run)):
-    """Score the warm-up (form A) and open the practice round."""
+    """Score the warm-up (the run's first form) and open the practice round."""
     if run["phase"] != "pre":
         raise HTTPException(400, "Not in the warm-up.")
-    run["pre"] = {"answers": body.answers, "score": scoring.score_check("A", body.answers)}
+    form = game.check_forms(run)["pre"]
+    run["pre"] = {"form": form, "answers": body.answers, "score": scoring.score_check(form, body.answers)}
     run["phase"] = "briefing"
     store.save(run)
     return student_view(run)
@@ -300,10 +310,11 @@ def play(body: Decision, run: dict = Depends(get_student_run)):
 
 @router.post("/api/runs/{run_id}/post")
 def submit_post(body: CheckAnswers, run: dict = Depends(get_student_run)):
-    """Score the post-check (form B) and finish the run."""
+    """Score the post-check (the run's second form) and finish the run."""
     if run["phase"] != "post" or not game.complete_audit(run):
         raise HTTPException(400, "Finish all four quarters and the board debrief first.")
-    run["post"] = {"answers": body.answers, "score": scoring.score_check("B", body.answers)}
+    form = game.check_forms(run)["post"]
+    run["post"] = {"form": form, "answers": body.answers, "score": scoring.score_check(form, body.answers)}
     run["phase"] = "final"
     run["finished"] = time.time()
     store.save(run)

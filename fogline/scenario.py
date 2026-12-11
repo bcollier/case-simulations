@@ -19,11 +19,11 @@ PERMIT = {
     "recall": engine.PERMIT_RECALL,
     "stalls_per_night": engine.PERMIT_STALLS_PER_NIGHT,
     "rules": [
-        {"id": "safety", "title": "Get a human double-check on at least 95% of uncertain sightings of people",
+        {"id": "safety", "title": "Send at least 95% of uncertain sightings of people to a human for a check",
          "why": "When the car can't tell whether a shape in the fog is a person, a remote operator confirms before it carries on. "
                 "A sighting that skips the check isn't a crash, but it's a risk the city wants a person to share."},
         {"id": "traffic", "title": "No more than 10 stalled cars a fog night",
-         "why": "Checks the team can't answer in time leave cars waiting in their lanes, blocking buses and ambulances."},
+         "why": "Flags the team can't answer in time leave cars waiting in their lanes, blocking buses and ambulances. Rule 1 counts sightings flagged for a check; this rule is how the city makes sure the checks actually get answered."},
     ],
 }
 
@@ -255,7 +255,9 @@ FACT_LABELS = {
     "pause_cost": "Cost of pausing fog nights", "board_criteria": "How the board judges your year",
 }
 
-# Pre/post check. Form A is the pre-check, Form B the post-check (same skills, new numbers).
+# Pre/post check: two parallel forms (same skills, new numbers). Each run gets A then B or B then A
+# at random (counterbalanced), so a difference in form difficulty doesn't masquerade as learning.
+# POST_ONLY_ITEMS are appended to whichever form comes second.
 CHECK_ITEMS = {
     "A": [
         {"id": "q1", "lo": 1, "kind": "numbers",
@@ -288,6 +290,13 @@ CHECK_ITEMS = {
                      "Complaints are not a business metric",
                      "Nothing: an 80% drop is large enough to be real"],
          "answer": 1},
+        {"id": "q7", "lo": 1, "kind": "choice",
+         "prompt": "Two fraud models each catch 95% of confirmed fraud. Model X sends 500 cases a day to review. Model Y sends 200 and costs $900 more a day to license. The review team can handle 200 a day, and each avoidable review costs $4. Which would you deploy, and what is the modeled saving?",
+         "options": ["Model X: same recall and $900 a day cheaper",
+                     "Model Y: about $300 a day saved, and it fits the team's capacity",
+                     "Model Y: about $1,200 a day saved",
+                     "Either: with the same recall they cost the same"],
+         "answer": 1},
     ],
     "B": [
         {"id": "q1", "lo": 1, "kind": "numbers",
@@ -317,12 +326,23 @@ CHECK_ITEMS = {
          "options": ["Robotaxis improved by about 60%", "The numerator now counts a different, smaller set of crashes, so the rates are not comparable",
                      "Police reports are always wrong", "Miles driven should not be in the denominator"],
          "answer": 1},
-        {"id": "q6", "lo": 5, "kind": "text",
-         "prompt": "Unscored reflection: A city asks whether to let delivery robots on sidewalks at night. In 3–4 sentences, make a recommendation, cite evidence, name who bears each kind of error, and say what result would change your mind."},
+        {"id": "q7", "lo": 1, "kind": "choice",
+         "prompt": "Two content-moderation models each catch 90% of posts that break the rules. Model P sends 1,000 posts a day to human reviewers. Model Q sends 400 and costs $1,200 more a day. Reviewers can handle 400 a day, and each avoidable review costs $3. Which would you deploy, and what is the modeled saving?",
+         "options": ["Model Q: about $600 a day saved, and it fits the reviewers' capacity",
+                     "Model P: same recall and $1,200 a day cheaper",
+                     "Model Q: about $1,800 a day saved",
+                     "Either: with the same recall they cost the same"],
+         "answer": 0},
     ],
 }
 
+POST_ONLY_ITEMS = [
+    {"id": "q6", "lo": 5, "kind": "text",
+     "prompt": "Unscored reflection: A city asks whether to let delivery robots on sidewalks at night. In 3–4 sentences, make a recommendation, cite evidence, name who bears each kind of error, and say what result would change your mind."},
+]
+
 DEBRIEF_QUESTION_TYPES = {
+    "comparison": "The common question every student gets: compare their plan with one alternative at the same 95% recall, in checks a night, quarterly dollars and permit risk, and name what would change their mind.",
     "reconstruct": "Pick the quarter where the student's note to the board and the outcome split furthest apart; ask what they believed then and what should have changed their mind sooner.",
     "measurement": "Use their measured vs. true sightings that skipped a check; ask them to design the monitoring they wish they had: what it counts, who collects it, what it costs, who would object.",
     "stakeholder": "Ask them to write the first sentences of a reply to someone affected by a specific quarter: a rider stranded in a stall, a remote-assist operator, a resident near a close call, the permit officer.",

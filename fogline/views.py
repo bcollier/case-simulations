@@ -54,6 +54,7 @@ def student_label(run: dict) -> str:
 def student_view(run: dict) -> dict:
     """The run as the student may see it: hidden numbers stay hidden until the audit."""
     v = {k: run.get(k) for k in ("id", "course", "phase", "state", "evidence", "plan", "notebook", "debrief", "audit")}
+    v["forms"] = game.check_forms(run)
     v["uses_class_code"] = bool(run.get("access_code_id") or run.get("class_code"))
     v["student"] = student_label(run)
     hide = run["phase"] in HIDDEN_PHASES

@@ -21,7 +21,7 @@ const C = {
   axis: "#c9c9cb", pre: "#8a8b8f", accent: "#c41230", context: "#4a4b4e", wash: "rgba(196,18,48,.07)",
   sensor: { vision: "#257de0", hybrid: "#f47230", fusion: "#00b894" },               // validated: all-pairs CVD ΔE ≥ 12.6
   outcome: { all_weather: "#00575a", conditions: "#7fbcbd", clear_only: "#c9c9cb", suspended: "#c41230" },
-  level: { shown: "#00575a", partly: "#2f8f90", not_yet: "#7fbcbd" },                // validated one-hue ordinal ramp
+  level: { shown: "#00575a", partly: "#2f8f90", not_yet: "#7fbcbd", no_evidence: "#c9cacc" },                // validated one-hue ordinal ramp
 };
 // Text color that stays readable on each fill, for labels drawn inside bars.
 const INK_ON = { "#00575a": "#ffffff", "#2f8f90": "#ffffff", "#c41230": "#ffffff", "#7fbcbd": "#0b0b0b", "#c9c9cb": "#0b0b0b",
@@ -114,12 +114,12 @@ function body(d) {
 /** Pre/post checks: gains by section, confidence intervals, gains by objective and mastery. */
 function learningChapter(d) {
   const beforeAfter = (before) => legend([[before, C.pre, "dot"], ["After", C.accent, "dot"]]);
-  return chapter("Learning", "Did students get better at the decisions the game teaches? Pre and post checks are five scored items each.",
+  return chapter("Learning", "Did students get better at the decisions the game teaches? Pre and post checks are six scored items each, on counterbalanced forms.",
     figure("fDumbbell", learningTitle(d), "Average share of check items right, before and after the game, by section", { span: 7, legend: beforeAfter("Before the game") }, tableDumbbell(d))
     + figure("fForest", `Mean gain ${pts(d.learning.overall.mean)} (95% CI ${pts(d.learning.overall.lo)} to ${pts(d.learning.overall.hi)})`,
       "Gain per student, percentage points, with 95% confidence intervals", { span: 5 }, tableForest(d))
     + figure("fLo", loTitle(d), "Share of items right for each learning objective (LO 5 is scored in the debrief)", { span: 6, legend: beforeAfter("Before") }, tableLo(d))
-    + figure("fMastery", masteryTitle(d), "Final-screen status for each objective, share of students who reached the debrief", { span: 6, legend: legend([["Shown", C.level.shown], ["Partly", C.level.partly], ["Not yet", C.level.not_yet]]) }, tableMastery(d)));
+    + figure("fMastery", masteryTitle(d), "Final-screen status for each objective, share of students who reached the debrief", { span: 6, legend: legend([["Shown", C.level.shown], ["Partly", C.level.partly], ["Not yet", C.level.not_yet], ["No evidence", C.level.no_evidence]]) }, tableMastery(d)));
 }
 
 /** Where students stop, and how long the game takes. */
@@ -342,7 +342,7 @@ const table = (head, rows) => `<table class="audit"><tr>${head.map((h) => `<th>$
 const tableDumbbell = (d) => table(["Section", "Students", "Before", "After", "Gain"], d.learning.by_course.map((r) => [r.section, r.n, pct(r.pre), pct(r.post), pts(r.gain.mean)]));
 const tableForest = (d) => table(["Section", "Gain", "95% CI low", "95% CI high"], d.learning.by_course.map((r) => [r.section, pts(r.gain.mean), pts(r.gain.lo), pts(r.gain.hi)]));
 const tableLo = (d) => table(["Objective", "Before", "After"], d.learning.by_lo.map((r) => [`LO${r.lo} ${r.label}`, pct(r.pre), pct(r.post)]));
-const tableMastery = (d) => table(["Objective", "Shown", "Partly", "Not yet"], d.learning.mastery.map((r) => [`LO${r.lo} ${r.label}`, r.shown, r.partly, r.not_yet]));
+const tableMastery = (d) => table(["Objective", "Shown", "Partly", "Not yet", "No evidence"], d.learning.mastery.map((r) => [`LO${r.lo} ${r.label}`, r.shown, r.partly, r.not_yet, r.no_evidence || 0]));
 const tableFunnel = (d) => table(["Part", "Students", "Of starters"], d.funnel.map((f) => [f.label, f.count, pct(f.count / (d.funnel[0].count || 1))]));
 const tableHist = (bins, label) => table([label, "Students"], bins.map((b) => [`${+b.lo.toFixed(2)} to ${+b.hi.toFixed(2)}`, b.count]));
 const tableBox = (rows, key) => table(["Group", "Students", "Min", "25th pct", "Median", "75th pct", "Max"], rows.map((r) => [r[key], r.n, ...["min", "q1", "median", "q3", "max"].map((k) => Math.round(r[k]))]));
@@ -684,7 +684,7 @@ function plotLearning(L) {
     tipA: `LO${r.lo} before: ${pct(r.pre)}`, tipB: `LO${r.lo} after: ${pct(r.post)}` })), { labelW: 170 });
   else empty(plotEl("fLo"), "Needs students who finished both checks.");
   if (L.mastery.some((m) => m.n)) stacked100(plotEl("fMastery"), L.mastery.map((m) => ({ label: `LO${m.lo} ${m.label}`, ...m })),
-    [{ id: "shown", label: "Shown", color: C.level.shown }, { id: "partly", label: "Partly", color: C.level.partly }, { id: "not_yet", label: "Not yet", color: C.level.not_yet }], { labelW: 170 });
+    [{ id: "shown", label: "Shown", color: C.level.shown }, { id: "partly", label: "Partly", color: C.level.partly }, { id: "not_yet", label: "Not yet", color: C.level.not_yet }, { id: "no_evidence", label: "No evidence", color: C.level.no_evidence }], { labelW: 170 });
   else empty(plotEl("fMastery"), "Appears after students reach the debrief.");
 }
 

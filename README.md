@@ -48,7 +48,7 @@ They can't succeed by guessing. The numbers they need are held by five colleague
 
 By the end of the game, students will be able to:
 
-1. **Choose** a decision threshold for an AI classifier that meets a required recall (the city's 95% rule) at the lowest false-alarm workload, and **explain** the resulting precision, recall and confusion matrix.
+1. **Translate** AI evaluation metrics into business impact: compare two deployment plans that meet the same required recall (the city's 95% rule), turn their false alarms and missed detections into review workload, staffing cost, service disruption and permit risk, and **recommend** one, naming what would change the recommendation.
 2. **Apply** the Prediction Machines framework (data, prediction, judgment, action, outcome) to separate what the model predicts from the judgment the company must own.
 3. **Decide** when to pay to improve the model (better sensors, labeled fog footage) instead of retuning the threshold, using cost, accuracy and scalability trade-offs.
 4. **Evaluate** a reported safety metric by checking what its numerator and denominator count, and **design** monitoring that would catch drift when conditions change.

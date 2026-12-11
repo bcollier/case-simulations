@@ -42,7 +42,7 @@ def test_scenario_lists_content_and_voice_flags(client):
     assert len(s["quarters"]) == 4 and len(s["characters"]) == len(CHARACTERS)
     assert s["voice_enabled"] is False and s["mentor_voice"] is False   # no ElevenLabs key in tests
     assert "key" not in s["evidence"][0]                                  # answers stay on the server
-    assert all("answer" not in item for item in s["pre"] + s["post"])
+    assert all("answer" not in item for item in s["pre"] + s["post"] + s["forms"]["A"] + s["forms"]["B"] + s["post_only"])
     assert s["engine_ready"] is True
 
 
@@ -241,7 +241,7 @@ def test_full_game_to_final_screen(client):
     assert client.post(f"/api/runs/{rid}/quarter", json=decision()).status_code == 400
     assert client.get(f"/api/runs/{rid}/final").status_code == 400
     phase = None
-    for answer in ["", "a1", "a2", "a3", "a4"]:
+    for answer in ["", "a1", "a2", "a3", "a4", "a5"]:
         phase = client.post(f"/api/runs/{rid}/debrief", json={"answer": answer}).json()["phase"]
     assert phase == "post"
     assert client.post(f"/api/runs/{rid}/debrief", json={"answer": "late"}).status_code == 400
@@ -250,7 +250,7 @@ def test_full_game_to_final_screen(client):
     assert f["code"].startswith("FOG-") and len(f["code"]) == 11 and f["student"] == "Tess Student"
     assert set(f["objectives"]) == {"1", "2", "3", "4", "5"}
     assert f["unflagged_true"] >= f["unflagged_seen"] and f["facts_total"] == sum(len(c["secrets"]) for c in CHARACTERS)
-    assert f["pre"]["max"] == 5 and f["post"]["max"] == 5
+    assert f["pre"]["max"] == 6 and f["post"]["max"] == 6
 
 
 # ---------- instructor ----------

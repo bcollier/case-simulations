@@ -2,14 +2,15 @@
  * End of the year: the city audit, the board debrief, and the final screen for Canvas.
  *
  * The audit is the reveal: next to each quarter it shows what the student measured and
- * what the city found in the replays. The board (Claude) then asks two open questions,
- * pushing back once on each, and gives a verdict.
+ * what the city found in the replays. The board (Claude) then asks the common
+ * comparison question, one question picked for the run and the common monitoring question,
+ * pushing back once on the first two, and gives a verdict.
  */
 "use strict";
 
 /** The five learning objectives, keyed as /final reports them. */
 const OBJECTIVE_LABELS = {
-  1: "Choose a threshold that meets a required recall at the lowest false-alarm load",
+  1: "Turn AI metrics into business impact: compare plans at the same required recall",
   2: "Apply Prediction Machines to name what each decision changes",
   3: "Decide when to move the curve instead of moving along it",
   4: "Evaluate a metric by what it counts, and monitor it",
@@ -22,7 +23,7 @@ const OBJECTIVE_LABELS = {
 async function debriefView() {
   header("debrief");
   $("#main").innerHTML = `<div class="page"><div class="grid2">
-    <div class="stack">${auditOutcome(V.audit)}${auditTable(V.audit)}</div>
+    <div class="stack">${auditOutcome(V.audit)}${auditTable(V.audit)}${comparisonCard(V.audit)}</div>
     ${debriefCard()}</div></div>`;
   $("#send").onclick = () => {
     const answer = $("#ans").value.trim();
@@ -35,12 +36,16 @@ async function debriefView() {
 
 /** The audit's headline: the permit outcome and why. */
 const auditOutcome = (a) => `<div class="outcome ${a.outcome}"><div class="kicker-dark" style="color:#fff1cc">City of Pittsburgh permit audit</div>
-  <h2>${esc(a.label)}</h2><p style="margin:0">${esc(a.why)}</p></div>`;
+  <h2>${esc(a.label)}</h2><p style="margin:0">${esc(a.why)}</p>${stakesLine(a)}</div>`;
+
+/** What the permit outcome costs next year, so year-end cash isn't the whole story. */
+const stakesLine = (a) => a.stakes ? `<p class="small" style="margin:8px 0 0">Next year: ${esc(a.stakes.text)}
+  ${a.stakes.cost ? `That costs about <b>${money(a.stakes.cost)}</b>, so your year-end cash is really worth <b>${money(a.cash_after_stakes)}</b>.` : ""}</p>` : "";
 
 /** Every quarter's audit row in one table. */
 function auditTable(a) {
   return `<div class="card"><h3>What you saw vs. what the audit found</h3>
-    <table class="audit"><tr><th>Quarter</th><th>You measured</th><th>True check rate</th><th>Stalls/night</th><th></th></tr>
+    <table class="audit"><tr><th>Quarter</th><th>You measured</th><th>True check rate</th><th>Checks/night vs. capacity</th><th>Stalls/night</th><th></th></tr>
     ${a.rows.map(auditRow).join("")}</table></div>`;
 }
 
@@ -52,12 +57,33 @@ function auditRow(r) {
   const truth = r.operated ? recallPercent(r.recall) : "—";
   const unflagged = r.operated && r.fn_true ? ` <span class="small muted">(${r.fn_true.toLocaleString()} skipped a check)</span>` : "";
   const verdict = r.ok ? `<span class="chip good">OK</span>` : `<span class="chip bad">Broke a rule</span>`;
-  return `<tr><td>${esc(r.name)}</td><td>${measured}</td><td><b>${truth}</b>${unflagged}</td><td>${Math.round(r.stalls_per_night)}</td><td>${verdict}</td></tr>`;
+  const load = !r.operated || r.capacity_per_night == null ? "—"
+    : `${r.flags_per_night.toLocaleString()} / ${r.capacity_per_night.toLocaleString()} <span class="small muted">(${r.team} ops)</span>`;
+  return `<tr><td>${esc(r.name)}</td><td>${measured}</td><td><b>${truth}</b>${unflagged}</td><td>${load}</td><td>${Math.round(r.stalls_per_night)}</td><td>${verdict}</td></tr>`;
+}
+
+/** Every sensor stack at the same 95% recall, beside the student's own last quarter. The board sees this table too. */
+function comparisonCard(a) {
+  const c = a.comparison;
+  if (!c || !c.rows) return "";
+  const label = (stack) => S.stacks[stack]?.label || stack;
+  const upgrade = (r) => r.upgrade_cost == null ? "—" : r.upgrade_cost === 0 ? "you have it" : money(r.upgrade_cost);
+  const rows = c.rows.map((r) => `<tr${r.current ? ' class="on"' : ""}><td>${esc(label(r.stack))}</td>
+    <td class="num">${r.flags.toLocaleString()}</td><td class="num">${pct(r.precision)}</td><td class="num">${r.operators}</td>
+    <td class="num">${money(r.running_cost)}</td><td class="num">${upgrade(r)}</td></tr>`).join("");
+  const y = c.yours;
+  const yours = y.operated
+    ? `Your ${esc(y.quarter)}: ${esc(label(y.stack))}, threshold ${y.threshold.toFixed(2)}, ${y.team} operators, ${y.flags.toLocaleString()} checks a night against capacity ${y.capacity.toLocaleString()}, running cost ${money(y.seats_cost + y.check_delay_cost)}.`
+    : `You paused fog service in ${esc(y.quarter)}.`;
+  return `<div class="card"><h3>Same 95% recall, different sensors</h3>
+    <p class="small muted">A typical ${esc(c.quarter)} fog night (${c.hazards_per_night} sightings of people), ${c.fog_nights} fog nights a quarter. Running cost = operators to answer every check + slower trips. The board sees this same table.</p>
+    <table class="audit"><tr><th>Sensors</th><th>Checks/night</th><th>Precision</th><th>Operators</th><th>Running cost/quarter</th><th>One-time upgrade</th></tr>${rows}</table>
+    <p class="small" style="margin-top:8px">${yours}</p></div>`;
 }
 
 /** The debrief conversation: Ingrid's intro, the turns, and the answer box. */
 const debriefCard = () => `<div class="card"><div class="memo-head">${avatar("ingrid", 48)}<div><h3>The board debrief</h3>
-    <p class="muted small" style="margin:0">Ingrid and the board ask two questions and push back once on each. Answer in 2–4 sentences, using your numbers.</p></div></div>
+    <p class="muted small" style="margin:0">Ingrid and the board ask three questions: two that every student gets, and one about your run. They push back once on the first two. Answer in 2–4 sentences, using your numbers.</p></div></div>
   <div class="chat" id="turns"></div>
   <textarea id="ans" placeholder="Your answer" style="margin-top:12px"></textarea><div class="err" id="err"></div>
   <div class="foot"><span class="muted small"></span><button class="btn" id="send">Send answer</button></div></div>`;

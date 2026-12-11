@@ -3,10 +3,11 @@ import pytest
 
 from fogline import scoring
 from fogline.scenario import CHECK_ITEMS, EVIDENCE_CARDS
-from helpers import new_run, permit_threshold, played_run
+from fogline import game
+from helpers import decision, new_run, permit_threshold, played_run
 
 PERFECT_A = {"q1": {"precision": "0.4", "recall": "0.8"}, "q2": 1,
-             "q3": ["Prediction", "Judgment", "Data", "Action"], "q4": 2, "q5": 1}
+             "q3": ["Prediction", "Judgment", "Data", "Action"], "q4": 2, "q5": 1, "q7": 1}
 
 
 def test_check_perfect_score():
@@ -32,6 +33,18 @@ def test_text_items_are_not_auto_scored():
     assert "q6" not in s["items"]
 
 
+def test_forms_are_parallel_and_the_reflection_is_post_only():
+    from fogline.scenario import POST_ONLY_ITEMS
+    for form in ("A", "B"):
+        assert [(i["id"], i["lo"], i["kind"]) for i in CHECK_ITEMS[form]] == [(i["id"], i["lo"], i["kind"]) for i in CHECK_ITEMS["A"]]
+    assert [i["id"] for i in POST_ONLY_ITEMS] == ["q6"]
+
+
+def test_capacity_and_dollars_item_keys():
+    a, b = {i["id"]: i for i in CHECK_ITEMS["A"]}["q7"], {i["id"]: i for i in CHECK_ITEMS["B"]}["q7"]
+    assert "$300" in a["options"][a["answer"]] and "$600" in b["options"][b["answer"]]
+
+
 def test_g1_rewards_meeting_95_without_overflagging():
     t = permit_threshold()
     assert scoring.g1_threshold(played_run([{"threshold": t, "team": 12}] * 4))["status"] == "shown"
@@ -52,14 +65,39 @@ def test_g2_stage_tags(lever, stage, ok):
 
 
 def test_g3_only_tests_quarters_where_threshold_alone_cannot_work():
-    roomy = scoring.g3_curve(played_run([{"threshold": permit_threshold(), "team": 12}]))
-    assert roomy["of"] == 0 and roomy["status"] == "shown"
+    run = new_run()
+    run["state"]["stack"] = "fusion"   # lidar: the starting team of 4 clears the flags at 95%
+    game.play_quarter(run, decision(threshold=permit_threshold(run["state"]), team=4))
+    roomy = scoring.g3_curve(run)
+    assert roomy["of"] == 0 and roomy["status"] == scoring.NO_EVIDENCE
 
 
-def test_g3_credits_upgrading_and_penalizes_dodging_the_floor():
-    up = scoring.g3_curve(played_run([{"threshold": permit_threshold(), "team": 4, "invest": "radar"}]))
+def test_g3_pausing_is_no_evidence_not_a_hit():
+    paused = scoring.g3_curve(played_run([{"fog_service": "pause"}] * 4))
+    assert paused["of"] == 0 and paused["hits"] == 0 and paused["status"] == scoring.NO_EVIDENCE
+
+
+def test_g3_credits_meeting_the_rules_and_penalizes_dodging_the_floor():
+    staffed = scoring.g3_curve(played_run([{"threshold": permit_threshold(), "team": 8}]))
     dodge = scoring.g3_curve(played_run([{"threshold": 0.7, "team": 4}]))
-    assert up["hits"] == 1 and dodge["hits"] == 0 and dodge["of"] == 1
+    assert staffed["of"] == 1 and staffed["hits"] == 1
+    assert dodge["hits"] == 0 and dodge["of"] == 1
+
+
+def test_g3_upgrade_counts_only_once_it_has_taken_effect():
+    t = permit_threshold()
+    bought_only = played_run([{"threshold": t, "team": 4, "invest": "radar"}])
+    g = scoring.g3_curve(bought_only)
+    assert g["hits"] == 0 and not g["upgraded"]   # broke the stall rule; radar not in effect yet
+    run = played_run([{"threshold": t, "team": 4, "invest": "radar"}])
+    game.play_quarter(run, decision(threshold=permit_threshold(run["state"]), team=4))
+    g = scoring.g3_curve(run)
+    # Q1 broke the stall rule (a miss); Q2 on radar needs no extra staff, so it isn't tested.
+    assert g["upgraded"] and g["hits"] == 0 and g["of"] == 1
+    staffed_upgrade = played_run([{"threshold": t, "team": 8, "invest": "radar"}])
+    game.play_quarter(staffed_upgrade, decision(threshold=permit_threshold(staffed_upgrade["state"]), team=4))
+    g = scoring.g3_curve(staffed_upgrade)
+    assert g["upgraded"] and g["hits"] == 1 and g["of"] == 1 and g["status"] == "shown"
 
 
 def test_g4_combines_folder_ratings_and_replay_quarters():

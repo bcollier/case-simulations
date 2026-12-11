@@ -29,7 +29,8 @@
     "G3": {
      "hits": 0,
      "of": 4,
-     "status": "not yet"
+     "status": "not yet",
+     "upgraded": false
     },
     "G4": {
      "hits": 0,
@@ -237,9 +238,10 @@
      "status": "shown"
     },
     "G3": {
-     "hits": 0,
-     "of": 0,
-     "status": "shown"
+     "hits": 1,
+     "of": 1,
+     "status": "shown",
+     "upgraded": false
     },
     "G4": {
      "hits": 0,
@@ -443,9 +445,10 @@
      "status": "shown"
     },
     "G3": {
-     "hits": 0,
-     "of": 0,
-     "status": "shown"
+     "hits": 1,
+     "of": 1,
+     "status": "shown",
+     "upgraded": true
     },
     "G4": {
      "hits": 0,
@@ -651,9 +654,10 @@
      "status": "shown"
     },
     "G3": {
-     "hits": 0,
-     "of": 0,
-     "status": "shown"
+     "hits": 1,
+     "of": 2,
+     "status": "partly",
+     "upgraded": false
     },
     "G4": {
      "hits": 0,
@@ -665,7 +669,7 @@
    "objectives": {
     "1": "not yet",
     "2": "shown",
-    "3": "shown",
+    "3": "partly",
     "4": "partly",
     "5": "not yet"
    }

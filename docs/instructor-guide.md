@@ -98,3 +98,15 @@ Each block has a Copy button. API keys are never saved. Calls made before this f
 The screenshot shows a sample call seeded on a local server, so the prompt is shortened.
 
 <img src="screenshots/35-instructor-api-call.jpg" alt="A popup showing one interview call: the system prompt and conversation sent to Claude, and the answer it returned" width="100%">
+
+## In-class debrief: back to Tesla vs. Waymo
+
+Every student runs the same geofenced robotaxi fleet, and better sensors have a built-in advantage in fog, so the architecture question from the original case needs the classroom. Put three strategies on screen (staffed cameras, radar in Q1, pausing every fog night) using the **Same 95% recall, different sensors** table from the audit screen, then ask:
+
+- Which of the game's assumptions would change for a consumer driver-assistance product, as opposed to a geofenced robotaxi fleet?
+- Who handles an uncertain sighting in each model (a remote operator, the driver, nobody), and what does that do to the cost of a false alarm?
+- What evidence would you need about a failure before you'd trust a reported safety rate?
+
+A good first assignment is the board's common comparison question: students explain why radar paid off in their run, when it would stop paying off, and what evidence would justify changing the plan.
+
+**On the scoreboard.** The audit screen shows what each permit outcome costs next year (`game.permit_stakes`): clear weather only gives up about 27 fog nights of fares, conditions mean a year of replay audits, and a suspension parks the fleet for a quarter. With expected values, that adjustment brings pausing every fog night ($10.24M, worth $9.49M after next year's terms) level with buying radar in Q1 ($9.48M). Running lean with incident reports only (threshold 0.30, four operators) still comes out ahead at $10.26M, or $9.94M after the $320K of conditions. That is a teaching point (the lean company is shifting risk onto pedestrians and the city) and a calibration choice: raise the "conditions" stakes in `game.permit_stakes`, or `FOG_NIGHT_REVENUE_PER_CAR` in `fogline/engine.py`, if you want the scoreboard to punish it harder.

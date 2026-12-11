@@ -80,7 +80,7 @@ function drawPractice(P) {
   $("#dist").innerHTML = distSvg(P.d, P.t);
   $("#team").textContent = P.team;
   $("#readout").innerHTML = `
-    <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of uncertain sightings of real people get a human double-check. This is recall, and the city needs 95% or higher.</div>
+    <div class="stat ${n.recall >= 0.95 ? "good" : "bad"}"><div class="v num">${pct(n.recall)}</div>of uncertain sightings of real people get flagged for a human check. This is recall, and the city needs 95% or higher.</div>
     <div class="stat"><div class="v num">${pct(n.precision)}</div>of the checks are real people. This is precision.</div>
     <div class="stat ${n.stalls > 10 ? "bad" : "good"}"><div class="v num">${Math.round(n.stalls)}</div>cars left blocking a lane. The cars ask for ${Math.round(n.flags).toLocaleString()} checks tonight and your team can clear ${n.capacity.toLocaleString()}. The city allows 10.</div>`;
 }

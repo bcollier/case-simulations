@@ -59,7 +59,7 @@ Sign-in with a name or a class code → sound and type-or-talk setup → Ingrid'
 
 By the end of this exercise, students will be able to:
 
-1. **Metric trade-off:** choose a decision threshold for an AI classifier that meets a required recall (the city's 95% safety floor) at the lowest false-alarm workload, and explain the resulting precision, recall and confusion matrix.
+1. **Translate AI metrics into business impact:** compare two deployment plans that meet the same required recall (the city's 95% floor), translate their false alarms and missed detections into review workload, staffing cost, service disruption and permit risk, recommend one, and say what would change the recommendation.
 2. **Strategic framework:** apply the Prediction Machines framework (data, prediction, judgment, action, outcome) to separate what the model predicts from the judgment the company must own.
 3. **Move the curve or move along it:** decide when to pay to improve the model (sensors, rare-case data) rather than retune the threshold, using cost, accuracy, explainability and scalability trade-offs between camera-only and sensor fusion.
 4. **Honest evaluation and monitoring:** evaluate a reported safety metric by checking what its numerator and denominator count, and design monitoring that would catch performance drift when conditions change.

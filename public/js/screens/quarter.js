@@ -224,7 +224,7 @@ function renderForecast(D, Q, pv, curves) {
 /** Recall against the permit's 95% line. */
 function recallBar(pv) {
   const ok = pv.recall_ok;
-  return `<div class="barrow"><div class="lbl"><span>Sightings of people double-checked (recall)</span><b class="num">${recallPercent(pv.recall)}</b></div>
+  return `<div class="barrow"><div class="lbl"><span>Sightings of people flagged for a check (recall)</span><b class="num">${recallPercent(pv.recall)}</b></div>
     <div class="track"><div class="fill ${ok ? "" : "bad"}" style="width:${pv.recall * 100}%"></div><div class="mark" style="left:95%"></div></div>
     <div class="sub">Permit line at 95%. ${ok ? "The forecast meets the safety rule." : `About ${Math.round(pv.fn).toLocaleString()} sightings of people a night could skip a check. That isn't a crash, but about 1 in 250 becomes a close call.`}</div></div>`;
 }
@@ -246,7 +246,7 @@ function flagsBar(pv) {
 
 /** How many operators the permit's 95% would take (once the team's capacity is known). */
 const operatorsHint = (pv) => pv.capacity != null && pv.operators_needed_at_permit
-  ? `<div class="sub">To double-check 95% on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : "";
+  ? `<div class="sub">To answer every flag at 95% recall on your current sensors, you'd need about <b>${Math.ceil(pv.operators_needed_at_permit)} operators</b>.</div>` : "";
 
 /** The spend table: only costs the student has uncovered; unknown ones link to who knows. */
 function renderSpend(D, Q) {
@@ -303,12 +303,23 @@ function confusionCard(r) {
   const missed = hidden ? `skipped a check: you only see the <b>${c.incidents}</b> that became close calls` : "skipped a check (not crashes)";
   const recallLine = r.recall != null ? ` Recall ${recallPercent(r.recall)}.` : " Check rate unknown: you didn't review replays.";
   return `<div class="card"><h3>Your detector on ${r.fog_nights} fog nights</h3>
-    <div class="cm"><div></div><div class="h">Double-checked</div><div class="h">Not checked</div>
-      <div class="r">Real person</div><div class="cell tp"><b class="num">${c.tp.toLocaleString()}</b>checked by an operator</div>
+    <div class="cm"><div></div><div class="h">Flagged for review</div><div class="h">Not flagged</div>
+      <div class="r">Real person</div><div class="cell tp"><b class="num">${c.tp.toLocaleString()}</b>flagged for an operator</div>
       <div class="cell fn"><b class="num">${hidden ? "?" : c.fn.toLocaleString()}</b>${missed}</div>
       <div class="r">Harmless shape</div><div class="cell fp"><b class="num">${c.fp.toLocaleString()}</b>false alarms</div>
       <div class="cell tn"><b class="num">${c.tn == null ? "?" : c.tn.toLocaleString()}</b>${c.tn == null ? "no replay count" : "correctly ignored"}</div></div>
-    <p class="small muted" style="margin-top:10px">Precision ${pct(r.precision)}: of every 10 checks, ${Math.round((r.precision || 0) * 10)} were real people.${recallLine}</p></div>`;
+    <p class="small muted" style="margin-top:10px">Precision ${pct(r.precision)}: of every 10 checks, ${Math.round((r.precision || 0) * 10)} were real people.${recallLine}</p>
+    ${answeredLine(r)}</div>`;
+}
+
+/** Flagged is not the same as answered: the share of flags the team cleared in time. */
+function answeredLine(r) {
+  const a = r.answered;
+  if (!a) return "";
+  const full = a.share >= 0.999;
+  return `<p class="small" style="margin-top:6px"><b>Answered in time: ${pct(a.share)}</b> of flags${full
+    ? ". Your team kept up, so every flagged person got a human check."
+    : `. About ${a.people.toLocaleString()} of the ${r.counts.tp.toLocaleString()} flagged people got a human answer before the car moved on. A model can hit its recall target while the team behind it misses the promise.`}</p>`;
 }
 
 /** One permit rule as the student can see it: met, broken, or unknown. */
@@ -321,7 +332,7 @@ function permitStat(ok, label, unknownWhy = "") {
 /** The two permit rules (safety and traffic) for this quarter. */
 function permitCard(r) {
   if (!r.operated) return '<div class="card"><h3>Permit check</h3><p>No fog service this quarter. The fog-night rules did not apply.</p></div>';
-  const safety = permitStat(r.permit.recall_ok, "Double-check 95% of sightings of people", "Incident reports can't show your check rate.");
+  const safety = permitStat(r.permit.recall_ok, "Flag 95% of sightings of people for a check", "Incident reports can't show your check rate.");
   const traffic = permitStat(r.permit.stalls_ok, `No more than 10 stalls a night: you had about ${r.per_night.stalls.toFixed(1)}`);
   return `<div class="card"><h3>Permit check, as far as you can tell</h3><div class="permit-row">${safety}${traffic}</div></div>`;
 }

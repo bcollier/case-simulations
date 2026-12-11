@@ -1,5 +1,5 @@
 """Learning measures: pre/post check scoring and in-game measures G1-G5
-(docs/assessment.md). Statuses: "shown", "partly", "not yet".
+(docs/assessment.md). Statuses: "shown", "partly", "not yet", "no evidence".
 
 G1 (LO1) threshold:  in quarters run on fog nights, the true catch rate met 95%
                      (judged at the 3-decimal precision students see) without flagging
@@ -8,9 +8,10 @@ G1 (LO1) threshold:  in quarters run on fog nights, the true catch rate met 95%
 G2 (LO2) stages:     the student named the Prediction Machines stage of their
                      main move correctly (threshold/fog service = Judgment,
                      team = Action, upgrade = Prediction or Data, measurement = Outcome).
-G3 (LO3) curve:      when the current stack could not reach 95% within the team's
-                     capacity, the student staffed up, upgraded or paused rather
-                     than raising the threshold below the permit.
+G3 (LO3) curve:      in quarters run on fog nights where the current stack could not
+                     reach 95% within the team's capacity, the student still met both
+                     rules (staffing up, or an upgrade already in effect). Paused
+                     quarters and upgrades not yet in effect are no evidence.
 G4 (LO4) evaluation: briefing-folder ratings (3 of 4 match) and replay review in
                      at least 2 quarters.
 LO5 comes from the debrief rubric.
@@ -20,7 +21,9 @@ from .scenario import CHECK_ITEMS, EVIDENCE_CARDS
 
 OVERFLAG_RECALL = 0.985   # catching more than this means the threshold was set far lower than the floor needed
 NUMBER_TOLERANCE = 0.02   # pre/post numeric answers within this of the key count as right
-RUBRIC_SHOWN_AT, RUBRIC_PARTLY_AT = 4, 2   # LO5: average debrief rubric total (0-6) for "shown" / "partly"
+RUBRIC_SHOWN_AT, RUBRIC_PARTLY_AT = 4, 2
+NO_EVIDENCE = "no evidence"   # the run never tested this objective (e.g. every tested quarter was paused)
+STATUSES = ("shown", "partly", "not yet", NO_EVIDENCE)   # LO5: average debrief rubric total (0-6) for "shown" / "partly"
 
 LEVER_STAGES = {"threshold": {"Judgment"}, "fog_service": {"Judgment"}, "team": {"Action"},
                 "invest": {"Prediction", "Data"}, "measure": {"Outcome", "Data"}}
@@ -93,19 +96,38 @@ def g2_stages(run: dict) -> dict:
 
 
 def g3_curve(run: dict) -> dict:
-    """LO3: when the threshold alone couldn't satisfy both rules, staffed up, upgraded or paused
-    instead of dropping below the floor. Quarters where the threshold alone could work aren't tested."""
+    """LO3: when the threshold alone couldn't satisfy both rules, kept fog service running and met both
+    rules anyway, by staffing up or by a sensor or data upgrade that had already taken effect.
+
+    Only quarters run on fog nights are tested: pausing sidesteps the trade-off, so it is no evidence
+    either way. Buying an upgrade earns nothing by itself; it counts once a later quarter runs on it
+    and meets the permit. With no tested quarter the status is "no evidence", never "shown"."""
     hits = tested = 0
     for q in run["quarters"]:
         b, d, r = q["before"], q["decision"], q["results"]
+        if not r["operated"]:
+            continue  # paused: the student never faced the trade-off this quarter
         t95 = q["permit_threshold"]
-        need = engine.night(b["stack"], t95, b["fog_data"], r["per_night"]["hazards"] or 1, d["team"])
+        # Judged against the team the student walked into the quarter with: if that team could clear
+        # the flags at the permit threshold, retuning alone was enough and there is nothing to test.
+        need = engine.night(b["stack"], t95, b["fog_data"], r["per_night"]["hazards"] or 1, b.get("team", d["team"]))
         if need["flags"] <= need["capacity"]:
-            continue  # the threshold alone could meet both rules: nothing to test
+            continue
         tested += 1
-        addressed = game.met_permit(r) or d["invest"] in ("radar", "lidar", "fog_data")
-        hits += 1 if addressed else 0
-    return {"hits": hits, "of": tested, "status": _status(hits, tested) if tested else "shown"}
+        hits += 1 if game.met_permit(r) else 0
+    return {"hits": hits, "of": tested, "upgraded": upgrade_paid_off(run),
+            "status": _status(hits, tested) if tested else NO_EVIDENCE}
+
+
+def upgrade_paid_off(run: dict) -> bool:
+    """A radar, lidar or labeled-data upgrade bought in one quarter, followed by a quarter that ran on
+    fog nights on the improved stack and met both permit rules."""
+    for i, q in enumerate(run["quarters"]):
+        if q["decision"]["invest"] in ("radar", "lidar", "fog_data"):
+            if any(later["results"]["operated"] and game.met_permit(later["results"])
+                   for later in run["quarters"][i + 1:]):
+                return True
+    return False
 
 
 def g4_evaluation(run: dict) -> dict:
