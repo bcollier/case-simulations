@@ -68,7 +68,7 @@ def test_next_step_follows_the_plan_and_scores_at_the_verdict(monkeypatch):
 
     monkeypatch.setattr(debrief, "_call", fake)
     run = played_run([{}])
-    for answer in ["", "a1", "a2", "a3", "a4"]:
+    for answer in ["", "a1", "a2", "a3", "a4", "a5"]:
         if answer:
             run["debrief"]["turns"].append({"role": "student", "text": answer})
         turn = debrief.next_step(run)

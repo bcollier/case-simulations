@@ -31,7 +31,7 @@ function distSvg(dprime, t) {
 
   const night = practiceNight(dprime, t, 1, 1);
   return `<svg viewBox="0 0 ${W} ${rowH * 2 + 54}" role="img" aria-label="Score distributions with your threshold">
-    ${row(4, (x) => bell(cut(x) - dprime), "#008f91", "Real people the car isn't sure about (800 tonight)", `double-checked: ${Math.round(night.tp).toLocaleString()} of 800`)}
+    ${row(4, (x) => bell(cut(x) - dprime), "#008f91", "Real people the car isn't sure about (800 tonight)", `flagged for a check: ${Math.round(night.tp).toLocaleString()} of 800`)}
     ${row(rowH + 18, (x) => bell(cut(x)), "#9a9b9e", "Look-alikes in the fog: steam, signs, shadows (9,600 tonight)", `sent for a check: ${Math.round(night.fp).toLocaleString()} of 9,600`)}
     <line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${rowH * 2 + 24}" stroke="#c41230" stroke-width="3"/>
     <rect x="${X(t) - 46}" y="${rowH * 2 + 26}" width="92" height="24" rx="12" fill="#000000"/>

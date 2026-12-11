@@ -7,11 +7,14 @@
 /** The warm-up ("pre") or final check ("post"). Not graded; it measures what the game taught. */
 function check(which) {
   header(which === "pre" ? "pre" : "post");
-  const items = which === "pre" ? S.pre : S.post;
+  // Each run sees form A then B, or B then A (counterbalanced); older runs fall back to pre/post.
+  const form = (V.forms || {})[which];
+  const items = form && S.forms ? (which === "pre" ? S.forms[form] : [...S.forms[form], ...(S.post_only || [])])
+    : (which === "pre" ? S.pre : S.post);
   const answers = {};   // choice answers are saved on click; the rest are read on submit
   $("#main").innerHTML = `<div class="page" style="max-width:860px">
     <div class="card">
-      <h2>${which === "pre" ? "Warm-up: five quick questions" : "Last step: the same kind of questions"}</h2>
+      <h2>${which === "pre" ? `Warm-up: ${items.length} quick questions` : "Last step: the same kind of questions"}</h2>
       <p class="muted">Not graded. ${which === "pre" ? "We ask similar ones at the end to see what the simulation taught you. Guess if you're not sure." : "Compare with your warm-up: these show what you learned."}</p>
       ${items.map((it, n) => qHtml(it, n, items.length)).join("")}
       <div class="err" id="err"></div>

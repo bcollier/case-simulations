@@ -82,6 +82,11 @@ def new_run_state() -> dict:
     return copy.deepcopy(START_STATE)
 
 
+def check_forms(run: dict) -> dict:
+    """Which pre/post form this run sees first. Runs from before counterbalancing used A then B."""
+    return run.get("forms") or {"pre": "A", "post": "B"}
+
+
 def play_quarter(run: dict, decision: dict) -> dict:
     """Apply the next quarter to `run` (mutates it) and return the quarter record."""
     quarter = QUARTERS[len(run["quarters"])]
@@ -143,7 +148,12 @@ def _audit_row(q: dict) -> dict:
     """One quarter of the audit table: true numbers next to what the student measured."""
     r, p = q["results"], q["results"]["permit"]
     ok = met_permit(r)
+    pn = r["per_night"]
     return {"name": q["name"], "operated": r["operated"], "recall": r["recall"],
+            "stack": q["before"]["stack"], "threshold": q["decision"]["threshold"], "team": q["decision"]["team"],
+            "invest": q["decision"]["invest"], "flags_per_night": round(pn["flags"]) if r["operated"] else 0,
+            "capacity_per_night": round(pn["capacity"]), "answered_share": (r.get("answered") or {}).get("share"),
+            "cash_change": r["cash_change"],
             "measured_recall": r["measured"]["recall"], "fn_true": r["counts"]["fn"],
             "incidents": r["counts"]["incidents"], "stalls_per_night": r["per_night"]["stalls"] if r["operated"] else 0,
             "recall_ok": p["recall_ok"], "stalls_ok": p["stalls_ok"], "ok": ok,
@@ -176,4 +186,75 @@ def audit(run: dict) -> dict:
     last = run["quarters"][-1] if run["quarters"] else None
     paused_last = bool(last) and not last["results"]["operated"]
     outcome, label, why = _audit_outcome(rows, violations, worst_recall, run["state"]["city_trust"], paused_last)
-    return {"rows": rows, "violations": violations, "outcome": outcome, "label": label, "why": why}
+    stakes = permit_stakes(outcome)
+    return {"rows": rows, "violations": violations, "outcome": outcome, "label": label, "why": why,
+            "stakes": stakes, "cash_after_stakes": round(run["state"]["cash"] - stakes["cost"]),
+            "comparison": same_recall_comparison(run)}
+
+
+# ---------------------------------------------------------------------------
+# What the permit is worth, and the same-recall comparison
+# ---------------------------------------------------------------------------
+
+FOG_NIGHTS_PER_YEAR = sum(q["fog_nights"] for q in QUARTERS)
+# Under a conditional permit the city pulls fog service in the two foggiest quarters (Q1 and Q4).
+CONDITIONS_PAUSED_NIGHTS = sum(sorted((q["fog_nights"] for q in QUARTERS), reverse=True)[:2])
+
+
+def permit_stakes(outcome: str) -> dict:
+    """What next year's permit terms cost the company, so year-end cash isn't the whole scoreboard.
+
+    Illustrative, from the engine's own prices: a clear-weather permit gives up every fog night's fares;
+    conditions mean a year of monthly replay audits; a suspension parks the fleet for a quarter."""
+    fleet = engine.FLEET
+    terms = {
+        "all_weather": (0, "Fog nights stay open next year. No extra cost."),
+        "conditions": (4 * engine.REPLAY_COST + CONDITIONS_PAUSED_NIGHTS * fleet * engine.FOG_NIGHT_REVENUE_PER_CAR,
+                       f"The city requires replay audits every quarter next year and suspends fog service in the two foggiest "
+                       f"quarters (about {CONDITIONS_PAUSED_NIGHTS} fog nights of peak fares lost)."),
+        "clear_only": (FOG_NIGHTS_PER_YEAR * fleet * engine.FOG_NIGHT_REVENUE_PER_CAR,
+                       f"No fog-night service next year: about {FOG_NIGHTS_PER_YEAR} fog nights of peak fares lost."),
+        "suspended": (fleet * engine.REVENUE_PER_CAR,
+                      "The fleet is off the road for about a quarter while the company reapplies."),
+    }
+    cost, text = terms[outcome]
+    return {"cost": cost, "text": text}
+
+
+def same_recall_comparison(run: dict) -> dict:
+    """Every sensor stack at the same 95% recall, on a typical fog night of the last quarter played.
+
+    The board and the student see the same table: checks a night, false alarms, precision, operators
+    needed to answer every check, and the quarter's running cost (seats plus slower trips), next to
+    the student's own last quarter. Upgrade prices are what moving from the student's stack would cost."""
+    if not run["quarters"]:
+        return {}
+    last = run["quarters"][-1]
+    quarter = QUARTERS[last["n"] - 1]
+    nights, hazards, fog_data = quarter["fog_nights"], quarter["hazards_per_night"], run["state"]["fog_data"]
+    current = run["state"]["stack"]
+    order = ["vision", "hybrid", "fusion"]
+    rows = []
+    for stack in order:
+        t = permit_threshold(stack, fog_data)
+        n = engine.night(stack, t, fog_data, hazards, 0)
+        operators = math.ceil(n["flags"] / engine.FLAGS_PER_OPERATOR_NIGHT)
+        seats = operators * engine.OPERATOR_COST
+        delays = round(n["flags"] * engine.CHECK_COST * nights)
+        if order.index(stack) < order.index(current):
+            upgrade = None   # the fleet already has better sensors
+        elif stack == current:
+            upgrade = 0
+        else:
+            upgrade = (engine.RETROFIT_PER_CAR["radar"] if stack == "hybrid" else quarter["lidar_price_per_car"]) * engine.FLEET
+        rows.append({"stack": stack, "threshold": t, "flags": round(n["flags"]), "false_alarms": round(n["fp"]),
+                     "precision": round(n["precision"], 3), "operators": operators, "seats_cost": seats,
+                     "check_delay_cost": delays, "running_cost": seats + delays, "upgrade_cost": upgrade,
+                     "current": stack == current})
+    r, d = last["results"], last["decision"]
+    yours = {"quarter": last["name"], "stack": last["before"]["stack"], "threshold": d["threshold"], "team": d["team"],
+             "operated": r["operated"]}
+    if r["operated"]:
+        yours.update(flags=round(r["per_night"]["flags"]), capacity=round(r["per_night"]["capacity"]),
+                     recall=r["recall"], seats_cost=r["costs"]["remote_team"], check_delay_cost=r["costs"]["check_delays"])
+    return {"quarter": last["name"], "fog_nights": nights, "hazards_per_night": hazards, "rows": rows, "yours": yours}

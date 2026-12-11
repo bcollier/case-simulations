@@ -56,7 +56,7 @@ def main():
     if not AI:
         print("stopped before the AI debrief (add --ai to test Claude calls)")
         return
-    for ans in ["", "Replay review showed our real catch rate.", "The city counts every unflagged hazard.", "Radar cut false alarms in half.", "Riders and residents bear different errors."]:
+    for ans in ["", "Replay review showed our real catch rate.", "The city counts every unflagged hazard.", "Radar cut false alarms in half.", "Riders and residents bear different errors.", "Sample 1 in 10 fog nights by replay; act below 95%."]:
         t = call(f"/api/runs/{rid}/debrief", {"answer": ans})
         print(f"  board [{t['turn']['stage']}]: {t['turn']['text'][:100]}")
     call(f"/api/runs/{rid}/post", {"answers": {"q6": "Yes with conditions."}})

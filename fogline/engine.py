@@ -241,6 +241,9 @@ def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool
     replay = operate and decision["measure"] == "replay"
     recall = n["recall"] if operate else None
     stalls_per_night = n["stalls"] if operate else 0.0
+    # Flagging a sighting (recall) is not the same as a human answering it: flags beyond the team's
+    # capacity go unanswered, so the share answered in time is an operational measure of its own.
+    answered_share = min(1.0, n["capacity"] / n["flags"]) if operate and n["flags"] > 0 else None
     return {
         "operated": operate,
         "fog_nights": quarter["fog_nights"],
@@ -249,6 +252,8 @@ def _results(decision: dict, quarter: dict, n: dict, counts: dict, operate: bool
                       for k in ("hazards", "flags", "capacity", "stalls")},
         "recall": round(recall, 3) if operate else None,
         "precision": round(n["precision"], 3) if operate else None,
+        "answered": {"share": round(answered_share, 3), "people": round(counts["tp"] * answered_share)}
+                    if answered_share is not None else None,
         "measured": {"fn": counts["fn"] if replay else None,
                      "recall": round(recall, 3) if (replay and operate) else None,
                      "incidents": counts["incidents"]},

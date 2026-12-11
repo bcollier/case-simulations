@@ -79,7 +79,7 @@ def play(rng: random.Random, n: int) -> dict:
             "threshold": round(min(1, max(0, permit_t + plan["offset"])), 3), "team": team,
             "fog_service": "pause" if plan["pause"][q] else "operate", "invest": plan["invest"][q], "measure": measure,
             "main_lever": lever, "main_stage": LEVER_STAGE[lever], "note": "playtest"})
-    for answer in ["", "We measured with replays.", "The city counts every unflagged hazard.", "Radar moved the curve.", "Riders bear stalls."]:
+    for answer in ["", "We measured with replays.", "The city counts every unflagged hazard.", "Radar moved the curve.", "Riders bear stalls.", "Sample every fog night; trigger below 95%."]:
         call(f"/api/runs/{rid}/debrief", {"answer": answer})
     call(f"/api/runs/{rid}/post", {"answers": {"q6": "Yes, with conditions."}})
     return {"id": rid, "final": call(f"/api/runs/{rid}/final"), "run": call(f"/api/runs/{rid}"), "plan": plan}
@@ -106,7 +106,7 @@ def check(game: dict) -> list:
     expect(f["audit"]["outcome"] in {"all_weather", "conditions", "clear_only", "suspended"}, "audit outcome is known")
     if qs[-1]["results"]["operated"] is False and f["audit"]["outcome"] != "suspended":
         expect(f["audit"]["outcome"] == "clear_only", "pausing in Q4 means clear weather only")
-    expect(set(f["objectives"]) == {"1", "2", "3", "4", "5"} and set(f["objectives"].values()) <= {"shown", "partly", "not yet"}, "objectives 1-5")
+    expect(set(f["objectives"]) == {"1", "2", "3", "4", "5"} and set(f["objectives"].values()) <= {"shown", "partly", "not yet", "no evidence"}, "objectives 1-5")
     expect(f["code"].startswith("FOG-") and len(f["code"]) == 11, "completion code format")
     expect(f["student"] == f"Player {game['plan']['name']}", "student name on the final screen")
     expect(0 <= f["facts_found"] <= f["facts_total"], "facts found within total")

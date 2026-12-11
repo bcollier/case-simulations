@@ -27,7 +27,7 @@ OUTCOME_LABELS = {"all_weather": "All weather", "conditions": "With conditions",
 STACK_LABELS = {"vision": "Cameras", "hybrid": "Cameras + radar", "fusion": "Cameras + lidar"}
 RUBRIC = ["evidence", "tradeoff", "change_mind"]
 RUBRIC_LABELS = {"evidence": "Uses evidence", "tradeoff": "Names the trade-off", "change_mind": "Says what would change their mind"}
-LO_LABELS = {1: "Set the threshold", 2: "Name the AI stage", 3: "Read the curve", 4: "Judge the evidence", 5: "Defend the call"}
+LO_LABELS = {1: "Metrics to dollars", 2: "Name the AI stage", 3: "Read the curve", 4: "Judge the evidence", 5: "Defend the call"}
 MINUTE_BINS = list(range(10, 95, 5))
 FACT_IDS = [k for c in CHARACTERS for k in c["secrets"]]
 SAMPLE_SEED = 2026
@@ -225,7 +225,7 @@ def _learning(rows: list, courses: list) -> dict:
     for lo in (1, 2, 3, 4, 5):
         statuses = [r["objectives"].get(lo) or r["objectives"].get(str(lo)) for r in with_obj]
         mastery.append({"lo": lo, "label": LO_LABELS[lo], "n": len(statuses),
-                        **{s.replace(" ", "_"): sum(1 for x in statuses if x == s) for s in ("shown", "partly", "not yet")}})
+                        **{s.replace(" ", "_"): sum(1 for x in statuses if x == s) for s in scoring.STATUSES}})
     overall = mean_ci([_pct(r["post"]) - _pct(r["pre"]) for r in paired])
     return {"by_course": sorted(by_course, key=lambda d: -(d["gain"]["mean"] or 0)), "by_lo": by_lo, "mastery": mastery,
             "overall": overall, "n_paired": len(paired)}
@@ -552,8 +552,10 @@ def _sample_student(sem: str, course: str, lift: float, day: tuple, k: int, rng:
     if stop("pre"):
         return run
     p_pre = _sigmoid(-0.55 + 0.75 * skill)
-    pre_answers = _answers("A", p_pre, rng)
-    run["pre"] = {"answers": pre_answers, "score": scoring.score_check("A", pre_answers)}
+    first, second = ("A", "B") if rng.random() < 0.5 else ("B", "A")   # counterbalanced, like real runs
+    run["forms"] = {"pre": first, "post": second}
+    pre_answers = _answers(first, p_pre, rng)
+    run["pre"] = {"form": first, "answers": pre_answers, "score": scoring.score_check(first, pre_answers)}
     if stop("briefing") or stop("investigate"):
         return run
 
@@ -575,8 +577,9 @@ def _sample_student(sem: str, course: str, lift: float, day: tuple, k: int, rng:
         return run
 
     gain = 0.55 + lift + 0.10 * len(known) / 3 + 0.25 * effort + 0.35 * (run["audit"]["outcome"] == "all_weather")
-    post_answers = _answers("B", _sigmoid(math.log(p_pre / (1 - p_pre)) + gain), rng)
-    run["post"] = {"answers": post_answers, "score": scoring.score_check("B", post_answers)}
+    second = run["forms"]["post"]
+    post_answers = _answers(second, _sigmoid(math.log(p_pre / (1 - p_pre)) + gain), rng)
+    run["post"] = {"form": second, "answers": post_answers, "score": scoring.score_check(second, post_answers)}
     run["phase"] = "final"
     minutes = max(14, rng.lognormvariate(math.log(36 + 3.5 * talked_to - 3 * skill), 0.24))
     run["finished"] = started + minutes * 60
