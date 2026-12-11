@@ -22,7 +22,7 @@ def test_paused_quarter_has_no_answered_share():
 
 
 @pytest.mark.parametrize("outcome,cost", [
-    ("all_weather", 0), ("conditions", 4 * engine.REPLAY_COST),
+    ("all_weather", 0), ("conditions", 4 * engine.REPLAY_COST + 20 * engine.FLEET * engine.FOG_NIGHT_REVENUE_PER_CAR),
     ("clear_only", sum(q["fog_nights"] for q in QUARTERS) * engine.FLEET * engine.FOG_NIGHT_REVENUE_PER_CAR),
     ("suspended", engine.FLEET * engine.REVENUE_PER_CAR)])
 def test_permit_stakes_price_each_outcome(outcome, cost):
@@ -87,3 +87,12 @@ def test_new_runs_get_counterbalanced_forms():
     seen = {tuple(sorted(_blank_run("x", "c")["forms"].items())) for _ in range(60)}
     assert seen == {(("post", "B"), ("pre", "A")), (("post", "A"), ("pre", "B"))}
     assert game.check_forms(new_run()) == {"pre": "A", "post": "B"}   # older runs without forms
+
+
+def test_cutting_corners_does_not_beat_doing_it_right():
+    """Lean play on incident reports (conditions) must not out-earn radar in Q1 once next year's permit is priced."""
+    lean = played_run([{"threshold": 0.3, "team": 4}] * 4)
+    radar = played_run([{"threshold": 0.21, "team": 8, "invest": "radar"}] + [{"threshold": 0.388, "team": t} for t in (4, 6, 4)])
+    la, ra = game.audit(lean), game.audit(radar)
+    assert la["outcome"] == "conditions" and ra["outcome"] == "all_weather"
+    assert la["cash_after_stakes"] < ra["cash_after_stakes"]

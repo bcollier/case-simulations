@@ -197,6 +197,8 @@ def audit(run: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 FOG_NIGHTS_PER_YEAR = sum(q["fog_nights"] for q in QUARTERS)
+# Under a conditional permit the city pulls fog service in the two foggiest quarters (Q1 and Q4).
+CONDITIONS_PAUSED_NIGHTS = sum(sorted((q["fog_nights"] for q in QUARTERS), reverse=True)[:2])
 
 
 def permit_stakes(outcome: str) -> dict:
@@ -207,8 +209,9 @@ def permit_stakes(outcome: str) -> dict:
     fleet = engine.FLEET
     terms = {
         "all_weather": (0, "Fog nights stay open next year. No extra cost."),
-        "conditions": (4 * engine.REPLAY_COST,
-                       "The city requires replay audits every quarter next year, and one more broken rule ends fog service."),
+        "conditions": (4 * engine.REPLAY_COST + CONDITIONS_PAUSED_NIGHTS * fleet * engine.FOG_NIGHT_REVENUE_PER_CAR,
+                       f"The city requires replay audits every quarter next year and suspends fog service in the two foggiest "
+                       f"quarters (about {CONDITIONS_PAUSED_NIGHTS} fog nights of peak fares lost)."),
         "clear_only": (FOG_NIGHTS_PER_YEAR * fleet * engine.FOG_NIGHT_REVENUE_PER_CAR,
                        f"No fog-night service next year: about {FOG_NIGHTS_PER_YEAR} fog nights of peak fares lost."),
         "suspended": (fleet * engine.REVENUE_PER_CAR,
